@@ -115,95 +115,55 @@ footer{background:#073b75;color:white;text-align:center;padding:20px;font-size:1
 © 2026 RAHUL COMPUTER'S
 </footer>
 
-<script>
-const data=[
-["🪪","Aadhaar सहायता","पहचान","आधार संबंधी अधिकृत सहायता","Manual"],
-["🟦","PAN Card","पहचान","नया PAN, सुधार और रीप्रिंट सहायता","Manual"],
-["🗳️","Voter ID","पहचान","नया पंजीयन, सुधार और डाउनलोड सहायता","Manual"],
-["🌐","Passport","पहचान","पासपोर्ट आवेदन फॉर्म सहायता","Manual"],
-["🚗","Driving Licence","पहचान","लर्नर और ड्राइविंग लाइसेंस सहायता","Manual"],
-["📲","DigiLocker","पहचान","डिजिलॉकर अकाउंट और दस्तावेज सहायता","Manual"],
-["👨‍👩‍👧","Samagra ID","समग्र","परिवार एवं सदस्य संबंधी सेवाएँ","Manual"],
-["➕","समग्र सदस्य जोड़ना","समग्र","परिवार में नया सदस्य जोड़ने की सहायता","Manual"],
-["✏️","समग्र सुधार","समग्र","नाम, जन्मतिथि, लिंग, मोबाइल सुधार अनुरोध","Manual"],
-["🔄","समग्र परिवार विभाजन","समग्र","परिवार विभाजन एवं स्थानांतरण अनुरोध","Manual"],
-["💍","समग्र विवाह अपडेट","समग्र","विवाह एवं परिवार विवरण अपडेट सहायता","Manual"],
-["🕊️","समग्र मृत्यु अपडेट","समग्र","मृत्यु संबंधी अपडेट अनुरोध","Manual"],
-["🔐","समग्र e-KYC","समग्र","e-KYC सहायता","Manual"],
-["📜","आय प्रमाण-पत्र","मध्यप्रदेश","आय प्रमाण-पत्र आवेदन सहायता","Manual"],
-["📜","जाति प्रमाण-पत्र","मध्यप्रदेश","जाति प्रमाण-पत्र आवेदन सहायता","Manual"],
-["🏠","निवास प्रमाण-पत्र","मध्यप्रदेश","मूल निवासी प्रमाण-पत्र सहायता","Manual"],
-["👶","जन्म प्रमाण-पत्र","मध्यप्रदेश","जन्म प्रमाण-पत्र आवेदन/सुधार सहायता","Manual"],
-["🕊️","मृत्यु प्रमाण-पत्र","मध्यप्रदेश","मृत्यु प्रमाण-पत्र आवेदन सहायता","Manual"],
-["💍","विवाह पंजीयन","मध्यप्रदेश","विवाह पंजीयन आवेदन सहायता","Manual"],
-["🛡️","Sambal Yojana","मध्यप्रदेश","संबल पंजीयन और आवेदन सहायता","Manual"],
-["🍚","Ration Card","मध्यप्रदेश","नया राशन कार्ड, सदस्य जोड़ना/हटाना","Manual"],
-["🌾","Farmer ID","किसान","किसान रजिस्ट्री पंजीयन एवं स्थिति सहायता","Manual"],
-["💰","PM-Kisan","किसान","PM किसान आवेदन और e-KYC सहायता","Manual"],
-["📋","Kisan Credit Card","किसान","KCC आवेदन संबंधी सहायता","Manual"],
-["🌱","फसल बीमा","किसान","फसल बीमा आवेदन सहायता","Manual"],
-["📍","खसरा / B-1","किसान","भूमि रिकॉर्ड की प्रति प्राप्त करने में सहायता","Manual"],
-["❤️","Ayushman Card","स्वास्थ्य","पात्रता जाँच एवं कार्ड सहायता","Manual"],
-["🏥","ABHA Health ID","स्वास्थ्य","ABHA अकाउंट और कार्ड सहायता","Manual"],
-["👷","e-Shram Card","श्रम","ई-श्रम पंजीयन और अपडेट","Manual"],
-["🧰","श्रमिक पंजीयन","श्रम","श्रमिक पंजीयन सहायता","Manual"],
-["👴","पेंशन आवेदन","श्रम","वृद्धावस्था/विधवा/दिव्यांग पेंशन सहायता","Manual"],
-["🎓","Scholarship","शिक्षा","छात्रवृत्ति आवेदन सहायता","Manual"],
-["📚","Gaon Ki Beti","शिक्षा","गाँव की बेटी योजना आवेदन सहायता","Manual"],
-["📝","MPESB Form","शिक्षा","MPESB भर्ती आवेदन सहायता","Manual"],
-["💼","Job Form","शिक्षा","नौकरी एवं रोजगार आवेदन सहायता","Manual"],
-["🎫","Admit Card / Result","शिक्षा","एडमिट कार्ड और रिजल्ट सहायता","Manual"],
-["🏦","Banking / AEPS","बैंकिंग","केवल अधिकृत बैंकिंग सेवा उपलब्ध होने पर","Coming Soon"],
-["💸","Money Transfer","बैंकिंग","अधिकृत बैंकिंग सेवा उपलब्ध होने पर","Coming Soon"],
-["⚡","बिजली बिल","बैंकिंग","बिल भुगतान सहायता","Manual"],
-["📱","Mobile / SIM","अन्य","नया SIM, MNP और SIM सहायता","Manual"],
-["🧾","EPFO / PF","अन्य","UAN, PF पासबुक और क्लेम सहायता","Manual"],
-["🏢","Udyam Registration","अन्य","उद्यम पंजीयन सहायता","Manual"],
-["🧮","GST सहायता","अन्य","GST संबंधी आवेदन सहायता","Manual"],
-["📝","Online Form","अन्य","सरकारी एवं निजी ऑनलाइन फॉर्म","Manual"],
-["🖨️","Print / Scan / PDF","अन्य","प्रिंट, स्कैन और PDF सेवाएँ","Manual"],
-["📨","RTI / जनसुनवाई","अन्य","आवेदन एवं शिकायत दर्ज करने में सहायता","Manual"],
-["📄","Photo & PDF Tools","अन्य","JPG to PDF और PDF to JPG कन्वर्जन टूल","Automatic","photo-pdf.html"],
-];
+<script type="module">
+import { loadActivePublicServices } from "./assets/service-catalogue.js";
 
 const grid=document.getElementById("services");
 let category="all";
+let catalogue=[];
 
 function render(){
  const q=document.getElementById("search").value.trim().toLowerCase();
- const filtered=data.filter(s=>
- (category==="all"||s[2]===category)&&
- s.slice(0,4).join(" ").toLowerCase().includes(q)
+ const filtered=catalogue.filter(s=>
+  (category==="all"||s.category===category)&&
+  [s.icon,s.name,s.category,s.description,s.status].join(" ").toLowerCase().includes(q)
  );
  grid.innerHTML="";
  if(!filtered.length){
-  grid.innerHTML='<div class="empty">कोई सेवा नहीं मिली।</div>';
+  grid.innerHTML='<div class="empty">कोई सक्रिय सेवा नहीं मिली।</div>';
   return;
  }
  filtered.forEach(s=>{
-  const coming=s[4]==="Coming Soon";
   const card=document.createElement("article");
   card.className="card";
   const icon=document.createElement("div");
   icon.className="icon";
   icon.style.background="#e0f2fe";
-  icon.textContent=s[0];
+  icon.textContent=s.icon||"📌";
   const h=document.createElement("h3");
-  h.textContent=s[1];
+  h.textContent=s.name||"सेवा";
   const p=document.createElement("p");
-  p.textContent=s[3];
+  p.textContent=s.description||"सेवा संबंधी सहायता";
   const fee=document.createElement("div");
   fee.className="fee";
   fee.textContent="शुल्क: संपर्क करें";
   const status=document.createElement("div");
   status.className="status";
-  status.textContent=coming?"⏳ Coming Soon":(s[5]?"⚙️ Automatic Tool":"ℹ️ उपलब्धता की पुष्टि जरूरी");
+  status.textContent=s.status==="Coming Soon"?"⏳ Coming Soon":(s.route?"⚙️ Automatic Tool":"ℹ️ उपलब्धता की पुष्टि जरूरी");
   const a=document.createElement("a");
-  a.textContent=coming?"जल्द उपलब्ध होगा":(s[5]?"टूल खोलें →":"आवेदन करें →");
-  a.href=s[5]||("apply.html?service="+encodeURIComponent(s[1]));
-  if(coming){
-   a.className="disabled";
+  if(s.status==="Coming Soon"){
+   a.textContent="जल्द उपलब्ध होगा";
    a.href="#";
+   a.className="disabled";
+  }else if(s.route){
+   a.textContent="टूल खोलें →";
+   a.href=s.route;
+  }else if(s.applyEnabled){
+   a.textContent="आवेदन करें →";
+   a.href="apply.html?service="+encodeURIComponent(s.name);
+  }else{
+   a.textContent="WhatsApp पर जानकारी लें";
+   a.href="https://wa.me/919752039020?text="+encodeURIComponent("नमस्ते, मुझे "+s.name+" के बारे में जानकारी चाहिए।");
   }
   card.append(icon,h,p,fee,status,a);
   grid.appendChild(card);
@@ -218,9 +178,15 @@ document.querySelectorAll(".chip").forEach(b=>{
   render();
  });
 });
-
 document.getElementById("search").addEventListener("input",render);
-render();
+
+try{
+ catalogue=await loadActivePublicServices();
+ render();
+}catch(error){
+ grid.innerHTML='<div class="empty">सेवाएँ लोड नहीं हो सकीं। इंटरनेट कनेक्शन जाँचकर दोबारा प्रयास करें।</div>';
+ console.error("Public services load error:",error);
+}
 </script>
 </body>
 </html>
