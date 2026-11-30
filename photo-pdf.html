@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b52">
+<title>Photo & PDF Tools | RAHUL COMPUTER'S</title>
+<meta name="description" content="JPG से PDF और PDF से JPG कन्वर्ट करें। फोटो और PDF आपके ब्राउज़र में ही प्रोसेस होती हैं।">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.tool-wrap{max-width:900px;margin:24px auto;padding:0 14px}
+.tool-intro,.tool-panel{background:#fff;border:1px solid #dce4ef;border-radius:15px;padding:18px;margin-bottom:16px}
+.tool-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tool-tabs button,.action{border:0;border-radius:9px;padding:11px 15px;background:#087ac2;color:#fff;font-weight:700;cursor:pointer}
+.tool-tabs button[aria-pressed=true]{background:#073b75}
+.tool-tabs button[aria-pressed=false]{background:#e2efff;color:#075985}
+.tool-panel h2{margin-top:0;color:#102b52}
+.field{margin:12px 0}
+.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.field input,.field select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+.row-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hint{font-size:12px;color:#64748b;line-height:1.6}
+.notice{padding:12px;background:#eff6ff;border-radius:9px;color:#1e40af;font-size:13px;line-height:1.6;margin:12px 0}
+.warning{background:#fff7ed;color:#9a3412}
+#message{white-space:pre-wrap;margin:12px 0;font-size:14px}
+#preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:12px 0}
+.preview-item{border:1px solid #dce4ef;border-radius:9px;padding:7px;font-size:12px;overflow-wrap:anywhere}
+.preview-item img{width:100%;height:110px;object-fit:contain;background:#f1f5f9;border-radius:6px}.picked-photo{border:1px solid #dce4ef;border-radius:9px;padding:8px;margin:8px 0;display:flex;align-items:center;gap:8px}.picked-photo img{width:52px;height:52px;object-fit:cover;border-radius:6px}.picked-photo span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}.picked-photo button{border:0;border-radius:6px;padding:7px;background:#e2efff;color:#075985;font-weight:700}
+.action:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+@media(max-width:520px){.row-fields{grid-template-columns:1fr}.tool-panel,.tool-intro{padding:14px}}
+</style>
+</head>
+<body>
+<header class="header">
+ <div class="wrap nav">
+  <a class="brand" href="index.html"><span class="logo">RC</span><span>RAHUL COMPUTER'S<small>Photo & PDF Tools</small></span></a>
+  <nav class="links"><a href="index.html">होम</a><a href="services.html">सभी सेवाएँ</a><a href="account.html">मेरा अकाउंट</a></nav>
+ </div>
+</header>
+<section class="page-hero"><div class="wrap"><h1>📄 Photo & PDF Tools</h1><p>JPG to PDF और PDF to JPG – आसान ऑनलाइन टूल</p></div></section>
+<main class="tool-wrap">
+ <section class="tool-intro">
+  <strong>आपकी फाइल की गोपनीयता</strong>
+  <p class="hint">फोटो और PDF इसी ब्राउज़र में प्रोसेस होती हैं। इस टूल में आपकी चुनी हुई फाइल हमारे सर्वर पर अपलोड नहीं की जाती। बड़ी फाइलों के लिए मोबाइल में पर्याप्त खाली मेमोरी रखें।</p>
+  <div class="tool-tabs">
+   <button id="tabJpg" type="button" aria-pressed="true">JPG to PDF</button>
+   <button id="tabPdf" type="button" aria-pressed="false">PDF to JPG</button>
+  </div>
+ </section>
+ <section id="jpgPanel" class="tool-panel">
+  <h2>🖼️ JPG से PDF बनाएँ</h2>
+  <div class="field"><label for="jpgFiles">एक या अधिक JPG/JPEG फोटो चुनें</label><input id="jpgFiles" type="file" accept="image/jpeg,.jpg,.jpeg" multiple></div>
+  <div id="jpgPreview" class="hint">अभी कोई फोटो नहीं चुनी गई।</div>
+  <div class="row-fields">
+   <div class="field"><label for="pageSize">PDF पेज साइज़</label><select id="pageSize"><option value="a4">A4</option><option value="original">फोटो के अनुसार (Original)</option></select></div>
+   <div class="field"><label for="orientation">दिशा</label><select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+  </div>
+  <div class="field"><label for="targetPreset">PDF का कुल साइज़ – तय विकल्प</label><select id="targetPreset"><option value="0">मूल गुणवत्ता (कोई लक्ष्य नहीं)</option><option value="20480">20 KB</option><option value="51200">50 KB</option><option value="102400">100 KB</option><option value="204800">200 KB</option><option value="512000">500 KB</option><option value="1048576">1 MB</option><option value="custom">Custom Size</option></select></div>
+  <div class="row-fields hidden" id="customSizeRow">
+   <div class="field"><label for="customSize">अपना साइज़ लिखें</label><input id="customSize" type="number" min="1" step="1" placeholder="जैसे 300"></div>
+   <div class="field"><label for="customUnit">Unit</label><select id="customUnit"><option value="1024">KB</option><option value="1048576">MB</option></select></div>
+  </div>
+  <div class="notice warning">ध्यान दें: चुना हुआ PDF साइज़ फोटो की संख्या और गुणवत्ता पर निर्भर करता है। बहुत छोटा लक्ष्य होने पर स्पष्टता घट सकती है। सिस्टम लक्ष्य के करीब पहुँचने की कोशिश करेगा, लेकिन हर बार बिल्कुल वही साइज़ संभव नहीं है।</div>
+  <button id="makePdf" class="action" type="button">PDF बनाएँ</button>
+ </section>
+ <section id="pdfPanel" class="tool-panel hidden">
+  <h2>📑 PDF से JPG बनाएँ</h2>
+  <div class="field"><label for="pdfFile">PDF फाइल चुनें</label><input id="pdfFile" type="file" accept="application/pdf,.pdf"></div>
+  <div class="row-fields">
+   <div class="field"><label for="dpi">Image Quality / Resolution</label><select id="dpi"><option value="96">Standard – 96 DPI</option><option value="150" selected>High – 150 DPI</option><option value="200">Very High – 200 DPI</option><option value="300">Print – 300 DPI</option></select></div>
+   <div class="field"><label for="jpgQuality">JPG Quality</label><select id="jpgQuality"><option value="0.75">75% – छोटी फाइल</option><option value="0.85" selected>85% – संतुलित</option><option value="0.95">95% – बेहतर गुणवत्ता</option></select></div>
+  </div>
+  <div class="field"><label for="pageRange">पेज चुनें (उदाहरण: 1,3,5-7; खाली छोड़ें तो सभी)</label><input id="pageRange" type="text" placeholder="सभी पेज"></div>
+  <button id="convertJpg" class="action" type="button">JPG में बदलें</button>
+  <p class="hint">एक से अधिक पेज होने पर सभी JPG एक ZIP फाइल में डाउनलोड होंगे। एक पेज होने पर JPG सीधे डाउनलोड होगी।</p>
+ </section>
+ <div id="message" role="status" aria-live="polite"></div>
+ <div id="preview"></div>
+</main>
+<footer>RAHUL COMPUTER'S · अमिलिया, मैहर, मध्यप्रदेश · सहायता: 9752039020</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const $=id=>document.getElementById(id);
+const say=t=>{$("message").textContent=t};
+function setTab(pdf){$("jpgPanel").classList.toggle("hidden",pdf);$("pdfPanel").classList.toggle("hidden",!pdf);$("tabJpg").setAttribute("aria-pressed",String(!pdf));$("tabPdf").setAttribute("aria-pressed",String(pdf));$("preview").innerHTML="";say("")}
+$("tabJpg").onclick=()=>setTab(false);$("tabPdf").onclick=()=>setTab(true);
+$("targetPreset").onchange=()=> $("customSizeRow").classList.toggle("hidden",$("targetPreset").value!=="custom");
+let selectedImages=[];
+$("jpgFiles").onchange=async e=>{
+ selectedImages=Array.from(e.target.files||[]);$("jpgPreview").textContent=selectedImages.length?selectedImages.length+" फोटो चुनी गईं। क्रम फाइल चयन के अनुसार रहेगा।":"अभी कोई फोटो नहीं चुनी गई।";
+};
+function loadImage(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("फोटो पढ़ी नहीं जा सकी"))};im.src=u})}
+function imageToJpegBlob(img,scale,q){const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));c.getContext("2d").drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",q))}
+$("makePdf").onclick=async()=>{
+ if(!selectedImages.length){say("कृपया पहले JPG फोटो चुनें।");return}
+ const btn=$("makePdf");btn.disabled=true;$("preview").innerHTML="";
+ try{
+  say("फोटो प्रोसेस हो रही हैं… कृपया पेज बंद न करें।");
+  const {PDFDocument}=PDFLib,doc=await PDFDocument.create();
+  const pageMode=$("pageSize").value,orient=$("orientation").value;
+  const preset=$("targetPreset").value;
+  let target=Number(preset);
+  if(preset==="custom"){const n=Number($("customSize").value);if(!n||n<1)throw Error("Custom साइज़ सही दर्ज करें।");target=n*Number($("customUnit").value)}
+  const imgs=[];for(const f of selectedImages){if(!/^image\/jpeg$/.test(f.type)&&!/\.jpe?g$/i.test(f.name))throw Error("केवल JPG/JPEG फोटो चुनें।");imgs.push(await loadImage(f))}
+  let quality=.92,scale=1,bytesList=[];
+  async function build(q,s){
+   const d=await PDFDocument.create();
+   for(const im of imgs){
+    const blob=await imageToJpegBlob(im,s,q);if(!blob)throw Error("फोटो कन्वर्ट नहीं हो सकी।");
+    const bytes=new Uint8Array(await blob.arrayBuffer());const embedded=await d.embedJpg(bytes);
+    let w=embedded.width,h=embedded.height;
+    if(pageMode==="a4"){const pw=595.28,ph=841.89;let W=pw,H=ph;if(orient==="landscape"){W=ph;H=pw}const fit=Math.min(W/w,H/h);w*=fit;h*=fit;const p=d.addPage([W,H]);p.drawImage(embedded,{x:(W-w)/2,y:(H-h)/2,width:w,height:h})}
+    else {if(orient==="landscape"&&h>w){const t=w;w=h;h=t}if(orient==="portrait"&&w>h){const t=w;w=h;h=t}const p=d.addPage([w,h]);p.drawImage(embedded,{x:0,y:0,width:w,height:h})}
+   }
+   return await d.save();
+  }
+  let out=await build(quality,scale);
+  if(target>0&&out.length>target){
+   const attempts=[[.82,1],[.70,1],[.58,1],[.48,1],[.38,1],[.30,1],[.28,.85],[.25,.7],[.22,.55],[.20,.4]];
+   for(const [q,s] of attempts){quality=q;scale=s;out=await build(q,s);if(out.length<=target)break}
+  }
+  const blob=new Blob([out],{type:"application/pdf"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="rahul-computers-photos.pdf";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  const kb=(out.length/1024).toFixed(1),goal=target?"; चुना लक्ष्य "+(target/1024).toFixed(1)+" KB":"";
+  say("PDF तैयार है। वास्तविक साइज़: "+kb+" KB"+goal+(target&&out.length>target?"। लक्ष्य गुणवत्ता सुरक्षित रखते हुए पूरा नहीं हो पाया; PDF लक्ष्य से बड़ी है।":"।"));
+ }catch(err){say("त्रुटि: "+(err.message||"PDF नहीं बन सकी।"))}finally{btn.disabled=false}
+};
+function parsePages(value,total){
+ if(!value.trim())return Array.from({length:total},(_,i)=>i+1);
+ const set=new Set();for(const part of value.split(",")){const p=part.trim();if(/^\d+$/.test(p)){const n=Number(p);if(n>=1&&n<=total)set.add(n)}else if(/^\d+\s*-\s*\d+$/.test(p)){let [a,b]=p.split("-").map(Number);if(a>b)[a,b]=[b,a];for(let n=a;n<=b&&n-a<total;n++)if(n>=1&&n<=total)set.add(n)}}
+ return [...set].sort((a,b)=>a-b)
+}
+$("convertJpg").onclick=async()=>{
+ const file=$("pdfFile").files[0];if(!file){say("कृपया PDF फाइल चुनें।");return}
+ if(file.size>40*1024*1024){say("यह Testing संस्करण 40 MB तक की PDF के लिए है। छोटी PDF चुनें।");return}
+ const btn=$("convertJpg");btn.disabled=true;$("preview").innerHTML="";
+ try{
+  say("PDF के पेज पढ़े जा रहे हैं…");
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const pages=parsePages($("pageRange").value,pdf.numPages);if(!pages.length)throw Error("दर्ज पेज नंबर PDF में उपलब्ध नहीं हैं।");
+  const zip=new JSZip(),q=Number($("jpgQuality").value),scale=Number($("dpi").value)/72;
+  for(let i=0;i<pages.length;i++){
+   say("पेज "+pages[i]+" / "+pages.length+" कन्वर्ट हो रहा है…");
+   const page=await pdf.getPage(pages[i]),viewport=page.getViewport({scale});
+   if(viewport.width*viewport.height>30000000)throw Error("चुना गया DPI बहुत अधिक है। कम DPI चुनें।");
+   const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+   await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",q));if(!blob)throw Error("JPG तैयार नहीं हो सकी।");
+   zip.file("page-"+String(pages[i]).padStart(3,"0")+".jpg",blob);
+   const url=URL.createObjectURL(blob),box=document.createElement("div");box.className="preview-item";const im=document.createElement("img");im.src=url;im.alt="PDF पेज "+pages[i];const label=document.createElement("div");label.textContent="Page "+pages[i]+" · "+(blob.size/1024).toFixed(0)+" KB";box.append(im,label);$("preview").append(box);
+  }
+  if(pages.length===1){const blob=await zip.file("page-"+String(pages[0]).padStart(3,"0")+".jpg").async("blob");const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="page-"+pages[0]+".jpg";a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+  else {const blob=await zip.generateAsync({type:"blob"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="pdf-pages-jpg.zip";a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+  say("कन्वर्जन पूरा हुआ। "+pages.length+" JPG फाइल तैयार।");
+ }catch(err){say("त्रुटि: "+(err.message||"PDF कन्वर्ट नहीं हुई।"))}finally{btn.disabled=false}
+};
+</script>
+</body>
+</html>
