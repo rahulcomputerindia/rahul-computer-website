@@ -162,7 +162,8 @@ const data=[
 ["🧮","GST सहायता","अन्य","GST संबंधी आवेदन सहायता","Manual"],
 ["📝","Online Form","अन्य","सरकारी एवं निजी ऑनलाइन फॉर्म","Manual"],
 ["🖨️","Print / Scan / PDF","अन्य","प्रिंट, स्कैन और PDF सेवाएँ","Manual"],
-["📨","RTI / जनसुनवाई","अन्य","आवेदन एवं शिकायत दर्ज करने में सहायता","Manual"]
+["📨","RTI / जनसुनवाई","अन्य","आवेदन एवं शिकायत दर्ज करने में सहायता","Manual"],
+["📄","Photo & PDF Tools","अन्य","JPG to PDF और PDF to JPG कन्वर्जन टूल","Automatic","photo-pdf.html"],
 ];
 
 const grid=document.getElementById("services");
@@ -196,10 +197,10 @@ function render(){
   fee.textContent="शुल्क: संपर्क करें";
   const status=document.createElement("div");
   status.className="status";
-  status.textContent=coming?"⏳ Coming Soon":"ℹ️ उपलब्धता की पुष्टि जरूरी";
+  status.textContent=coming?"⏳ Coming Soon":(s[5]?"⚙️ Automatic Tool":"ℹ️ उपलब्धता की पुष्टि जरूरी");
   const a=document.createElement("a");
-  a.textContent=coming?"जल्द उपलब्ध होगा":"आवेदन करें →";
-  a.href="apply.html?service="+encodeURIComponent(s[1]);
+  a.textContent=coming?"जल्द उपलब्ध होगा":(s[5]?"टूल खोलें →":"आवेदन करें →");
+  a.href=s[5]||("apply.html?service="+encodeURIComponent(s[1]));
   if(coming){
    a.className="disabled";
    a.href="#";
