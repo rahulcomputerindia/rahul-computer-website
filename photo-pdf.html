@@ -66,7 +66,7 @@
 .pan-tool .wizard-step{min-height:0}
 .pan-tool .wizard-step-title{display:none}
 .pan-tool .wizard-step-desc{margin:0 0 12px}
-.pan-tool .wizard-nav{display:none}
+.pan-tool .wizard-nav{display:flex!important;justify-content:space-between;gap:10px;margin:16px 0;padding:12px 0;border-top:1px solid #dbe2ea}
 .pan-editor-wrap{height:clamp(260px,58vw,430px);max-height:430px;overflow:hidden;background:#555;border-radius:0;padding:8px;display:flex;align-items:center;justify-content:center}
 .pan-editor-wrap .pan-editor{max-width:100%;max-height:100%;margin:auto}
 .pan-editor-wrap .cropper-container{max-width:100%;max-height:100%}
@@ -325,7 +325,7 @@ function buildWizard(panelId,steps){
  const track=document.createElement("div");track.className="wizard-track";
  const fill=document.createElement("span");track.append(fill);
  const stepTabs=document.createElement("div");stepTabs.className="pan-step-tabs";
- if(panelId==="panPanel"){steps.forEach((step,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(i+1)+". "+["Upload","Requirement","Editor"][i];b.onclick=()=>{if(i<=current){show(i);return}if(i===current+1&&validate())show(i)};stepTabs.append(b)});top.append(stepTabs)}else top.append(count,track);
+ if(panelId==="panPanel"){steps.forEach((step,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(i+1)+". "+["Upload","Requirement","Editor"][i];b.onclick=()=>{if(i<=current){show(i);return}if(validate())show(i)};stepTabs.append(b)});top.append(stepTabs)}else top.append(count,track);
  panel.prepend(top);
  const views=[];
  steps.forEach((step,index)=>{
