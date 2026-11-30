@@ -490,6 +490,7 @@ async function processPanImage(){
   ctx.filter="brightness("+(Number($("panBrightness").value)*Number($("panExposure").value)/100)+"%) contrast("+Number($("panContrast").value)+"%) saturate("+(Number($("panSaturation").value)/100)+")";
   const sx=w/f.w,sy=h/f.h;ctx.translate((panCenterX-f.x)*sx,(panCenterY-f.y)*sy);ctx.rotate(panRotation);ctx.scale(panScale*sx,panScale*sy);
   ctx.drawImage(panImage,-panImage.naturalWidth/2,-panImage.naturalHeight/2);ctx.filter="none";
+  if(utiSignature){const pixels=ctx.getImageData(0,0,w,h),d=pixels.data;for(let i=0;i<d.length;i+=4){const y=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=y>=180?255:0;d[i]=d[i+1]=d[i+2]=v;}ctx.putImageData(pixels,0,0);}
   let q=Number($("panQuality").value),blob=await addJpegDpi(await canvasJpeg(c,q),dpi),tries=0;
   while(blob&&blob.size>kb*1024&&q>.25&&tries<10){q=Math.max(.25,q-.07);blob=await addJpegDpi(await canvasJpeg(c,q),dpi);tries++}
   if(!blob)throw Error("JPG तैयार नहीं हो सकी।");
