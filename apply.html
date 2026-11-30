@@ -185,6 +185,7 @@ RAHUL COMPUTER'S<br>
 
 import {initializeApp,getApps,getApp}
 from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
+import { loadActivePublicServices } from "./assets/service-catalogue.js";
 
 import {
 getFirestore,collection,doc,writeBatch,serverTimestamp
@@ -453,14 +454,43 @@ const authMessage=document.getElementById("authMessage");
 const submitButton=document.getElementById("send");
 
 
-/* LOAD SERVICES */
+/* LOAD ACTIVE SERVICES FROM ADMIN CATALOGUE */
+service.innerHTML='<option value="">सेवा चुनें</option>';
+workType.innerHTML='<option value="">पहले सेवा चुनें</option>';
+service.disabled=true;
+let activeApplicationServices=[];
 
-Object.keys(services).forEach(name=>{
-const option=document.createElement("option");
-option.value=name;
-option.textContent=name;
-service.appendChild(option);
-});
+async function loadApplicationServices(){
+ try{
+  const catalogue=await loadActivePublicServices();
+  activeApplicationServices=catalogue
+   .filter(item=>item.applyEnabled===true && services[item.name])
+   .map(item=>item.name);
+  service.innerHTML='<option value="">सेवा चुनें</option>';
+  activeApplicationServices.forEach(name=>{
+   const option=document.createElement("option");
+   option.value=name;
+   option.textContent=name;
+   service.appendChild(option);
+  });
+  service.disabled=activeApplicationServices.length===0;
+  if(!activeApplicationServices.length){
+   info.textContent="फिलहाल कोई सक्रिय ऑनलाइन आवेदन सेवा उपलब्ध नहीं है। कृपया WhatsApp से संपर्क करें।";
+   documents.textContent="सेवा उपलब्ध होने पर यहाँ विकल्प दिखाई देंगे।";
+  }
+  const params=new URLSearchParams(location.search);
+  const requested=params.get("service");
+  if(requested && activeApplicationServices.includes(requested)){
+   service.value=requested;
+   updateService();
+  }
+ }catch(error){
+  console.error("Active service catalogue error:",error);
+  service.disabled=true;
+  info.textContent="सेवाओं की सूची लोड नहीं हो सकी। इंटरनेट जाँचकर पेज दोबारा खोलें।";
+  documents.textContent="सुरक्षा के लिए सूची लोड हुए बिना आवेदन स्वीकार नहीं किया जाएगा।";
+ }
+}
 
 
 /* SERVICE CHANGE */
@@ -491,17 +521,10 @@ documents.textContent=item.docs;
 }
 
 service.addEventListener("change",updateService);
+loadApplicationServices();
 
 
-/* URL SERVICE SELECTION */
-
-const params=new URLSearchParams(location.search);
-const requested=params.get("service");
-
-if(requested&&services[requested]){
-service.value=requested;
-updateService();
-}
+/* Requested service is selected after active catalogue loads. */
 
 
 /* AUTHENTICATION UI */

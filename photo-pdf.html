@@ -525,7 +525,6 @@ async function processPanImage(){
   if(panResultUrl)URL.revokeObjectURL(panResultUrl);panResultBlob=blob;panResultUrl=URL.createObjectURL(blob);
   const img=document.createElement("img");img.src=panResultUrl;img.alt="तैयार फोटो या सिग्नेचर";
   const info=document.createElement("div");info.textContent=w+" × "+h+" px · "+dpi+" DPI · "+(utiSignature?"Black & White · ":"")+(blob.size/1024).toFixed(1)+" KB"+(blob.size>kb*1024?" · KB लक्ष्य पूरा नहीं हुआ":" · KB सीमा के अंदर");
-  const downloadBtn=document.createElement("button");downloadBtn.type="button";downloadBtn.className="action";downloadBtn.textContent="⇩ Download JPG";downloadBtn.onclick=()=>$("panDownload").click();
   $("panResult").replaceChildren(img,info);$("panDownload").disabled=false;$("panDownloadVisible").disabled=false;
   say(blob.size>kb*1024?"Preview तैयार है, लेकिन चुना KB लक्ष्य पूरा नहीं हुआ। कम Quality चुनें या बड़ा KB लक्ष्य रखें।":"Preview तैयार है। फोटो जाँचकर Download करें।");
  }catch(err){say("त्रुटि: "+(err.message||"इमेज प्रोसेस नहीं हुई।"))}

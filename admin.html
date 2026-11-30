@@ -250,6 +250,36 @@ white-space:pre-wrap;overflow-wrap:anywhere
  </div>
 </div></div></div></details>
 
+<details class="admin-accordion">
+<summary><span class="accordion-icon">🗂️</span><span class="accordion-title">Public Service Catalogue<small>Home, Services और Apply पेज की सेवाएँ नियंत्रित करें</small></span></summary>
+<div class="admin-accordion-body">
+ <div class="admin-box">
+  <h2>🗂️ सार्वजनिक सेवा प्रबंधन</h2>
+  <p class="muted">यह सूची Home, सभी सेवाएँ और आवेदन फॉर्म से जुड़ी है। शुल्क प्रबंधन अलग रहेगा। आवेदन विकल्प केवल पहले से तैयार फॉर्म वाली सेवाओं के लिए सक्रिय करें।</p>
+  <button class="btn outline" id="seedDefaultCatalogue" type="button">＋ शुरुआती 47 सेवाएँ जोड़ें</button>
+  <p id="catalogueMsg" class="help">पहली बार उपयोग पर शुरुआती सूची जोड़ें। पहले से मौजूद रिकॉर्ड सुरक्षित रहेंगे।</p>
+  <form id="publicServiceForm" class="admin-form" style="margin-top:14px">
+   <input id="publicServiceId" type="hidden">
+   <div class="field"><label>सेवा का नाम</label><input id="publicServiceName" required maxlength="80" placeholder="जैसे PAN Card"></div>
+   <div class="field"><label>श्रेणी</label><input id="publicServiceCategory" required maxlength="50" placeholder="जैसे पहचान"></div>
+   <div class="field"><label>Icon / Emoji</label><input id="publicServiceIcon" required maxlength="12" placeholder="🪪"></div>
+   <div class="field"><label>स्थिति</label><select id="publicServiceStatus"><option value="Manual">Manual</option><option value="Automatic">Automatic Tool</option><option value="Coming Soon">Coming Soon</option></select></div>
+   <div class="field" style="grid-column:1/-1"><label>विवरण</label><input id="publicServiceDescription" required maxlength="180" placeholder="सेवा का संक्षिप्त विवरण"></div>
+   <div class="field" style="grid-column:1/-1"><label>Tool Route (यदि कोई हो)</label><input id="publicServiceRoute" placeholder="जैसे photo-pdf.html"></div>
+   <div class="field"><label><input id="publicServiceActive" type="checkbox" checked style="width:auto"> ग्राहक को सेवा दिखाएँ (Active)</label></div>
+   <div class="field"><label><input id="publicServiceApply" type="checkbox" style="width:auto"> आवेदन फॉर्म में दिखाएँ</label></div>
+   <div class="field" style="grid-column:1/-1"><button class="btn" id="savePublicService" type="submit">सेवा सेव करें</button> <button class="btn outline" id="resetPublicService" type="button">नया / Reset</button></div>
+  </form>
+ </div>
+ <div class="admin-box">
+  <h3>सभी सार्वजनिक सेवाएँ</h3>
+  <div class="admin-table-wrap"><table class="admin-table">
+   <thead><tr><th>सेवा</th><th>श्रेणी</th><th>स्थिति</th><th>Active</th><th>आवेदन</th><th>कार्य</th></tr></thead>
+   <tbody id="publicServiceRows"><tr><td colspan="6">लोड हो रहा है...</td></tr></tbody>
+  </table></div>
+ </div>
+</div></details>
+
 <details class="admin-accordion"><summary><span class="accordion-icon">👥</span><span class="accordion-title">Customer Records<small>ग्राहकों की सूची और आवेदन रिकॉर्ड देखें</small></span></summary><div class="admin-accordion-body">
 <!-- CUSTOMER DIRECTORY -->
 <div class="admin-section">
@@ -367,13 +397,14 @@ white-space:pre-wrap;overflow-wrap:anywhere
 
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
+import { DEFAULT_PUBLIC_SERVICES, APPLICATION_SERVICE_NAMES } from './assets/service-catalogue.js';
 
 import {
  getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js';
 
 import {
- getFirestore,collection,getDocs,doc,getDoc,updateDoc,setDoc,addDoc,serverTimestamp
+ getFirestore,collection,getDocs,doc,getDoc,updateDoc,setDoc,addDoc,deleteDoc,writeBatch,serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 const firebaseConfig={
@@ -509,6 +540,119 @@ async function loadCharges(){
   body.appendChild(tr);
  });
 }
+
+/* PUBLIC SERVICE CATALOGUE MANAGEMENT */
+function resetPublicServiceForm(){
+ $('publicServiceForm').reset();
+ $('publicServiceId').value='';
+ $('publicServiceActive').checked=true;
+ $('publicServiceApply').checked=false;
+ $('savePublicService').textContent='सेवा सेव करें';
+}
+$('resetPublicService').addEventListener('click',resetPublicServiceForm);
+
+async function loadPublicCatalogue(){
+ const body=$('publicServiceRows');
+ body.innerHTML='<tr><td colspan="6">लोड हो रहा है...</td></tr>';
+ const snap=await getDocs(collection(db,'publicServices'));
+ const items=snap.docs.map(d=>({id:d.id,...d.data()}))
+  .sort((a,b)=>(Number(a.sortOrder)||9999)-(Number(b.sortOrder)||9999)||String(a.name||'').localeCompare(String(b.name||''),'hi'));
+ body.innerHTML='';
+ if(!items.length){
+  body.innerHTML='<tr><td colspan="6">अभी सूची खाली है। ऊपर दिए बटन से शुरुआती सेवाएँ जोड़ें।</td></tr>';
+  return;
+ }
+ items.forEach(item=>{
+  const tr=document.createElement('tr');
+  const title=document.createElement('td');title.textContent=(item.icon||'📌')+' '+(item.name||'');tr.appendChild(title);
+  const cat=document.createElement('td');cat.textContent=item.category||'';tr.appendChild(cat);
+  const status=document.createElement('td');status.textContent=item.status||'Manual';tr.appendChild(status);
+  const active=document.createElement('td');active.textContent=item.active?'हाँ':'नहीं';tr.appendChild(active);
+  const applyCell=document.createElement('td');applyCell.textContent=item.applyEnabled?'हाँ':'नहीं';tr.appendChild(applyCell);
+  const actions=document.createElement('td');
+  const edit=document.createElement('button');edit.type='button';edit.className='small-btn neutral-btn';edit.textContent='Edit';
+  edit.addEventListener('click',()=>{
+   $('publicServiceId').value=item.id;
+   $('publicServiceName').value=item.name||'';
+   $('publicServiceCategory').value=item.category||'';
+   $('publicServiceIcon').value=item.icon||'📌';
+   $('publicServiceDescription').value=item.description||'';
+   $('publicServiceStatus').value=item.status||'Manual';
+   $('publicServiceRoute').value=item.route||'';
+   $('publicServiceActive').checked=item.active===true;
+   $('publicServiceApply').checked=item.applyEnabled===true;
+   $('savePublicService').textContent='बदलाव सेव करें';
+   $('publicServiceForm').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  const del=document.createElement('button');del.type='button';del.className='small-btn reject-btn';del.textContent='Delete';
+  del.addEventListener('click',async()=>{
+   if(!confirm('क्या आप '+(item.name||'इस सेवा')+' को सूची से हटाना चाहते हैं?'))return;
+   del.disabled=true;
+   try{
+    await deleteDoc(doc(db,'publicServices',item.id));
+    $('catalogueMsg').textContent='सेवा हटा दी गई।';
+    await loadPublicCatalogue();
+   }catch(err){alert('सेवा नहीं हट सकी: '+err.message);del.disabled=false;}
+  });
+  actions.append(edit,del);tr.appendChild(actions);body.appendChild(tr);
+ });
+}
+
+$('publicServiceForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const name=$('publicServiceName').value.trim();
+ const category=$('publicServiceCategory').value.trim();
+ const icon=$('publicServiceIcon').value.trim();
+ const description=$('publicServiceDescription').value.trim();
+ const status=$('publicServiceStatus').value;
+ const route=$('publicServiceRoute').value.trim();
+ const applyEnabled=$('publicServiceApply').checked;
+ if(applyEnabled&&!APPLICATION_SERVICE_NAMES.includes(name)){
+  alert('इस सेवा का आवेदन फॉर्म अभी तैयार नहीं है। पहले से उपलब्ध 44 सेवाओं में से सही नाम चुनें या आवेदन विकल्प बंद रखें।');
+  return;
+ }
+ const id=$('publicServiceId').value||encodeURIComponent(name);
+ const defaultItem=DEFAULT_PUBLIC_SERVICES.find(x=>x.name===name);
+ const payload={
+  name,category,icon,description,status,route,
+  active:$('publicServiceActive').checked,
+  applyEnabled,
+  sortOrder:defaultItem?defaultItem.sortOrder:9999,
+  updatedAt:serverTimestamp()
+ };
+ $('savePublicService').disabled=true;
+ $('catalogueMsg').textContent='सेवा सेव हो रही है...';
+ try{
+  await setDoc(doc(db,'publicServices',id),payload);
+  $('catalogueMsg').textContent='सेवा सफलतापूर्वक सेव हो गई।';
+  resetPublicServiceForm();
+  await loadPublicCatalogue();
+ }catch(err){
+  $('catalogueMsg').textContent='सेवा सेव नहीं हुई: '+err.message;
+ }finally{$('savePublicService').disabled=false;}
+});
+
+$('seedDefaultCatalogue').addEventListener('click',async()=>{
+ if(!confirm('शुरुआती 47 सेवाएँ publicServices में जोड़ें? यह केवल तभी होगा जब सूची खाली हो।'))return;
+ $('seedDefaultCatalogue').disabled=true;
+ try{
+  const snap=await getDocs(collection(db,'publicServices'));
+  if(!snap.empty){
+   $('catalogueMsg').textContent='सूची में पहले से सेवाएँ मौजूद हैं। मौजूदा रिकॉर्ड नहीं बदले गए।';
+   return;
+  }
+  const batch=writeBatch(db);
+  DEFAULT_PUBLIC_SERVICES.forEach(item=>{
+   const id=encodeURIComponent(item.name);
+   batch.set(doc(db,'publicServices',id),{...item,updatedAt:serverTimestamp()});
+  });
+  await batch.commit();
+  $('catalogueMsg').textContent='शुरुआती 47 सेवाएँ सफलतापूर्वक जोड़ दी गईं।';
+  await loadPublicCatalogue();
+ }catch(err){
+  $('catalogueMsg').textContent='शुरुआती सूची नहीं जुड़ सकी: '+err.message;
+ }finally{$('seedDefaultCatalogue').disabled=false;}
+});
 
 /* SAVE SERVICE CHARGE */
 $('chargeForm').addEventListener('submit',async e=>{
@@ -1130,6 +1274,7 @@ async function loadAll(){
 
  try{
   await loadCharges();
+  await loadPublicCatalogue();
   await loadApplications();
   await loadPaymentHistory();
   renderStats();
