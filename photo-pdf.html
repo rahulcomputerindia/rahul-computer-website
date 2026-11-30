@@ -68,6 +68,10 @@
 .pan-tool .wizard-step-desc{margin:0 0 12px}
 .pan-tool .wizard-nav{display:flex!important;justify-content:space-between;gap:10px;margin:16px 0;padding:12px 0;border-top:1px solid #dbe2ea}
 .pan-editor-wrap{height:clamp(260px,58vw,430px);max-height:430px;overflow:hidden;background:#555;border-radius:0;padding:8px;display:flex;align-items:center;justify-content:center}
+/* Gallery-style touch editor: drag image with one finger and pinch to zoom */
+#panPanel .pan-editor-wrap,#panPanel .cropper-container{touch-action:none;-ms-touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+#panPanel .cropper-crop-box,#panPanel .cropper-view-box,#panPanel .cropper-face{pointer-events:none}
+#panPanel .cropper-drag-box{touch-action:none;-ms-touch-action:none}
 .pan-editor-wrap .pan-editor{max-width:100%;max-height:100%;margin:auto}
 .pan-editor-wrap .cropper-container{max-width:100%;max-height:100%}
 .pan-editor-wrap .cropper-bg{background-image:linear-gradient(45deg,#666 25%,transparent 25%),linear-gradient(-45deg,#666 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#666 75%),linear-gradient(-45deg,transparent 75%,#666 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
@@ -319,10 +323,15 @@ function initPanCropper(){
  if(typeof Cropper==="undefined"){say("Crop Editor लोड नहीं हुआ। इंटरनेट चालू करके पेज Refresh करें।");return}
  panCropper=new Cropper(im,{
   viewMode:1,dragMode:"move",autoCropArea:.9,background:false,
-  zoomOnWheel:false,zoomOnTouch:true,rotatable:true,scalable:false,
-  checkOrientation:false,responsive:true,restore:false,guides:false,
-  center:false,highlight:false,toggleDragModeOnDblclick:false,
-  aspectRatio:cropRatio(),cropBoxMovable:true,cropBoxResizable:true
+  movable:true,zoomable:true,zoomOnWheel:false,zoomOnTouch:true,
+  rotatable:true,scalable:false,checkOrientation:false,responsive:true,
+  restore:false,guides:false,center:false,highlight:false,
+  toggleDragModeOnDblclick:false,aspectRatio:cropRatio(),
+  cropBoxMovable:false,cropBoxResizable:false,
+  zoom(event){
+   const ratio=Number(event.detail.ratio);
+   if(Number.isFinite(ratio))$("panZoomSlider").value=Math.max(.5,Math.min(3,ratio));
+  }
  });
 }
 $("panFile").onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){say("कृपया फोटो या सिग्नेचर इमेज चुनें।");return}if(panCropper){panCropper.destroy();panCropper=null}if(panSourceUrl)URL.revokeObjectURL(panSourceUrl);panSourceUrl=URL.createObjectURL(file);const im=$("panEditor");im.src=panSourceUrl;im.classList.remove("hidden");im.onload=()=>{if(document.querySelector("#panPanel .wizard-step:nth-of-type(3)")?.classList.contains("hidden")===false)initPanCropper()};panResultBlob=null;$("panDownload").disabled=true;const navDownload=$("panWizardDownload");if(navDownload)navDownload.disabled=true;$("panResult").innerHTML="";$("panLivePreview").replaceChildren();$("panZoomSlider").value=1;$("panBrightness").value=100;$("panContrast").value=100;$("panSaturation").value=100;$("panExposure").value=100;updatePanFilters();say("फाइल चुन ली गई है। अब आगे बढ़ें।")};
