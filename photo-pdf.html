@@ -59,7 +59,10 @@
 .pan-mode-tabs{display:flex;gap:8px;margin:12px 0 14px;border-bottom:1px solid #d9e1eb}
 .pan-mode-tabs button{flex:1;border:0;border-radius:8px 8px 0 0;padding:12px 8px;background:#eef2f7;color:#334155;font-weight:700}
 .pan-mode-tabs button.active{background:#fff;color:#075985;box-shadow:inset 0 -3px #087ac2}
-.pan-tool .wizard-top{display:none}
+.pan-tool .wizard-top{display:flex;margin:2px 0 14px}
+.pan-step-tabs{display:flex;gap:8px;width:100%}
+.pan-step-tabs button{flex:1;border:0;border-radius:6px;padding:9px 5px;background:#91bff0;color:#fff;font-size:13px;font-weight:700}
+.pan-step-tabs button.active{background:#087ac2}
 .pan-tool .wizard-step{min-height:0}
 .pan-tool .wizard-step-title{display:none}
 .pan-tool .wizard-step-desc{margin:0 0 12px}
@@ -316,7 +319,10 @@ function buildWizard(panelId,steps){
  top.className="wizard-top";
  const count=document.createElement("span");count.className="wizard-count";
  const track=document.createElement("div");track.className="wizard-track";
- const fill=document.createElement("span");track.append(fill);top.append(count,track);panel.prepend(top);
+ const fill=document.createElement("span");track.append(fill);
+ const stepTabs=document.createElement("div");stepTabs.className="pan-step-tabs";
+ if(panelId==="panPanel"){steps.forEach((step,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(i+1)+". "+["Upload","Requirement","Editor"][i];b.onclick=()=>show(i);stepTabs.append(b)});top.append(stepTabs)}else top.append(count,track);
+ panel.prepend(top);
  const views=[];
  steps.forEach((step,index)=>{
   const section=document.createElement("section");section.className="wizard-step"+(index?" hidden":"");
@@ -341,6 +347,7 @@ function buildWizard(panelId,steps){
   views.forEach((v,i)=>v.classList.toggle("hidden",i!==current));
   count.textContent="चरण "+(current+1)+" / "+steps.length;
   fill.style.width=((current+1)/steps.length*100)+"%";
+  if(panelId==="panPanel")Array.from(stepTabs.children).forEach((b,i)=>{b.classList.toggle("active",i===current);b.setAttribute("aria-current",i===current?"step":"false")});
   back.disabled=current===0;
   next.classList.toggle("hidden",current===steps.length-1);
   nav.classList.toggle("hidden",current===steps.length-1&&current===0);
