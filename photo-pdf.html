@@ -39,6 +39,21 @@
 @media(max-width:520px){.pan-grid{grid-template-columns:1fr}}
 .hidden{display:none!important}
 @media(max-width:520px){.row-fields{grid-template-columns:1fr}.tool-panel,.tool-intro{padding:14px}}
+
+/* Guided step-by-step tool interface */
+.wizard-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 16px}
+.wizard-count{font-size:13px;font-weight:800;color:#075985;white-space:nowrap}
+.wizard-track{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;flex:1}
+.wizard-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#087ac2,#22a6d5);border-radius:99px;transition:width .2s}
+.wizard-step{min-height:190px}
+.wizard-step-title{font-size:19px;font-weight:800;color:#102b52;margin:4px 0}
+.wizard-step-desc{font-size:13px;color:#64748b;margin:0 0 14px;line-height:1.6}
+.wizard-nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0}
+.wizard-nav button{min-width:112px}
+.wizard-nav .wizard-back{background:#e2efff;color:#075985}
+.wizard-nav button:disabled{opacity:.45}
+@media(max-width:420px){.wizard-nav button{flex:1;min-width:0;padding:11px 8px}.wizard-step-title{font-size:17px}}
+
 </style>
 </head>
 <body>
@@ -210,6 +225,80 @@ function replaceEdgeBackground(canvas,mode,tolerance,custom){if(mode==="none")re
 function canvasJpeg(canvas,q){return new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",q))}
 $("panProcess").onclick=async()=>{if(!panCropper){say("पहले फोटो या सिग्नेचर चुनें।");return}const w=Number($("panWidth").value),h=Number($("panHeight").value),kb=Number($("panMaxKb").value);if(!Number.isInteger(w)||!Number.isInteger(h)||w<20||h<20||w>5000||h>5000||!kb||kb<1){say("Pixel और KB की सही वैल्यू भरें।");return}const btn=$("panProcess");btn.disabled=true;$("panDownload").disabled=true;try{say("इमेज तैयार हो रही है…");const cropped=panCropper.getCroppedCanvas({maxWidth:5000,maxHeight:5000,imageSmoothingEnabled:true,imageSmoothingQuality:"high"});if(!cropped||!cropped.width||!cropped.height)throw Error("Crop क्षेत्र सही नहीं है। Reset दबाकर दोबारा Crop करें।");const c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(cropped,0,0,w,h);const mode=$("panKind").value==="photo"?document.querySelector("[data-bg].active").dataset.bg:"none";replaceEdgeBackground(c,mode,Number($("bgTolerance").value),hexRgb($("panBgColor").value));let q=Number($("panQuality").value),blob=await canvasJpeg(c,q);while(blob&&blob.size>kb*1024&&q>.35){q=Math.max(.35,q-.08);blob=await canvasJpeg(c,q)}if(!blob)throw Error("JPG तैयार नहीं हो सकी।");if(panResultUrl)URL.revokeObjectURL(panResultUrl);panResultBlob=blob;panResultUrl=URL.createObjectURL(blob);const img=document.createElement("img");img.src=panResultUrl;img.alt="तैयार फोटो या सिग्नेचर";const info=document.createElement("div");info.textContent=w+" × "+h+" px · "+(blob.size/1024).toFixed(1)+" KB"+(blob.size>kb*1024?" · चुना KB लक्ष्य पूरा नहीं हुआ":" · KB लक्ष्य के अंदर");$("panResult").replaceChildren(img,info);$("panDownload").disabled=false;say("Preview तैयार है। डाउनलोड से पहले चेहरा, किनारे और Background ध्यान से जाँचें।")}catch(err){say("त्रुटि: "+(err.message||"इमेज प्रोसेस नहीं हुई।"))}finally{btn.disabled=false}};
 $("panDownload").onclick=()=>{if(!panResultBlob)return;const u=URL.createObjectURL(panResultBlob),a=document.createElement("a");a.href=u;a.download=($("panKind").value==="photo"?"PAN-Photo":"PAN-Signature")+".jpg";a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)};
+
+/* Turn each tool into a guided, mobile-friendly wizard. */
+function wizardField(selector){
+ const el=document.querySelector(selector);
+ if(!el)return null;
+ return el.classList.contains("field")||el.classList.contains("notice")||el.tagName==="H2"||el.classList.contains("pan-editor-wrap")||el.classList.contains("pan-grid")||el.id==="jpgPreview"||el.id==="panPresetNote"||el.id==="panBgControls"||el.id==="customSizeRow"||el.id==="makePdf"||el.id==="convertJpg"||el.id==="panProcess"||el.id==="panResult"||el.id==="panDownload"||el.tagName==="P"?el:el.closest(".field")||el;
+}
+function buildWizard(panelId,steps){
+ const panel=$(panelId),original=Array.from(panel.children),used=new Set(),top=document.createElement("div");
+ top.className="wizard-top";
+ const count=document.createElement("span");count.className="wizard-count";
+ const track=document.createElement("div");track.className="wizard-track";
+ const fill=document.createElement("span");track.append(fill);top.append(count,track);panel.prepend(top);
+ const views=[];
+ steps.forEach((step,index)=>{
+  const section=document.createElement("section");section.className="wizard-step"+(index?" hidden":"");
+  const heading=document.createElement("h3");heading.className="wizard-step-title";heading.textContent=step.title;
+  const desc=document.createElement("p");desc.className="wizard-step-desc";desc.textContent=step.desc;
+  section.append(heading,desc);
+  step.selectors.forEach(sel=>{
+   const node=wizardField(sel);
+   if(node&&original.includes(node)&&!used.has(node)){section.append(node);used.add(node)}
+  });
+  views.push(section);panel.append(section);
+ });
+ const extras=original.filter(n=>!used.has(n)&&n!==top);
+ if(extras.length)extras.forEach(n=>views[views.length-1].append(n));
+ const nav=document.createElement("div");nav.className="wizard-nav";
+ const back=document.createElement("button");back.type="button";back.className="action wizard-back";back.textContent="← पिछला";
+ const next=document.createElement("button");next.type="button";next.className="action";next.textContent="आगे बढ़ें →";
+ nav.append(back,next);panel.append(nav);
+ let current=0;
+ function show(index){
+  current=Math.max(0,Math.min(steps.length-1,index));
+  views.forEach((v,i)=>v.classList.toggle("hidden",i!==current));
+  count.textContent="चरण "+(current+1)+" / "+steps.length;
+  fill.style.width=((current+1)/steps.length*100)+"%";
+  back.disabled=current===0;
+  next.classList.toggle("hidden",current===steps.length-1);
+  nav.classList.toggle("hidden",current===steps.length-1&&current===0);
+  if(current===steps.length-1)nav.classList.remove("hidden");
+ }
+ function validate(){
+  if(panelId==="jpgPanel"&&current===0&&!selectedImages.length){say("आगे बढ़ने से पहले कम से कम एक JPG फोटो चुनें।");return false}
+  if(panelId==="pdfPanel"&&current===0&&!$("pdfFile").files.length){say("आगे बढ़ने से पहले PDF फाइल चुनें।");return false}
+  if(panelId==="panPanel"&&current===1&&!$("panFile").files.length){say("आगे बढ़ने से पहले Photo या Signature चुनें।");return false}
+  if(panelId==="panPanel"&&current===2&&!panCropper){say("Crop Editor तैयार होने तक प्रतीक्षा करें।");return false}
+  say("");return true;
+ }
+ back.onclick=()=>show(current-1);
+ next.onclick=()=>{if(validate())show(current+1)};
+ show(0);
+ return {show};
+}
+const jpgWizard=buildWizard("jpgPanel",[
+ {title:"चरण 1: अपनी फोटो चुनें",desc:"एक या अधिक JPG फोटो अपलोड करें। आप फोटो का क्रम बदल सकते हैं या किसी फोटो को हटा सकते हैं।",selectors:["h2","#jpgFiles","#jpgPreview"]},
+ {title:"चरण 2: PDF पेज सेट करें",desc:"A4 पेज या Original फोटो आकार चुनें और Portrait/Landscape दिशा तय करें।",selectors:["#pageSize","#orientation"]},
+ {title:"चरण 3: PDF का साइज़ चुनें",desc:"तय KB/MB लक्ष्य या Custom साइज़ चुनें। बहुत छोटा साइज़ गुणवत्ता कम कर सकता है।",selectors:["#targetPreset","#customSizeRow",".notice.warning"]},
+ {title:"चरण 4: PDF बनाएँ",desc:"अपनी सेटिंग जाँचें और PDF तैयार करें। डाउनलोड अपने आप शुरू होगा।",selectors:["#makePdf"]}
+]);
+const pdfWizard=buildWizard("pdfPanel",[
+ {title:"चरण 1: PDF अपलोड करें",desc:"वह PDF चुनें जिसके पेज JPG में बदलने हैं।",selectors:["h2","#pdfFile"]},
+ {title:"चरण 2: क्वालिटी सेट करें",desc:"रिज़ॉल्यूशन और JPG क्वालिटी चुनें। ज्यादा DPI से फाइल बड़ी हो सकती है।",selectors:["#dpi","#jpgQuality"]},
+ {title:"चरण 3: पेज चुनें",desc:"सभी पेज के लिए खाली छोड़ें या चुनिंदा पेज लिखें, जैसे 1,3,5-7।",selectors:["#pageRange"]},
+ {title:"चरण 4: JPG डाउनलोड करें",desc:"एक पेज होने पर JPG और कई पेज होने पर ZIP फाइल डाउनलोड होगी।",selectors:["#convertJpg"]}
+]);
+const panWizard=buildWizard("panPanel",[
+ {title:"चरण 1: आवेदन का Preset चुनें",desc:"Protean, UTIITSL या Custom चुनें। पोर्टल के नवीनतम निर्देशों से Pixel और KB जरूर मिलाएँ।",selectors:["h2","#panPreset","#panPresetNote"]},
+ {title:"चरण 2: Photo या Signature चुनें",desc:"जिस फाइल को तैयार करना है उसे चुनें।",selectors:["#panKind","#panFile"]},
+ {title:"चरण 3: Crop करें",desc:"नीले फ्रेम को एडजस्ट करें। फोटो को खिसकाएँ, Zoom/Rotate करें और Live Preview देखें।",selectors:[".pan-editor-wrap"]},
+ {title:"चरण 4: Background और Output सेट करें",desc:"Photo के लिए Background चुनें। फिर सही Pixel, अधिकतम KB और JPG Quality सेट करें।",selectors:["#panBgControls","#panBgColor",".pan-grid"]},
+ {title:"चरण 5: Preview और Download",desc:"Crop & Resize दबाएँ। तैयार फोटो/हस्ताक्षर जाँचकर डाउनलोड करें।",selectors:["#panProcess","#panResult","#panDownload"]}
+]);
+
 updateCropRatio();applyPanPreset();
 </script>
 </body>
