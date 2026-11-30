@@ -299,8 +299,8 @@ function updatePanFilters(){
  scheduleLiveCrop();
 }
 ["panBrightness","panContrast"].forEach(id=>$(id).addEventListener("input",updatePanFilters));
-$("panAdjustToggle").onclick=()=>{$("panAdjustments").classList.toggle("hidden");$("panZoomSlider").closest("label").classList.add("hidden");$("panBrightness").closest("label").classList.remove("hidden");$("panContrast").closest("label").classList.remove("hidden")};
-$("panZoomMode").onclick=()=>{$("panAdjustments").classList.remove("hidden");$("panZoomSlider").closest("label").classList.remove("hidden");$("panBrightness").closest("label").classList.add("hidden");$("panContrast").closest("label").classList.add("hidden")};
+$("panAdjustToggle").onclick=()=>{$("panAdjustments").classList.remove("hidden");$("panZoomSlider").closest("label").style.display="none";$("panBrightness").closest("label").style.display="block";$("panContrast").closest("label").style.display="block"};
+$("panZoomMode").onclick=()=>{$("panAdjustments").classList.remove("hidden");$("panZoomSlider").closest("label").style.display="block";$("panBrightness").closest("label").style.display="none";$("panContrast").closest("label").style.display="none"};
 $("panPreviewBtn").onclick=()=>{if(!panCropper){say("पहले फोटो चुनें।");return} $("panProcess").click()};
 $("panZoomSlider").oninput=()=>{if(panCropper)panCropper.zoomTo(Number($("panZoomSlider").value))};
 $("panZoomIn").onclick=()=>{if(panCropper){panCropper.zoom(.1);$("panZoomSlider").value=Math.min(3,Number($("panZoomSlider").value)+.1)}};
@@ -325,7 +325,7 @@ function buildWizard(panelId,steps){
  const track=document.createElement("div");track.className="wizard-track";
  const fill=document.createElement("span");track.append(fill);
  const stepTabs=document.createElement("div");stepTabs.className="pan-step-tabs";
- if(panelId==="panPanel"){steps.forEach((step,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(i+1)+". "+["Upload","Requirement","Editor"][i];b.onclick=()=>{if(i<=current){show(i);return}if(validate())show(i)};stepTabs.append(b)});top.append(stepTabs)}else top.append(count,track);
+ if(panelId==="panPanel"){steps.forEach((step,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(i+1)+". "+["Upload","Requirement","Editor"][i];b.onclick=()=>{if(i<=current){show(i);return}if(i===current+1&&validate())show(i)};stepTabs.append(b)});top.append(stepTabs)}else top.append(count,track);
  panel.prepend(top);
  const views=[];
  steps.forEach((step,index)=>{
