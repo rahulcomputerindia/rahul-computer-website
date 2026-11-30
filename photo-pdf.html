@@ -419,7 +419,7 @@ $("panFile").onchange=e=>{
  if(panSourceUrl)URL.revokeObjectURL(panSourceUrl);panSourceUrl=URL.createObjectURL(file);
  const im=new Image();im.onload=()=>{
   panImage=im;$("panCanvas").classList.remove("hidden");panRotation=0;panZoom=1;panScale=1;panBaseScale=0;panCenterX=0;panCenterY=0;
-  panResizeCanvas();panRecalculateBase(false);drawPanEditor();
+  panResizeCanvas();panCenterX=panViewWidth/2;panCenterY=panViewHeight/2;panRecalculateBase(false);drawPanEditor();
   panResultBlob=null;if(panResultUrl){URL.revokeObjectURL(panResultUrl);panResultUrl=null}
   $("panDownload").disabled=true;const navDownload=$("panWizardDownload");if(navDownload)navDownload.disabled=true;$("panResult").replaceChildren();
   $("panZoomSlider").value=1;["panBrightness","panContrast","panSaturation","panExposure"].forEach(id=>$(id).value=100);updatePanFilters();
