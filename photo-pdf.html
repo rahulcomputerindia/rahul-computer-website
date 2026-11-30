@@ -499,6 +499,9 @@ async function processPanImage(){
  panResizeCanvas();
  if(!panViewWidth||!panViewHeight){say("Editor का आकार तैयार नहीं हुआ। कृपया एक बार Editor चरण खोलें।");return}
  const w=Number($("panWidth").value),h=Number($("panHeight").value),kb=Number($("panMaxKb").value);
+ const panPresetValues=panPresets[$("panPreset").value]?.[$("panKind").value]||panPresets.protean.photo;
+ const utiSignature=$("panPreset").value==="uti"&&$("panKind").value==="signature";
+ const dpi=panPresetValues[3]||200;
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<20||h<20||w>5000||h>5000||!kb||kb<1){say("Pixel और KB की सही वैल्यू भरें।");return}
  const btn=$("panProcess");btn.disabled=true;$("panDownload").disabled=true;panResultBlob=null;
  try{
