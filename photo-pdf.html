@@ -126,7 +126,7 @@ $("makePdf").onclick=async()=>{
     const bytes=new Uint8Array(await blob.arrayBuffer());const embedded=await d.embedJpg(bytes);
     let w=embedded.width,h=embedded.height;
     if(pageMode==="a4"){const pw=595.28,ph=841.89;let W=pw,H=ph;if(orient==="landscape"){W=ph;H=pw}const fit=Math.min(W/w,H/h);w*=fit;h*=fit;const p=d.addPage([W,H]);p.drawImage(embedded,{x:(W-w)/2,y:(H-h)/2,width:w,height:h})}
-    else {if(orient==="landscape"&&h>w){const t=w;w=h;h=t}if(orient==="portrait"&&w>h){const t=w;w=h;h=t}const p=d.addPage([w,h]);p.drawImage(embedded,{x:0,y:0,width:w,height:h})}
+    else {w=embedded.width;h=embedded.height;const p=d.addPage([w,h]);p.drawImage(embedded,{x:0,y:0,width:w,height:h})}
    }
    return await d.save();
   }
