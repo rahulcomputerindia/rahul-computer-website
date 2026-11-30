@@ -315,7 +315,7 @@ $("convertJpg").onclick=async()=>{
 let panImage=null,panResultBlob=null,panResultUrl=null,panSourceUrl=null;
 let panScale=1,panBaseScale=1,panRotation=0,panCenterX=0,panCenterY=0,panZoom=1;
 let panViewWidth=0,panViewHeight=0,panPointers=new Map(),panGesture=null;
-const panPresets={protean:{photo:[197,276,20],signature:[354,157,10]},uti:{photo:[213,213,30],signature:[1023,680,60]}};
+const panPresets={protean:{photo:[197,276,20,200],signature:[354,157,10,200]},uti:{photo:[213,213,29,300],signature:[1023,680,59,600]}};
 function cropRatio(){
  const v=$("panCropSize").value;
  const ratios={pan:197/276,panSignature:354/157,square:1,portrait:3/4,passport:35/45,landscape:4/3,free:NaN};
@@ -360,7 +360,8 @@ function drawPanEditor(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,panViewWidth,panViewHeight);
  ctx.fillStyle="#555";ctx.fillRect(0,0,panViewWidth,panViewHeight);
  if(panImage){
-  ctx.save();ctx.filter="brightness("+(Number($("panBrightness").value)*Number($("panExposure").value)/100)+"%) contrast("+Number($("panContrast").value)+"%) saturate("+(Number($("panSaturation").value)/100)+")";
+  ctx.save();const utiSignature=$("panPreset").value==="uti"&&$("panKind").value==="signature";const dpi=panPresets[$("panPreset").value]?.[$("panKind").value]?.[3]||200;
+  ctx.filter="brightness("+(Number($("panBrightness").value)*Number($("panExposure").value)/100)+"%) contrast("+Number($("panContrast").value)+"%) saturate("+(Number($("panSaturation").value)/100)+")"+(utiSignature?" grayscale(100%)":"");
   ctx.translate(panCenterX,panCenterY);ctx.rotate(panRotation);ctx.scale(panScale,panScale);
   ctx.drawImage(panImage,-panImage.naturalWidth/2,-panImage.naturalHeight/2);ctx.restore();
   const f=panFrame();ctx.save();ctx.fillStyle="rgba(0,0,0,.55)";ctx.beginPath();ctx.rect(0,0,panViewWidth,panViewHeight);ctx.rect(f.x,f.y,f.w,f.h);ctx.fill("evenodd");
@@ -385,7 +386,7 @@ function applyPanPreset(){
  if(p==="custom"){$("panPresetNote").textContent="Custom मोड: संबंधित आवेदन पोर्टल के निर्देश देखकर Pixel और KB खुद भरें।";return}
  const v=panPresets[p][k];$("panWidth").value=v[0];$("panHeight").value=v[1];$("panMaxKb").value=v[2];
  $("panCropSize").value="custom";$("customCropWidth").value=v[0];$("customCropHeight").value=v[1];updateCropRatio();
- $("panPresetNote").textContent=(p==="protean"?"Protean":"UTIITSL")+" preset: "+v[0]+" × "+v[1]+" px, अधिकतम "+v[2]+" KB. आवेदन पोर्टल के नवीनतम निर्देश जरूर मिलाएँ।";
+ $("panPresetNote").textContent=(p==="protean"?"Protean":"UTIITSL")+" preset: "+v[0]+" × "+v[1]+" px · "+v[3]+" DPI · "+(p==="uti"?(k==="signature"?"Black & White · 60 KB से कम":"Colour · 30 KB से कम"):"JPEG · अधिकतम "+v[2]+" KB")+". UTIITSL की यह सेटिंग PSA scanning specification पर आधारित है; आवेदन पोर्टल के वर्तमान निर्देश जरूर मिलाएँ।";
 }
 $("panPreset").onchange=applyPanPreset;$("panKind").onchange=applyPanPreset;
 ["panWidth","panHeight"].forEach(id=>$(id).addEventListener("change",()=>{if($("panCropSize").value==="custom"){ $("customCropWidth").value=$("panWidth").value;$("customCropHeight").value=$("panHeight").value;updateCropRatio()}}));
@@ -455,6 +456,28 @@ $("panDownloadTop").onclick=()=>{if(panResultBlob)$("panDownload").click();else 
 let panAutoCropTimer=null;
 function schedulePanAutoCrop(){if(!panImage)return;if(panAutoCropTimer)clearTimeout(panAutoCropTimer);panAutoCropTimer=setTimeout(()=>{panAutoCropTimer=null;processPanImage()},450)}
 function canvasJpeg(canvas,q){return new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",q))}
+async function addJpegDpi(blob,dpi){
+ if(!blob)return blob;
+ const src=new Uint8Array(await blob.arrayBuffer());
+ if(src.length<4||src[0]!==0xFF||src[1]!==0xD8)return blob;
+ const app0=new Uint8Array([0xFF,0xE0,0x00,0x10,0x4A,0x46,0x49,0x46,0x00,0x01,0x02,0x01,(dpi>>8)&255,dpi&255,(dpi>>8)&255,dpi&255,0,0]);
+ const parts=[src.subarray(0,2),app0];let pos=2;
+ while(pos+4<src.length&&src[pos]===0xFF){
+  const start=pos;while(pos<src.length&&src[pos]===0xFF)pos++;
+  if(pos>=src.length)break;
+  const marker=src[pos++];
+  if(marker===0xDA){parts.push(src.subarray(start));pos=src.length;break;}
+  if(marker===0xD9||marker===0xD8||marker===0x01||(marker>=0xD0&&marker<=0xD7)){parts.push(src.subarray(start,pos));continue;}
+  if(pos+1>=src.length)break;
+  const length=(src[pos]<<8)|src[pos+1];if(length<2||pos+length>src.length)break;
+  const end=pos+length;
+  const isJfif=marker===0xE0&&length>=7&&src[pos+2]===0x4A&&src[pos+3]===0x46&&src[pos+4]===0x49&&src[pos+5]===0x46&&src[pos+6]===0;
+  if(!isJfif)parts.push(src.subarray(start,end));
+  pos=end;
+ }
+ if(pos<src.length)parts.push(src.subarray(pos));
+ return new Blob(parts,{type:"image/jpeg"});
+}
 async function processPanImage(){
  if(!panImage){say("पहले फोटो या सिग्नेचर चुनें।");return}
  const w=Number($("panWidth").value),h=Number($("panHeight").value),kb=Number($("panMaxKb").value);
@@ -467,12 +490,12 @@ async function processPanImage(){
   ctx.filter="brightness("+(Number($("panBrightness").value)*Number($("panExposure").value)/100)+"%) contrast("+Number($("panContrast").value)+"%) saturate("+(Number($("panSaturation").value)/100)+")";
   const sx=w/f.w,sy=h/f.h;ctx.translate((panCenterX-f.x)*sx,(panCenterY-f.y)*sy);ctx.rotate(panRotation);ctx.scale(panScale*sx,panScale*sy);
   ctx.drawImage(panImage,-panImage.naturalWidth/2,-panImage.naturalHeight/2);ctx.filter="none";
-  let q=Number($("panQuality").value),blob=await canvasJpeg(c,q),tries=0;
-  while(blob&&blob.size>kb*1024&&q>.35&&tries<7){q=Math.max(.35,q-.09);blob=await canvasJpeg(c,q);tries++}
+  let q=Number($("panQuality").value),blob=await addJpegDpi(await canvasJpeg(c,q),dpi),tries=0;
+  while(blob&&blob.size>kb*1024&&q>.25&&tries<10){q=Math.max(.25,q-.07);blob=await addJpegDpi(await canvasJpeg(c,q),dpi);tries++}
   if(!blob)throw Error("JPG तैयार नहीं हो सकी।");
   if(panResultUrl)URL.revokeObjectURL(panResultUrl);panResultBlob=blob;panResultUrl=URL.createObjectURL(blob);
   const img=document.createElement("img");img.src=panResultUrl;img.alt="तैयार फोटो या सिग्नेचर";
-  const info=document.createElement("div");info.textContent=w+" × "+h+" px · "+(blob.size/1024).toFixed(1)+" KB"+(blob.size>kb*1024?" · KB लक्ष्य पूरा नहीं हुआ":" · KB लक्ष्य के अंदर");
+  const info=document.createElement("div");info.textContent=w+" × "+h+" px · "+dpi+" DPI · "+(utiSignature?"Black & White · ":"")+(blob.size/1024).toFixed(1)+" KB"+(blob.size>kb*1024?" · KB लक्ष्य पूरा नहीं हुआ":" · KB सीमा के अंदर");
   const downloadBtn=document.createElement("button");downloadBtn.type="button";downloadBtn.className="action";downloadBtn.textContent="⇩ Download JPG";downloadBtn.onclick=()=>$("panDownload").click();
   $("panResult").replaceChildren(img,info,downloadBtn);$("panDownload").disabled=false;
   say(blob.size>kb*1024?"Preview तैयार है, लेकिन चुना KB लक्ष्य पूरा नहीं हुआ। कम Quality चुनें या बड़ा KB लक्ष्य रखें।":"Preview तैयार है। फोटो जाँचकर Download करें।");
