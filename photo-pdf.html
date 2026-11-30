@@ -454,7 +454,21 @@ $("panResetAdjust").onclick=()=>{
 };
 $("panDownloadTop").onclick=()=>{if(panResultBlob)$("panDownload").click();else say("Preview तैयार करने के लिए आँख वाले बटन को दबाएँ।")};
 let panAutoCropTimer=null;
-function schedulePanAutoCrop(){if(!panImage)return;if(panAutoCropTimer)clearTimeout(panAutoCropTimer);panAutoCropTimer=setTimeout(()=>{panAutoCropTimer=null;processPanImage()},450)}
+function schedulePanAutoCrop(){
+ if(!panImage)return;
+ const canvas=$("panCanvas"),rect=canvas.getBoundingClientRect();
+ // The PAN editor is inside a hidden wizard step until the user reaches Editor.
+ // Never export while its canvas has zero dimensions.
+ if(!rect.width||!rect.height)return;
+ if(panAutoCropTimer)clearTimeout(panAutoCropTimer);
+ panAutoCropTimer=setTimeout(()=>{
+  panAutoCropTimer=null;
+  const now=canvas.getBoundingClientRect();
+  if(!panImage||!now.width||!now.height)return;
+  panResizeCanvas();
+  if(panViewWidth>0&&panViewHeight>0)processPanImage();
+ },450);
+}
 function canvasJpeg(canvas,q){return new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",q))}
 async function addJpegDpi(blob,dpi){
  if(!blob)return blob;
@@ -480,6 +494,10 @@ async function addJpegDpi(blob,dpi){
 }
 async function processPanImage(){
  if(!panImage){say("पहले फोटो या सिग्नेचर चुनें।");return}
+ const editorRect=$("panCanvas").getBoundingClientRect();
+ if(!editorRect.width||!editorRect.height){say("Editor खुलने के बाद Preview अपने-आप तैयार होगा।");return}
+ panResizeCanvas();
+ if(!panViewWidth||!panViewHeight){say("Editor का आकार तैयार नहीं हुआ। कृपया एक बार Editor चरण खोलें।");return}
  const w=Number($("panWidth").value),h=Number($("panHeight").value),kb=Number($("panMaxKb").value);
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<20||h<20||w>5000||h>5000||!kb||kb<1){say("Pixel और KB की सही वैल्यू भरें।");return}
  const btn=$("panProcess");btn.disabled=true;$("panDownload").disabled=true;panResultBlob=null;
