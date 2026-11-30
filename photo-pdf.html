@@ -87,7 +87,7 @@
 .pan-rotate-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}
 .pan-rotate-row button,.pan-reset-adjust{border:0;border-radius:5px;background:#087ac2;color:white;padding:12px 15px;font-weight:700;font-size:15px}
 .pan-reset-adjust{display:block;margin:12px auto 0;background:transparent;color:#334155}
-.pan-action-row{display:none!important}.pan-hidden-tools{display:none!important}
+.pan-action-row{display:none!important}#panPreviewBtn{display:none!important}.pan-hidden-tools{display:none!important}
 .pan-action-row button{flex:1}
 .pan-output{justify-content:center}
 .pan-output img{max-width:180px;max-height:220px}
@@ -412,7 +412,7 @@ function panEndPointer(e){
  if(panPointers.size===1){const entry=Array.from(panPointers.values())[0];panGesture={type:"drag",point:entry,cx:panCenterX,cy:panCenterY}}
  else if(panPointers.size===0)panGesture=null;
 }
-panCanvas.addEventListener("pointerup",panEndPointer);panCanvas.addEventListener("pointercancel",panEndPointer);panCanvas.addEventListener("lostpointercapture",panEndPointer);
+panCanvas.addEventListener("pointerup",e=>{panEndPointer(e);if(!panPointers.size)schedulePanAutoCrop()});panCanvas.addEventListener("pointercancel",e=>{panEndPointer(e);if(!panPointers.size)schedulePanAutoCrop()});panCanvas.addEventListener("lostpointercapture",e=>{panEndPointer(e);if(!panPointers.size)schedulePanAutoCrop()});
 $("panFile").onchange=e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
  if(!file.type.startsWith("image/")){say("कृपया फोटो या सिग्नेचर इमेज चुनें।");return}
@@ -423,12 +423,12 @@ $("panFile").onchange=e=>{
   panResultBlob=null;if(panResultUrl){URL.revokeObjectURL(panResultUrl);panResultUrl=null}
   $("panDownload").disabled=true;const navDownload=$("panWizardDownload");if(navDownload)navDownload.disabled=true;$("panResult").replaceChildren();
   $("panZoomSlider").value=1;["panBrightness","panContrast","panSaturation","panExposure"].forEach(id=>$(id).value=100);updatePanFilters();
-  say("फोटो लोड हो गई। Editor में उँगली से खींचें या दो उँगलियों से Zoom करें।");
+  say("फोटो लोड हो गई। Editor में उँगली से खींचें या दो उँगलियों से Zoom करें। Crop अपने-आप तैयार होगा।");
  };im.onerror=()=>say("यह फोटो खुल नहीं सकी। JPG या PNG फाइल चुनकर देखें।");im.src=panSourceUrl;
 };
 function updatePanFilters(){
  ["panBrightness","panContrast","panSaturation","panExposure"].forEach(id=>$(id+"Value").textContent=$(id).value+"%");
- drawPanEditor();
+ drawPanEditor();schedulePanAutoCrop();
 }
 ["panBrightness","panContrast","panSaturation","panExposure"].forEach(id=>$(id).addEventListener("input",updatePanFilters));
 $("panAdjustToggle").onclick=()=>{
@@ -440,20 +440,22 @@ $("panZoomMode").onclick=()=>{
  ["panBrightness","panContrast","panSaturation","panExposure"].forEach(id=>$(id).closest("label").style.display="none");
 };
 $("panPreviewBtn").onclick=()=>{if(!panImage){say("पहले फोटो चुनें।");return}$("panProcess").click()};
-$("panZoomSlider").oninput=()=>{if(!panImage)return;panZoom=Number($("panZoomSlider").value);panScale=panBaseScale*panZoom;drawPanEditor()};
+$("panZoomSlider").oninput=()=>{if(!panImage)return;panZoom=Number($("panZoomSlider").value);panScale=panBaseScale*panZoom;drawPanEditor();schedulePanAutoCrop()};
 $("panZoomIn").onclick=()=>{panZoom=Math.min(3,panZoom+.1);$("panZoomSlider").value=panZoom;panScale=panBaseScale*panZoom;drawPanEditor()};
 $("panZoomOut").onclick=()=>{panZoom=Math.max(.5,panZoom-.1);$("panZoomSlider").value=panZoom;panScale=panBaseScale*panZoom;drawPanEditor()};
-$("panRotateLeft").onclick=()=>{if(!panImage)return;panRotation-=Math.PI/2;panRecalculateBase(true);drawPanEditor()};
-$("panRotateRight").onclick=()=>{if(!panImage)return;panRotation+=Math.PI/2;panRecalculateBase(true);drawPanEditor()};
-$("panResetCrop").onclick=()=>{if(!panImage)return;panRotation=0;panZoom=1;panCenterX=panViewWidth/2;panCenterY=panViewHeight/2;panRecalculateBase(false);drawPanEditor()};
+$("panRotateLeft").onclick=()=>{if(!panImage)return;panRotation-=Math.PI/2;panRecalculateBase(true);drawPanEditor();schedulePanAutoCrop()};
+$("panRotateRight").onclick=()=>{if(!panImage)return;panRotation+=Math.PI/2;panRecalculateBase(true);drawPanEditor();schedulePanAutoCrop()};
+$("panResetCrop").onclick=()=>{if(!panImage)return;panRotation=0;panZoom=1;panCenterX=panViewWidth/2;panCenterY=panViewHeight/2;panRecalculateBase(false);drawPanEditor();schedulePanAutoCrop()};
 $("panResetAdjust").onclick=()=>{
  ["panBrightness","panContrast","panSaturation","panExposure"].forEach(id=>$(id).value=100);
  panRotation=0;panZoom=1;panCenterX=panViewWidth/2;panCenterY=panViewHeight/2;panRecalculateBase(false);
- $("panZoomSlider").value=1;updatePanFilters();
+ $("panZoomSlider").value=1;updatePanFilters();schedulePanAutoCrop();
 };
 $("panDownloadTop").onclick=()=>{if(panResultBlob)$("panDownload").click();else say("Preview तैयार करने के लिए आँख वाले बटन को दबाएँ।")};
+let panAutoCropTimer=null;
+function schedulePanAutoCrop(){if(!panImage)return;if(panAutoCropTimer)clearTimeout(panAutoCropTimer);panAutoCropTimer=setTimeout(()=>{panAutoCropTimer=null;processPanImage()},450)}
 function canvasJpeg(canvas,q){return new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",q))}
-$("panProcess").onclick=async()=>{
+async function processPanImage(){
  if(!panImage){say("पहले फोटो या सिग्नेचर चुनें।");return}
  const w=Number($("panWidth").value),h=Number($("panHeight").value),kb=Number($("panMaxKb").value);
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<20||h<20||w>5000||h>5000||!kb||kb<1){say("Pixel और KB की सही वैल्यू भरें।");return}
@@ -476,7 +478,8 @@ $("panProcess").onclick=async()=>{
   say(blob.size>kb*1024?"Preview तैयार है, लेकिन चुना KB लक्ष्य पूरा नहीं हुआ। कम Quality चुनें या बड़ा KB लक्ष्य रखें।":"Preview तैयार है। फोटो जाँचकर Download करें।");
  }catch(err){say("त्रुटि: "+(err.message||"इमेज प्रोसेस नहीं हुई।"))}
  finally{btn.disabled=false}
-};
+}
+$("panProcess").onclick=processPanImage;
 $("panDownload").onclick=()=>{
  if(!panResultBlob)return;const u=URL.createObjectURL(panResultBlob),a=document.createElement("a");
  a.href=u;a.download=($("panKind").value==="photo"?"PAN-Photo":"PAN-Signature")+".jpg";a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
@@ -516,7 +519,7 @@ function buildWizard(panelId,steps){
  const back=document.createElement("button");back.type="button";back.className="action wizard-back";back.textContent="← पिछला";
  const next=document.createElement("button");next.type="button";next.className="action";next.textContent="आगे बढ़ें →";
  const panDownloadNav=panelId==="panPanel"?document.createElement("button"):null;
- if(panDownloadNav){panDownloadNav.type="button";panDownloadNav.id="panWizardDownload";panDownloadNav.className="action";panDownloadNav.textContent="⇩ Download JPG";panDownloadNav.disabled=true;panDownloadNav.addEventListener("click",()=>{if(panResultBlob)$("panDownload").click();else say("पहले Preview बटन दबाकर फोटो तैयार करें।")});}
+ if(panDownloadNav){panDownloadNav.type="button";panDownloadNav.id="panWizardDownload";panDownloadNav.className="action";panDownloadNav.textContent="⇩ Download JPG";panDownloadNav.disabled=true;panDownloadNav.addEventListener("click",async()=>{if(!panImage){say("पहले फोटो या सिग्नेचर चुनें।");return}if(panAutoCropTimer){clearTimeout(panAutoCropTimer);panAutoCropTimer=null}await processPanImage();if(panResultBlob)$("panDownload").click()});}
  nav.append(back,next);if(panDownloadNav)nav.append(panDownloadNav);panel.append(nav);
  let current=0;
  function show(index){
@@ -525,7 +528,7 @@ function buildWizard(panelId,steps){
   count.textContent="चरण "+(current+1)+" / "+steps.length;
   fill.style.width=((current+1)/steps.length*100)+"%";
   if(panelId==="panPanel")Array.from(stepTabs.children).forEach((b,i)=>{b.classList.toggle("active",i===current);b.setAttribute("aria-current",i===current?"step":"false")});
-  if(panelId==="panPanel"&&current===2){requestAnimationFrame(()=>{initPanCropper();panResizeCanvas()})}
+  if(panelId==="panPanel"&&current===2){requestAnimationFrame(()=>{initPanCropper();panResizeCanvas();schedulePanAutoCrop()})}
   back.disabled=current===0;
   next.classList.toggle("hidden",current===steps.length-1);
   nav.classList.toggle("hidden",current===steps.length-1&&current===0);
@@ -559,7 +562,7 @@ const pdfWizard=buildWizard("pdfPanel",[
 const panWizard=buildWizard("panPanel",[
  {title:"चरण 1: Upload",desc:"अपनी Photo या Signature चुनें। फाइल आपके मोबाइल में ही रहेगी।",selectors:["h2",".pan-mode-tabs",".notice","#panFile"]},
  {title:"चरण 2: Requirement",desc:"Photo/Signature, आवेदन Preset, Crop अनुपात, Pixel और KB चुनें।",selectors:["#panPreset","#panKind","#panPresetNote","#panCropSize","#customCropFields",".pan-grid"]},
- {title:"चरण 3: Editor",desc:"Crop फ्रेम एडजस्ट करें। Zoom, Brightness, Contrast और Rotate के विकल्प इस्तेमाल करें।",selectors:[".pan-editor-wrap",".pan-editor-controls","#panResult",".pan-action-row"]}
+ {title:"चरण 3: Editor",desc:"फोटो को एडजस्ट करें। Crop अपने-आप नीचे तैयार होगा; सिर्फ Download दबाएँ।",selectors:[".pan-editor-wrap",".pan-editor-controls","#panResult",".pan-action-row"]}
 ]);
 
 
