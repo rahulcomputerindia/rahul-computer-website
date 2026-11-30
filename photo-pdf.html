@@ -531,6 +531,7 @@ function buildWizard(panelId,steps){
   next.classList.toggle("hidden",current===steps.length-1);
   nav.classList.toggle("hidden",current===steps.length-1&&current===0);
   if(current===steps.length-1)nav.classList.remove("hidden");
+  if(panelId==="panPanel"&&current===steps.length-1)nav.classList.add("hidden");
  }
  function validate(){
   if(panelId==="jpgPanel"&&current===0&&!selectedImages.length){say("आगे बढ़ने से पहले कम से कम एक JPG फोटो चुनें।");return false}
