@@ -81,6 +81,9 @@
 .pan-iconbar{display:grid;grid-template-columns:repeat(3,1fr);background:#eee;border-bottom:1px solid #dbe2ea}
 .pan-iconbar button{border:0;border-right:1px solid #e2e8f0;background:#eee;color:#111827;font-size:27px;min-height:58px;font-weight:700}
 .pan-iconbar button:active{background:#dbeafe}
+.pan-main-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;background:#fff}
+.pan-main-actions .action{min-height:46px}
+.pan-main-actions button:disabled{opacity:.55;cursor:not-allowed}
 .pan-adjustments{padding:14px 16px;background:#fafafa;border-top:1px solid #e2e8f0}
 .pan-adjustments>label{display:block;font-size:13px;font-weight:700;margin:8px 0 12px;color:#334155}.pan-adjustments>label:not(:first-child){display:none}.pan-output .action{margin-top:8px;min-width:170px}
 .pan-adjustments input[type=range]{display:block;width:100%;accent-color:#087ac2;margin-top:8px}
@@ -149,7 +152,8 @@
    <div class="pan-iconbar">
     <button id="panZoomMode" type="button" title="Zoom" aria-label="Zoom">⌕＋</button>
     <button id="panAdjustToggle" type="button" title="Brightness and Contrast" aria-label="Brightness and Contrast">◐</button>
-    <button id="panPreviewBtn" type="button" title="Preview" aria-label="Preview">◉</button>
+    <button id="panPreviewBtn" class="action" type="button">◉ Preview तैयार करें</button>
+    <button id="panDownloadVisible" class="action" type="button" disabled>⇩ Download JPG</button>
    </div>
    <div class="pan-hidden-tools" aria-hidden="true">
     <button id="panResetCrop" type="button">Reset Crop</button>
@@ -422,7 +426,7 @@ $("panFile").onchange=e=>{
   panImage=im;$("panCanvas").classList.remove("hidden");panRotation=0;panZoom=1;panScale=1;panBaseScale=0;panCenterX=0;panCenterY=0;
   panResizeCanvas();panCenterX=panViewWidth/2;panCenterY=panViewHeight/2;panRecalculateBase(false);drawPanEditor();
   panResultBlob=null;if(panResultUrl){URL.revokeObjectURL(panResultUrl);panResultUrl=null}
-  $("panDownload").disabled=true;$("panResult").replaceChildren();
+  $("panDownload").disabled=true;$("panDownloadVisible").disabled=true;$("panResult").replaceChildren();
   $("panZoomSlider").value=1;["panBrightness","panContrast","panSaturation","panExposure"].forEach(id=>$(id).value=100);updatePanFilters();
   say("फोटो लोड हो गई। Editor में उँगली से खींचें या दो उँगलियों से Zoom करें। Crop अपने-आप तैयार होगा।");
  };im.onerror=()=>say("यह फोटो खुल नहीं सकी। JPG या PNG फाइल चुनकर देखें।");im.src=panSourceUrl;
@@ -441,6 +445,7 @@ $("panZoomMode").onclick=()=>{
  ["panBrightness","panContrast","panSaturation","panExposure"].forEach(id=>$(id).closest("label").style.display="none");
 };
 $("panPreviewBtn").onclick=()=>{if(!panImage){say("पहले फोटो चुनें।");return}$("panProcess").click()};
+$("panDownloadVisible").onclick=()=>{if(panResultBlob)$("panDownload").click();else say("पहले Preview तैयार होने दें।")};
 $("panZoomSlider").oninput=()=>{if(!panImage)return;panZoom=Number($("panZoomSlider").value);panScale=panBaseScale*panZoom;drawPanEditor();schedulePanAutoCrop()};
 $("panZoomIn").onclick=()=>{panZoom=Math.min(3,panZoom+.1);$("panZoomSlider").value=panZoom;panScale=panBaseScale*panZoom;drawPanEditor()};
 $("panZoomOut").onclick=()=>{panZoom=Math.max(.5,panZoom-.1);$("panZoomSlider").value=panZoom;panScale=panBaseScale*panZoom;drawPanEditor()};
@@ -503,7 +508,7 @@ async function processPanImage(){
  const utiSignature=$("panPreset").value==="uti"&&$("panKind").value==="signature";
  const dpi=panPresetValues[3]||200;
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<20||h<20||w>5000||h>5000||!kb||kb<1){say("Pixel और KB की सही वैल्यू भरें।");return}
- const btn=$("panProcess");btn.disabled=true;$("panDownload").disabled=true;panResultBlob=null;
+ const btn=$("panProcess");if(btn.disabled)return;btn.disabled=true;$("panDownload").disabled=true;$("panDownloadVisible").disabled=true;panResultBlob=null;
  try{
   say("इमेज तैयार हो रही है…");const f=panFrame(),c=document.createElement("canvas");c.width=w;c.height=h;
   const ctx=c.getContext("2d");if(!ctx)throw Error("Canvas उपलब्ध नहीं है।");
@@ -518,8 +523,7 @@ async function processPanImage(){
   if(panResultUrl)URL.revokeObjectURL(panResultUrl);panResultBlob=blob;panResultUrl=URL.createObjectURL(blob);
   const img=document.createElement("img");img.src=panResultUrl;img.alt="तैयार फोटो या सिग्नेचर";
   const info=document.createElement("div");info.textContent=w+" × "+h+" px · "+dpi+" DPI · "+(utiSignature?"Black & White · ":"")+(blob.size/1024).toFixed(1)+" KB"+(blob.size>kb*1024?" · KB लक्ष्य पूरा नहीं हुआ":" · KB सीमा के अंदर");
-  const downloadBtn=document.createElement("button");downloadBtn.type="button";downloadBtn.className="action";downloadBtn.textContent="⇩ Download JPG";downloadBtn.onclick=()=>$("panDownload").click();
-  $("panResult").replaceChildren(img,info,downloadBtn);$("panDownload").disabled=false;
+  $("panResult").replaceChildren(img,info);$("panDownload").disabled=false;$("panDownloadVisible").disabled=false;
   say(blob.size>kb*1024?"Preview तैयार है, लेकिन चुना KB लक्ष्य पूरा नहीं हुआ। कम Quality चुनें या बड़ा KB लक्ष्य रखें।":"Preview तैयार है। फोटो जाँचकर Download करें।");
  }catch(err){say("त्रुटि: "+(err.message||"इमेज प्रोसेस नहीं हुई।"))}
  finally{btn.disabled=false}
@@ -571,7 +575,7 @@ function buildWizard(panelId,steps){
   count.textContent="चरण "+(current+1)+" / "+steps.length;
   fill.style.width=((current+1)/steps.length*100)+"%";
   if(panelId==="panPanel")Array.from(stepTabs.children).forEach((b,i)=>{b.classList.toggle("active",i===current);b.setAttribute("aria-current",i===current?"step":"false")});
-  if(panelId==="panPanel"&&current===2){requestAnimationFrame(()=>{initPanCropper();panResizeCanvas();schedulePanAutoCrop()})}
+  if(panelId==="panPanel"&&current===2){requestAnimationFrame(()=>requestAnimationFrame(()=>{initPanCropper();panResizeCanvas();if(panImage)schedulePanAutoCrop()}))}
   back.disabled=current===0;
   next.classList.toggle("hidden",current===steps.length-1);
   nav.classList.toggle("hidden",current===steps.length-1&&current===0);
