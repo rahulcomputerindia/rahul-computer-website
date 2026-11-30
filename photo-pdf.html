@@ -323,7 +323,7 @@ function cropRatio(){
  return ratios[v]??NaN;
 }
 function panFrame(){
- const ratio=Number.isFinite(cropRatio())&&cropRatio()>0?cropRatio():panViewWidth/panViewHeight;
+ const ratio=Number.isFinite(cropRatio())&&cropRatio()>0?cropRatio():(Number($("panWidth").value)>0&&Number($("panHeight").value)>0?Number($("panWidth").value)/Number($("panHeight").value):panViewWidth/panViewHeight);
  const maxW=panViewWidth*.88,maxH=panViewHeight*.84;
  let w=Math.min(maxW,maxH*ratio),h=w/ratio;
  if(h>maxH){h=maxH;w=h*ratio}
@@ -418,7 +418,7 @@ $("panFile").onchange=e=>{
  if(!file.type.startsWith("image/")){say("कृपया फोटो या सिग्नेचर इमेज चुनें।");return}
  if(panSourceUrl)URL.revokeObjectURL(panSourceUrl);panSourceUrl=URL.createObjectURL(file);
  const im=new Image();im.onload=()=>{
-  panImage=im;$("panCanvas").classList.remove("hidden");panRotation=0;panZoom=1;panScale=1;panCenterX=0;panCenterY=0;
+  panImage=im;$("panCanvas").classList.remove("hidden");panRotation=0;panZoom=1;panScale=1;panBaseScale=0;panCenterX=0;panCenterY=0;
   panResizeCanvas();panRecalculateBase(false);drawPanEditor();
   panResultBlob=null;if(panResultUrl){URL.revokeObjectURL(panResultUrl);panResultUrl=null}
   $("panDownload").disabled=true;const navDownload=$("panWizardDownload");if(navDownload)navDownload.disabled=true;$("panResult").replaceChildren();
