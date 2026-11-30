@@ -108,6 +108,7 @@
    <button id="tabJpg" type="button" aria-pressed="true">JPG to PDF</button>
    <button id="tabPdf" type="button" aria-pressed="false">PDF to JPG</button>
    <button id="tabPan" type="button" aria-pressed="false">PAN Photo & Signature</button>
+   <button id="tabAdvanced" type="button" aria-pressed="false">Advanced Photo Editor</button>
   </div>
  </section>
  <section id="jpgPanel" class="tool-panel">
@@ -167,6 +168,40 @@
   <div class="pan-action-row hidden"><button id="panProcess" class="action" type="button">Crop & Resize</button><button id="panDownload" class="action" type="button" disabled>⇩ Download JPG</button></div>
   <p class="hint">बहुत कम KB लक्ष्य पर तस्वीर की स्पष्टता कम हो सकती है। पोर्टल पर अपलोड करने से पहले वहाँ दिए नवीनतम निर्देश मिलाएँ।</p>
  </section>
+
+<section id="advancedPanel" class="tool-panel hidden">
+ <h2>🖼️ Advanced Photo Editor</h2>
+ <div class="notice">Upload से Download तक फोटो इसी ब्राउज़र में प्रोसेस होगी। Original, Resize, Crop & Resize और Crop Only चुनें।</div>
+ <div class="field"><label for="advFile">फोटो / डॉक्यूमेंट अपलोड करें</label><input id="advFile" type="file" accept="image/*"></div>
+ <div class="row-fields">
+  <div class="field"><label for="advFormat">Export Type</label><select id="advFormat"><option value="image/jpeg">JPG / JPEG</option><option value="image/png">PNG</option><option value="application/pdf">PDF</option></select></div>
+  <div class="field"><label for="advResolution">Resolution Mode</label><select id="advResolution"><option value="original">Original</option><option value="resize">Resize</option><option value="cropresize" selected>Crop & Resize</option><option value="croponly">Crop Only</option></select></div>
+ </div>
+ <div class="row-fields">
+  <div class="field"><label for="advWidth">Width</label><input id="advWidth" type="number" min="1" max="10000" value="600"></div>
+  <div class="field"><label for="advHeight">Height</label><input id="advHeight" type="number" min="1" max="10000" value="800"></div>
+ </div>
+ <div class="row-fields">
+  <div class="field"><label for="advUnit">Dimension Unit</label><select id="advUnit"><option value="px">PX</option><option value="in">IN</option><option value="cm">CM</option><option value="mm">MM</option></select></div>
+  <div class="field"><label for="advDpi">Resolution (DPI)</label><select id="advDpi"><option>72</option><option selected>96</option><option>150</option><option>200</option><option>300</option></select></div>
+ </div>
+ <div class="field"><label><input id="advKeepRatio" type="checkbox" checked style="width:auto"> Maintain Aspect Ratio</label></div>
+ <div class="field"><label for="advMaxKb">Maximum File Size (KB) – 0 = कोई सीमा नहीं</label><input id="advMaxKb" type="number" min="0" value="0"></div>
+ <div class="field"><label for="advQuality">JPG Quality</label><select id="advQuality"><option value=".95">High</option><option value=".85" selected>Balanced</option><option value=".7">Small File</option></select></div>
+ <div class="pan-editor-wrap"><img id="advImage" class="pan-editor hidden" alt="Advanced Editor image"></div>
+ <div class="pan-adjustments">
+  <label>Brightness <span id="advBrightVal">100%</span><input id="advBright" type="range" min="0" max="200" value="100"></label>
+  <label>Contrast <span id="advContrastVal">100%</span><input id="advContrast" type="range" min="0" max="200" value="100"></label>
+  <label>Saturation <span id="advSaturationVal">100%</span><input id="advSaturation" type="range" min="0" max="200" value="100"></label>
+  <label>Exposure <span id="advExposureVal">100%</span><input id="advExposure" type="range" min="0" max="200" value="100"></label>
+  <label>Gamma <span id="advGammaVal">1.0</span><input id="advGamma" type="range" min=".2" max="3" step=".1" value="1"></label>
+  <div class="field"><label for="advFilter">Filters</label><select id="advFilter"><option value="none">Original</option><option value="grayscale">Grayscale</option><option value="sepia">Sepia</option><option value="vivid">Vivid</option><option value="warm">Warm</option></select></div>
+  <div class="pan-rotate-row"><button id="advRotateL" type="button">↶ Rotate Left</button><button id="advRotateR" type="button">↻ Rotate Right</button><button id="advReset" type="button" class="pan-reset-adjust">Reset</button></div>
+ </div>
+ <div class="pan-output" id="advResult"></div>
+ <div class="pan-rotate-row"><button id="advGenerate" class="action" type="button">Done · Generate Preview</button><button id="advDownload" class="action" type="button" disabled>⇩ Download</button></div>
+ <p class="hint">नोट: अत्यधिक छोटा KB लक्ष्य गुणवत्ता घटा सकता है। PNG/PDF में JPG Quality और KB सीमा समान रूप से लागू नहीं होती।</p>
+</section>
 <section id="pdfPanel" class="tool-panel hidden">
   <h2>📑 PDF से JPG बनाएँ</h2>
   <div class="field"><label for="pdfFile">PDF फाइल चुनें</label><input id="pdfFile" type="file" accept="application/pdf,.pdf"></div>
@@ -191,8 +226,8 @@
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 const $=id=>document.getElementById(id);
 const say=t=>{$("message").textContent=t};
-function setTab(which){$("jpgPanel").classList.toggle("hidden",which!=="jpg");$("pdfPanel").classList.toggle("hidden",which!=="pdf");$("panPanel").classList.toggle("hidden",which!=="pan");$("tabJpg").setAttribute("aria-pressed",String(which==="jpg"));$("tabPdf").setAttribute("aria-pressed",String(which==="pdf"));$("tabPan").setAttribute("aria-pressed",String(which==="pan"));$("preview").innerHTML="";say("")}
-$("tabJpg").onclick=()=>setTab("jpg");$("tabPdf").onclick=()=>setTab("pdf");$("tabPan").onclick=()=>setTab("pan");
+function setTab(which){["jpg","pdf","pan","advanced"].forEach(k=>{$(k==="jpg"?"jpgPanel":k==="pdf"?"pdfPanel":k==="pan"?"panPanel":"advancedPanel").classList.toggle("hidden",which!==k);$("tab"+k[0].toUpperCase()+k.slice(1)).setAttribute("aria-pressed",String(which===k))});$("preview").innerHTML="";say("")}
+$("tabJpg").onclick=()=>setTab("jpg");$("tabPdf").onclick=()=>setTab("pdf");$("tabPan").onclick=()=>setTab("pan");$("tabAdvanced").onclick=()=>setTab("advanced");
 $("targetPreset").onchange=()=> $("customSizeRow").classList.toggle("hidden",$("targetPreset").value!=="custom");
 let selectedImages=[];
 function renderPicked(){
@@ -394,6 +429,24 @@ const panWizard=buildWizard("panPanel",[
  {title:"चरण 2: Requirement",desc:"Photo/Signature, आवेदन Preset, Crop अनुपात, Pixel और KB चुनें।",selectors:["#panPreset","#panKind","#panPresetNote","#panCropSize","#customCropFields",".pan-grid"]},
  {title:"चरण 3: Editor",desc:"Crop फ्रेम एडजस्ट करें। Zoom, Brightness, Contrast और Rotate के विकल्प इस्तेमाल करें।",selectors:[".pan-editor-wrap",".pan-editor-controls","#panResult",".pan-action-row"]}
 ]);
+
+
+/* Advanced editor: real client-side crop, resize, filters, export and file-size handling */
+let advCropper=null,advBlob=null,advUrl=null,advAspect=1;
+function advCssFilter(){return "brightness("+(Number($("advBright").value)*Number($("advExposure").value)/100)+"%) contrast("+Number($("advContrast").value)+"%) saturate("+Number($("advSaturation").value)+"%)";}
+function advUpdate(){["Bright","Contrast","Saturation","Exposure"].forEach(k=>{$("adv"+k+"Val").textContent=$("adv"+k).value+"%"});$("advGammaVal").textContent=Number($("advGamma").value).toFixed(1);document.querySelectorAll("#advancedPanel .cropper-canvas img,#advancedPanel .cropper-view-box img").forEach(im=>im.style.filter=advCssFilter());}
+["advBright","advContrast","advSaturation","advExposure","advGamma","advFilter"].forEach(id=>$(id).addEventListener("input",advUpdate));
+$("advFile").onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){say("कृपया सही Image फाइल चुनें।");return}if(advCropper){advCropper.destroy();advCropper=null}if(advUrl)URL.revokeObjectURL(advUrl);advUrl=URL.createObjectURL(file);const im=$("advImage");im.onload=()=>{advAspect=im.naturalWidth/im.naturalHeight;if(typeof Cropper==="undefined"){say("Crop library लोड नहीं हुई। इंटरनेट चालू करके Refresh करें।");return}advCropper=new Cropper(im,{viewMode:1,autoCropArea:.9,background:false,zoomOnWheel:true,zoomOnTouch:true,rotatable:true,ready(){advUpdate()}})};im.src=advUrl;im.classList.remove("hidden");advBlob=null;$("advDownload").disabled=true;$("advResult").replaceChildren();say("फोटो लोड हो गई। Crop फ्रेम और सेटिंग चुनें।")};
+$("advRotateL").onclick=()=>{if(advCropper)advCropper.rotate(-90);else say("पहले फोटो अपलोड करें।")};$("advRotateR").onclick=()=>{if(advCropper)advCropper.rotate(90);else say("पहले फोटो अपलोड करें।")};
+$("advReset").onclick=()=>{if(advCropper)advCropper.reset();["advBright","advContrast","advSaturation","advExposure"].forEach(id=>$(id).value=100);$("advGamma").value=1;$("advFilter").value="none";advUpdate();say("Editor Reset हो गया।")};
+$("advKeepRatio").onchange=()=>{if($("advKeepRatio").checked&&Number($("advWidth").value)>0){$("advHeight").value=Math.max(1,Math.round(Number($("advWidth").value)/advAspect))}};
+$("advWidth").addEventListener("input",()=>{if($("advKeepRatio").checked&&advAspect>0)$("advHeight").value=Math.max(1,Math.round(Number($("advWidth").value)/advAspect))});
+$("advHeight").addEventListener("input",()=>{if($("advKeepRatio").checked&&advAspect>0)$("advWidth").value=Math.max(1,Math.round(Number($("advHeight").value)*advAspect))});
+function advPx(n){const unit=$("advUnit").value,dpi=Number($("advDpi").value);return Math.round(n*(unit==="px"?1:unit==="in"?dpi:unit==="cm"?dpi/2.54:dpi/25.4))}
+function advApplyGamma(ctx,w,h){const gamma=Number($("advGamma").value);if(Math.abs(gamma-1)<.01)return;const data=ctx.getImageData(0,0,w,h),d=data.data;for(let i=0;i<d.length;i+=4){d[i]=255*Math.pow(d[i]/255,1/gamma);d[i+1]=255*Math.pow(d[i+1]/255,1/gamma);d[i+2]=255*Math.pow(d[i+2]/255,1/gamma)}ctx.putImageData(data,0,0)}
+function advApplyFilter(ctx,w,h){const mode=$("advFilter").value;if(mode==="none"||mode==="vivid")return;const data=ctx.getImageData(0,0,w,h),d=data.data;for(let i=0;i<d.length;i+=4){let r=d[i],g=d[i+1],b=d[i+2];if(mode==="grayscale"){const y=.299*r+.587*g+.114*b;r=g=b=y}else if(mode==="sepia"){const nr=.393*r+.769*g+.189*b,ng=.349*r+.686*g+.168*b,nb=.272*r+.534*g+.131*b;r=nr;g=ng;b=nb}else if(mode==="warm"){r=Math.min(255,r*1.08+5);b=b*.92}d[i]=Math.min(255,r);d[i+1]=Math.min(255,g);d[i+2]=Math.min(255,b)}ctx.putImageData(data,0,0)}
+$("advGenerate").onclick=async()=>{if(!advCropper){say("पहले फोटो अपलोड करें और Crop Editor तैयार होने दें।");return}const btn=$("advGenerate");btn.disabled=true;$("advDownload").disabled=true;try{say("फोटो प्रोसेस हो रही है…");const mode=$("advResolution").value,fmt=$("advFormat").value,unit=$("advUnit").value,dpi=Number($("advDpi").value);let w=mode==="original"||mode==="croponly"?0:advPx(Number($("advWidth").value)),h=mode==="original"||mode==="croponly"?0:advPx(Number($("advHeight").value));if(mode==="resize"){if(!w||!h)throw Error("Width और Height सही भरें।");advCropper.setCropBoxData({left:0,top:0,width:advCropper.getCanvasData().width,height:advCropper.getCanvasData().height})}let crop=advCropper.getCroppedCanvas({maxWidth:10000,maxHeight:10000,imageSmoothingEnabled:true,imageSmoothingQuality:"high"});if(!crop)throw Error("Crop क्षेत्र तैयार नहीं हुआ।");if(mode==="original"||mode==="croponly"){w=crop.width;h=crop.height}if(!w||!h||w>10000||h>10000||w*h>40000000)throw Error("Output dimensions बहुत बड़ी हैं। कम Width/Height चुनें।");const c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d",{willReadFrequently:true});ctx.filter=advCssFilter();ctx.drawImage(crop,0,0,w,h);ctx.filter="none";advApplyGamma(ctx,w,h);advApplyFilter(ctx,w,h);let q=Number($("advQuality").value),blob;if(fmt==="image/png")blob=await new Promise(r=>c.toBlob(r,"image/png"));else blob=await new Promise(r=>c.toBlob(r,"image/jpeg",q));const maxKb=Number($("advMaxKb").value);if(fmt==="image/jpeg"&&maxKb>0){while(blob&&blob.size>maxKb*1024&&q>.25){q=Math.max(.25,q-.07);blob=await new Promise(r=>c.toBlob(r,"image/jpeg",q))}}if(!blob)throw Error("Image तैयार नहीं हो सकी।");if(fmt==="application/pdf"){if(typeof PDFLib==="undefined")throw Error("PDF library लोड नहीं हुई।");const bytes=new Uint8Array(await blob.arrayBuffer()),doc=await PDFLib.PDFDocument.create(),jpg=await doc.embedJpg(fmt==="image/jpeg"?bytes:new Uint8Array(await new Promise(r=>c.toBlob(async b=>r(await b.arrayBuffer()),"image/jpeg",.92))));const page=doc.addPage([w*72/dpi,h*72/dpi]);page.drawImage(jpg,{x:0,y:0,width:w*72/dpi,height:h*72/dpi});blob=new Blob([await doc.save()],{type:"application/pdf"})}if(advUrl&&advUrl.startsWith("blob:")){}if(advBlobUrl)URL.revokeObjectURL(advBlobUrl);advBlob=blob;advBlobUrl=URL.createObjectURL(blob);const im=document.createElement("img");im.src=advBlobUrl;im.alt="Generated preview";const info=document.createElement("p");info.textContent=w+" × "+h+" px · "+(blob.size/1024).toFixed(1)+" KB"+(maxKb&&blob.size>maxKb*1024?" · चुनी सीमा से बड़ा":"");$("advResult").replaceChildren(im,info);$("advDownload").disabled=false;say("Preview तैयार है। आउटपुट और साइज़ जाँचकर Download करें।")}catch(err){say("त्रुटि: "+(err.message||"फोटो तैयार नहीं हुई।"))}finally{btn.disabled=false}};
+let advBlobUrl=null;$("advDownload").onclick=()=>{if(!advBlob)return;const ext=$("advFormat").value==="application/pdf"?"pdf":$("advFormat").value==="image/png"?"png":"jpg";const a=document.createElement("a");a.href=advBlobUrl;a.download="rahul-computers-edited-image."+ext;a.click()};
 
 updateCropRatio();applyPanPreset();
 </script>
