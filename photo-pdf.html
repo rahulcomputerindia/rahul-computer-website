@@ -421,7 +421,7 @@ $("panFile").onchange=e=>{
   panImage=im;$("panCanvas").classList.remove("hidden");panRotation=0;panZoom=1;panScale=1;panBaseScale=0;panCenterX=0;panCenterY=0;
   panResizeCanvas();panCenterX=panViewWidth/2;panCenterY=panViewHeight/2;panRecalculateBase(false);drawPanEditor();
   panResultBlob=null;if(panResultUrl){URL.revokeObjectURL(panResultUrl);panResultUrl=null}
-  $("panDownload").disabled=true;const navDownload=$("panWizardDownload");if(navDownload)navDownload.disabled=true;$("panResult").replaceChildren();
+  $("panDownload").disabled=true;$("panResult").replaceChildren();
   $("panZoomSlider").value=1;["panBrightness","panContrast","panSaturation","panExposure"].forEach(id=>$(id).value=100);updatePanFilters();
   say("फोटो लोड हो गई। Editor में उँगली से खींचें या दो उँगलियों से Zoom करें। Crop अपने-आप तैयार होगा।");
  };im.onerror=()=>say("यह फोटो खुल नहीं सकी। JPG या PNG फाइल चुनकर देखें।");im.src=panSourceUrl;
@@ -459,7 +459,7 @@ async function processPanImage(){
  if(!panImage){say("पहले फोटो या सिग्नेचर चुनें।");return}
  const w=Number($("panWidth").value),h=Number($("panHeight").value),kb=Number($("panMaxKb").value);
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<20||h<20||w>5000||h>5000||!kb||kb<1){say("Pixel और KB की सही वैल्यू भरें।");return}
- const btn=$("panProcess");btn.disabled=true;$("panDownload").disabled=true;panResultBlob=null;const pendingNav=$("panWizardDownload");if(pendingNav)pendingNav.disabled=true;
+ const btn=$("panProcess");btn.disabled=true;$("panDownload").disabled=true;panResultBlob=null;
  try{
   say("इमेज तैयार हो रही है…");const f=panFrame(),c=document.createElement("canvas");c.width=w;c.height=h;
   const ctx=c.getContext("2d");if(!ctx)throw Error("Canvas उपलब्ध नहीं है।");
@@ -474,7 +474,7 @@ async function processPanImage(){
   const img=document.createElement("img");img.src=panResultUrl;img.alt="तैयार फोटो या सिग्नेचर";
   const info=document.createElement("div");info.textContent=w+" × "+h+" px · "+(blob.size/1024).toFixed(1)+" KB"+(blob.size>kb*1024?" · KB लक्ष्य पूरा नहीं हुआ":" · KB लक्ष्य के अंदर");
   const downloadBtn=document.createElement("button");downloadBtn.type="button";downloadBtn.className="action";downloadBtn.textContent="⇩ Download JPG";downloadBtn.onclick=()=>$("panDownload").click();
-  $("panResult").replaceChildren(img,info,downloadBtn);$("panDownload").disabled=false;const navDownload=$("panWizardDownload");if(navDownload)navDownload.disabled=false;
+  $("panResult").replaceChildren(img,info,downloadBtn);$("panDownload").disabled=false;
   say(blob.size>kb*1024?"Preview तैयार है, लेकिन चुना KB लक्ष्य पूरा नहीं हुआ। कम Quality चुनें या बड़ा KB लक्ष्य रखें।":"Preview तैयार है। फोटो जाँचकर Download करें।");
  }catch(err){say("त्रुटि: "+(err.message||"इमेज प्रोसेस नहीं हुई।"))}
  finally{btn.disabled=false}
@@ -518,9 +518,7 @@ function buildWizard(panelId,steps){
  const nav=document.createElement("div");nav.className="wizard-nav";
  const back=document.createElement("button");back.type="button";back.className="action wizard-back";back.textContent="← पिछला";
  const next=document.createElement("button");next.type="button";next.className="action";next.textContent="आगे बढ़ें →";
- const panDownloadNav=panelId==="panPanel"?document.createElement("button"):null;
- if(panDownloadNav){panDownloadNav.type="button";panDownloadNav.id="panWizardDownload";panDownloadNav.className="action";panDownloadNav.textContent="⇩ Download JPG";panDownloadNav.disabled=true;panDownloadNav.addEventListener("click",async()=>{if(!panImage){say("पहले फोटो या सिग्नेचर चुनें।");return}if(panAutoCropTimer){clearTimeout(panAutoCropTimer);panAutoCropTimer=null}await processPanImage();if(panResultBlob)$("panDownload").click()});}
- nav.append(back,next);if(panDownloadNav)nav.append(panDownloadNav);panel.append(nav);
+ nav.append(back,next);panel.append(nav);
  let current=0;
  function show(index){
   current=Math.max(0,Math.min(steps.length-1,index));
