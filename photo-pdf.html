@@ -459,7 +459,7 @@ async function processPanImage(){
  if(!panImage){say("पहले फोटो या सिग्नेचर चुनें।");return}
  const w=Number($("panWidth").value),h=Number($("panHeight").value),kb=Number($("panMaxKb").value);
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<20||h<20||w>5000||h>5000||!kb||kb<1){say("Pixel और KB की सही वैल्यू भरें।");return}
- const btn=$("panProcess");btn.disabled=true;$("panDownload").disabled=true;
+ const btn=$("panProcess");btn.disabled=true;$("panDownload").disabled=true;panResultBlob=null;const pendingNav=$("panWizardDownload");if(pendingNav)pendingNav.disabled=true;
  try{
   say("इमेज तैयार हो रही है…");const f=panFrame(),c=document.createElement("canvas");c.width=w;c.height=h;
   const ctx=c.getContext("2d");if(!ctx)throw Error("Canvas उपलब्ध नहीं है।");
