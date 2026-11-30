@@ -54,6 +54,39 @@
 .wizard-nav button:disabled{opacity:.45}
 @media(max-width:420px){.wizard-nav button{flex:1;min-width:0;padding:11px 8px}.wizard-step-title{font-size:17px}}
 
+
+/* PAN Card Resizer-style editor layout */
+.pan-mode-tabs{display:flex;gap:8px;margin:12px 0 14px;border-bottom:1px solid #d9e1eb}
+.pan-mode-tabs button{flex:1;border:0;border-radius:8px 8px 0 0;padding:12px 8px;background:#eef2f7;color:#334155;font-weight:700}
+.pan-mode-tabs button.active{background:#fff;color:#075985;box-shadow:inset 0 -3px #087ac2}
+.pan-tool .wizard-top{display:none}
+.pan-tool .wizard-step{min-height:0}
+.pan-tool .wizard-step-title{display:none}
+.pan-tool .wizard-step-desc{margin:0 0 12px}
+.pan-tool .wizard-nav{display:none}
+.pan-editor-wrap{height:clamp(260px,58vw,430px);max-height:430px;overflow:hidden;background:#555;border-radius:0;padding:8px;display:flex;align-items:center;justify-content:center}
+.pan-editor-wrap .pan-editor{max-width:100%;max-height:100%;margin:auto}
+.pan-editor-wrap .cropper-container{max-width:100%;max-height:100%}
+.pan-editor-wrap .cropper-bg{background-image:linear-gradient(45deg,#666 25%,transparent 25%),linear-gradient(-45deg,#666 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#666 75%),linear-gradient(-45deg,transparent 75%,#666 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.pan-editor-wrap .cropper-view-box{outline:2px solid #087ac2}
+.pan-editor-wrap .cropper-line,.pan-editor-wrap .cropper-point{background:#087ac2}
+.pan-editor-controls{border:1px solid #e2e8f0;border-top:0}
+.pan-iconbar{display:grid;grid-template-columns:repeat(6,1fr);background:#f1f5f9;border-bottom:1px solid #dbe2ea}
+.pan-iconbar button{border:0;border-right:1px solid #e2e8f0;background:#f8fafc;color:#111827;font-size:22px;min-height:48px;font-weight:700}
+.pan-iconbar button:active{background:#dbeafe}
+.pan-adjustments{padding:14px 16px;background:#fafafa}
+.pan-adjustments>label{display:block;font-size:13px;font-weight:700;margin:8px 0 12px;color:#334155}
+.pan-adjustments input[type=range]{display:block;width:100%;accent-color:#087ac2;margin-top:8px}
+.pan-rotate-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.pan-rotate-row button,.pan-reset-adjust{border:0;border-radius:5px;background:#087ac2;color:white;padding:10px 13px;font-weight:700}
+.pan-reset-adjust{display:block;margin:0 auto;background:transparent;color:#334155}
+.pan-action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pan-action-row button{flex:1}
+.pan-output{justify-content:center}
+.pan-output img{max-width:180px;max-height:220px}
+.pan-tool .field{margin:10px 0}
+.pan-tool .wizard-step-desc{color:#64748b}
+@media(max-width:480px){.pan-iconbar button{font-size:19px;min-height:44px}.pan-adjustments{padding:10px}.pan-editor-wrap{height:300px}.pan-action-row{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -90,20 +123,43 @@
   <div class="notice warning">ध्यान दें: चुना हुआ PDF साइज़ फोटो की संख्या और गुणवत्ता पर निर्भर करता है। बहुत छोटा लक्ष्य होने पर स्पष्टता घट सकती है। सिस्टम लक्ष्य के करीब पहुँचने की कोशिश करेगा, लेकिन हर बार बिल्कुल वही साइज़ संभव नहीं है।</div>
   <button id="makePdf" class="action" type="button">PDF बनाएँ</button>
  </section>
- <section id="panPanel" class="tool-panel hidden">
-  <h2>🪪 PAN Photo & Signature Resize</h2>
-  <div class="notice">फोटो/सिग्नेचर आपके मोबाइल में ही प्रोसेस होंगे। पहले सही Preset चुनें, फोटो को Crop करें और जरूरत हो तो Background बदलें। डाउनलोड से पहले Preview और KB जाँचें।</div>
-  <div class="field"><label for="panPreset">आवेदन का प्रकार</label><select id="panPreset"><option value="protean">Protean / NSDL (DSC guideline – 200 DPI)</option><option value="uti">UTIITSL (common partner upload preset – verify portal)</option><option value="custom">Custom / अपना आकार</option></select></div>
+ <section id="panPanel" class="tool-panel hidden pan-tool">
+  <h2>🪪 PAN Photo & Signature Editor</h2>
+  <div class="pan-mode-tabs" role="tablist" aria-label="Editor mode">
+   <button id="panModePan" type="button" class="active" aria-pressed="true">PAN Card Editor</button>
+   <button id="panModeCustom" type="button" aria-pressed="false">Custom Editor</button>
+  </div>
+  <div class="notice">फोटो और सिग्नेचर आपके मोबाइल में ही प्रोसेस होते हैं। अपनी फाइल चुनें, जरूरत के अनुसार आकार सेट करें और Editor में Crop करके डाउनलोड करें।</div>
+  <div class="field"><label for="panFile">फोटो / सिग्नेचर चुनें</label><input id="panFile" type="file" accept="image/*"></div>
+  <div class="field"><label for="panPreset">आवेदन का Preset</label><select id="panPreset"><option value="protean">Protean / NSDL (DSC guideline – 200 DPI)</option><option value="uti">UTIITSL (common partner upload preset – verify portal)</option><option value="custom">Custom / अपना आकार</option></select></div>
   <div class="notice warning" id="panPresetNote"></div>
   <div class="field"><label for="panKind">क्या Resize करना है?</label><select id="panKind"><option value="photo">Photo</option><option value="signature">Signature</option></select></div>
-  <div class="field"><label for="panFile">फोटो / सिग्नेचर चुनें</label><input id="panFile" type="file" accept="image/*"></div>
-  <div class="pan-editor-wrap"><img id="panEditor" class="pan-editor hidden" alt="Crop करने के लिए चुनी गई इमेज"></div>
-  <div class="field"><label for="panCropSize">Crop Size / अनुपात चुनें</label><select id="panCropSize"><option value="pan">PAN Card Photo (197 × 276 अनुपात)</option><option value="panSignature">PAN Signature (354 × 157 अनुपात)</option><option value="square">Square (1:1)</option><option value="portrait">Portrait (3:4)</option><option value="passport">Passport Photo (35:45 अनुपात)</option><option value="landscape">Landscape (4:3)</option><option value="free">Free Crop (अपनी मर्जी से)</option><option value="custom">Custom Crop Size</option></select><p class="hint" id="cropSizeHint">PAN फोटो का तय अनुपात चुना है। Crop बॉक्स इसी अनुपात में रहेगा।</p><div id="customCropFields" class="row-fields hidden"><div class="field"><label for="customCropWidth">Custom Width</label><input id="customCropWidth" type="number" min="20" max="5000" value="197"></div><div class="field"><label for="customCropHeight">Custom Height</label><input id="customCropHeight" type="number" min="20" max="5000" value="276"></div></div><p class="hint">1. नीले फ्रेम के अंदर फोटो को उंगली से खिसकाएँ। 2. फ्रेम के कोनों को खींचकर Crop का क्षेत्र बदलें। 3. नीचे Live Preview देखकर Crop & Resize दबाएँ। फ्रेम के बाहर का हिस्सा हट जाएगा।</p><div class="color-options"><button id="panZoomIn" type="button">＋ Zoom</button><button id="panZoomOut" type="button">－ Zoom</button><button id="panRotateLeft" type="button">↶ घुमाएँ</button><button id="panRotateRight" type="button">↷ घुमाएँ</button><button id="panResetCrop" type="button">Reset</button></div><div class="notice" style="margin-top:10px"><strong>Live Crop Preview</strong><div id="panLivePreview" style="margin-top:8px;min-height:80px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px dashed #94a3b8;border-radius:8px;padding:8px"><span class="hint">फोटो चुनने पर Crop Preview यहाँ दिखेगा।</span></div></div></div>
+  <div class="field"><label for="panCropSize">Crop Size / अनुपात</label><select id="panCropSize"><option value="pan">PAN Card Photo (197 × 276 अनुपात)</option><option value="panSignature">PAN Signature (354 × 157 अनुपात)</option><option value="square">Square (1:1)</option><option value="portrait">Portrait (3:4)</option><option value="passport">Passport Photo (35:45)</option><option value="landscape">Landscape (4:3)</option><option value="free">Free Crop</option><option value="custom">Custom Crop Size</option></select><p class="hint" id="cropSizeHint">PAN फोटो का तय अनुपात चुना है।</p><div id="customCropFields" class="row-fields hidden"><div class="field"><label for="customCropWidth">Custom Width</label><input id="customCropWidth" type="number" min="20" max="5000" value="197"></div><div class="field"><label for="customCropHeight">Custom Height</label><input id="customCropHeight" type="number" min="20" max="5000" value="276"></div></div>
   <div class="pan-grid"><div class="field"><label for="panWidth">Output Width (px)</label><input id="panWidth" type="number" min="20" max="5000"></div><div class="field"><label for="panHeight">Output Height (px)</label><input id="panHeight" type="number" min="20" max="5000"></div><div class="field"><label for="panMaxKb">Maximum File Size (KB)</label><input id="panMaxKb" type="number" min="1" max="10000"></div><div class="field"><label for="panQuality">JPG Quality</label><select id="panQuality"><option value="0.92">High</option><option value="0.82" selected>Balanced</option><option value="0.70">Small file</option></select></div></div>
-  <button id="panProcess" class="action" type="button">Crop & Resize Preview</button><div id="panResult" class="pan-output"></div><button id="panDownload" class="action" type="button" disabled>JPG डाउनलोड करें</button>
-  <p class="hint">बहुत कम KB लक्ष्य पर तस्वीर की स्पष्टता कम हो सकती है। पोर्टल पर अपलोड करने से पहले वहाँ दिख रहे नवीनतम निर्देश मिलाएँ।</p>
+  <div class="pan-editor-wrap"><img id="panEditor" class="pan-editor hidden" alt="Crop करने के लिए चुनी गई इमेज"></div>
+  <div class="pan-editor-controls">
+   <div class="pan-iconbar">
+    <button id="panResetCrop" type="button" title="Reset Crop" aria-label="Reset Crop">⟲</button>
+    <button id="panZoomIn" type="button" title="Zoom In" aria-label="Zoom In">⌕＋</button>
+    <button id="panZoomOut" type="button" title="Zoom Out" aria-label="Zoom Out">⌕－</button>
+    <button id="panAdjustToggle" type="button" title="Brightness and Contrast" aria-label="Brightness and Contrast">◐</button>
+    <button id="panPreviewBtn" type="button" title="Preview" aria-label="Preview">◉</button>
+    <button id="panDownloadTop" type="button" title="Download" aria-label="Download">⇩</button>
+   </div>
+   <div class="pan-adjustments" id="panAdjustments">
+    <label for="panZoomSlider">Zoom <input id="panZoomSlider" type="range" min="0.5" max="3" step="0.05" value="1"></label>
+    <label for="panBrightness">Brightness <span id="panBrightnessValue">100%</span><input id="panBrightness" type="range" min="50" max="150" value="100"></label>
+    <label for="panContrast">Contrast <span id="panContrastValue">100%</span><input id="panContrast" type="range" min="50" max="150" value="100"></label>
+    <div class="pan-rotate-row"><button id="panRotateLeft" type="button">↶ Rotate Left</button><button id="panRotateRight" type="button">↻ Rotate Right</button></div>
+    <button id="panResetAdjust" type="button" class="pan-reset-adjust">↶ Reset Adjustments</button>
+   </div>
+   <div id="panLivePreview" class="hidden" aria-hidden="true"></div>
+  </div>
+  <div class="pan-output" id="panResult"></div>
+  <div class="pan-action-row"><button id="panProcess" class="action" type="button">Crop & Resize</button><button id="panDownload" class="action" type="button" disabled>⇩ Download JPG</button></div>
+  <p class="hint">बहुत कम KB लक्ष्य पर तस्वीर की स्पष्टता कम हो सकती है। पोर्टल पर अपलोड करने से पहले वहाँ दिए नवीनतम निर्देश मिलाएँ।</p>
  </section>
- <section id="pdfPanel" class="tool-panel hidden">
+<section id="pdfPanel" class="tool-panel hidden">
   <h2>📑 PDF से JPG बनाएँ</h2>
   <div class="field"><label for="pdfFile">PDF फाइल चुनें</label><input id="pdfFile" type="file" accept="application/pdf,.pdf"></div>
   <div class="row-fields">
@@ -214,10 +270,39 @@ const panPresets={protean:{photo:[197,276,20],signature:[354,157,10]},uti:{photo
 function cropRatio(){const v=$("panCropSize").value;const ratios={pan:197/276,panSignature:354/157,square:1,portrait:3/4,passport:35/45,landscape:4/3,free:NaN};if(v==="custom"){const w=Number($("customCropWidth").value),h=Number($("customCropHeight").value);if(w>0&&h>0){$("panWidth").value=w;$("panHeight").value=h;return w/h}return NaN}return ratios[v]??NaN}function updateCropRatio(){const v=$("panCropSize").value;$("customCropFields").classList.toggle("hidden",v!=="custom");const names={pan:"PAN Card Photo: 197 × 276 का अनुपात",panSignature:"PAN Signature: 354 × 157 का अनुपात",square:"Square: 1:1 अनुपात",portrait:"Portrait: 3:4 अनुपात",passport:"Passport: 35:45 अनुपात",landscape:"Landscape: 4:3 अनुपात",free:"Free Crop: Crop बॉक्स का अनुपात आप खुद बदल सकते हैं।",custom:"Custom: नीचे अपनी चौड़ाई और ऊँचाई डालें।"};$("cropSizeHint").textContent=names[v]||"अपना Crop अनुपात चुनें।";if(panCropper){panCropper.setAspectRatio(cropRatio());scheduleLiveCrop()}}$("panCropSize").onchange=updateCropRatio;["customCropWidth","customCropHeight"].forEach(id=>$(id).addEventListener("input",()=>{if($("panCropSize").value==="custom")updateCropRatio()}));function applyPanPreset(){const p=$("panPreset").value,k=$("panKind").value;if(p==="custom"){$("panPresetNote").textContent="Custom मोड: पोर्टल के निर्देश देखकर Pixel और KB खुद भरें।";return}const v=panPresets[p][k];$("panWidth").value=v[0];$("panHeight").value=v[1];$("panMaxKb").value=v[2];if($("panCropSize").value==="pan"&&panCropper)panCropper.setAspectRatio(cropRatio());$("panPresetNote").textContent=p==="protean"?"Protean DSC guideline: "+(k==="photo"?"197 × 276 px, अधिकतम 20 KB":"354 × 157 px, अधिकतम 10 KB")+"; 200 DPI. अन्य मोड में निर्देश बदल सकते हैं।":"UTIITSL के कुछ partner upload workflows में बताया गया common preset: "+(k==="photo"?"213 × 213 px, 30 KB से कम":"1023 × 680 px, 60 KB से कम")+". अपने पोर्टल पर दिए निर्देश जरूर जाँचें।"}
 $("panPreset").onchange=applyPanPreset;$("panKind").onchange=applyPanPreset;["panWidth","panHeight"].forEach(id=>$(id).addEventListener("change",()=>{if($("panCropSize").value==="custom")updateCropRatio()}));
 function refreshLiveCrop(){if(!panCropper)return;const host=$("panLivePreview");try{const ratio=cropRatio(),width=180,height=Number.isFinite(ratio)&&ratio>0?Math.max(60,Math.round(width/ratio)):120,cv=panCropper.getCroppedCanvas({width,height,maxWidth:240,maxHeight:240,imageSmoothingEnabled:true,imageSmoothingQuality:"high"});if(cv){cv.setAttribute("aria-label","Live crop preview");host.replaceChildren(cv)}}catch(e){host.textContent="Crop Preview लोड हो रहा है…"}}let liveCropFrame=0;function scheduleLiveCrop(){if(liveCropFrame)return;liveCropFrame=requestAnimationFrame(()=>{liveCropFrame=0;refreshLiveCrop()})}
-$("panFile").onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){say("कृपया फोटो या सिग्नेचर इमेज चुनें।");return}if(panCropper){panCropper.destroy();panCropper=null}if(panSourceUrl)URL.revokeObjectURL(panSourceUrl);panSourceUrl=URL.createObjectURL(file);const im=$("panEditor");im.src=panSourceUrl;im.classList.remove("hidden");im.onload=()=>{panCropper=new Cropper(im,{viewMode:1,dragMode:"move",autoCropArea:.82,background:false,zoomOnWheel:true,zoomOnTouch:true,rotatable:true,scalable:false,aspectRatio:cropRatio(),cropBoxMovable:true,cropBoxResizable:true,ready(){scheduleLiveCrop()},crop(){scheduleLiveCrop()}})};panResultBlob=null;$("panDownload").disabled=true;$("panResult").innerHTML="";$("panLivePreview").innerHTML="<span class=\"hint\">Live Preview तैयार हो रहा है…</span>";say("फोटो Crop करने के लिए फ्रेम को एडजस्ट करें।")};
-$("panResetCrop").onclick=()=>{if(panCropper){panCropper.reset();scheduleLiveCrop()}};$("panZoomIn").onclick=()=>{if(panCropper)panCropper.zoom(.1)};$("panZoomOut").onclick=()=>{if(panCropper)panCropper.zoom(-.1)};$("panRotateLeft").onclick=()=>{if(panCropper)panCropper.rotate(-90)};$("panRotateRight").onclick=()=>{if(panCropper)panCropper.rotate(90)};
+$("panFile").onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){say("कृपया फोटो या सिग्नेचर इमेज चुनें।");return}if(panCropper){panCropper.destroy();panCropper=null}if(panSourceUrl)URL.revokeObjectURL(panSourceUrl);panSourceUrl=URL.createObjectURL(file);const im=$("panEditor");im.src=panSourceUrl;im.classList.remove("hidden");im.onload=()=>{panCropper=new Cropper(im,{viewMode:1,dragMode:"move",autoCropArea:.82,background:false,zoomOnWheel:true,zoomOnTouch:true,rotatable:true,scalable:false,aspectRatio:cropRatio(),cropBoxMovable:true,cropBoxResizable:true,ready(){scheduleLiveCrop()},crop(){scheduleLiveCrop()}})};panResultBlob=null;$("panDownload").disabled=true;$("panResult").innerHTML="";$("panLivePreview").innerHTML="<span class=\"hint\">Live Preview तैयार हो रहा है…</span>";$("panZoomSlider").value=1;$("panBrightness").value=100;$("panContrast").value=100;updatePanFilters();say("फोटो Crop करने के लिए फ्रेम को एडजस्ट करें।")};
+$("panResetCrop").onclick=()=>{if(panCropper){panCropper.reset();$("panZoomSlider").value=1;scheduleLiveCrop()}};$("panZoomIn").onclick=()=>{if(panCropper)panCropper.zoom(.1)};$("panZoomOut").onclick=()=>{if(panCropper)panCropper.zoom(-.1)};$("panRotateLeft").onclick=()=>{if(panCropper)panCropper.rotate(-90)};$("panRotateRight").onclick=()=>{if(panCropper)panCropper.rotate(90)};
+
+/* PAN editor controls: tabs, zoom, brightness, contrast and quick preview */
+function setPanMode(mode){
+ const custom=mode==="custom";
+ $("panModePan").classList.toggle("active",!custom);
+ $("panModeCustom").classList.toggle("active",custom);
+ $("panModePan").setAttribute("aria-pressed",String(!custom));
+ $("panModeCustom").setAttribute("aria-pressed",String(custom));
+ $("panPreset").value=custom?"custom":"protean";
+ applyPanPreset();
+}
+$("panModePan").onclick=()=>setPanMode("pan");
+$("panModeCustom").onclick=()=>setPanMode("custom");
+function updatePanFilters(){
+ const b=Number($("panBrightness").value),ct=Number($("panContrast").value);
+ $("panBrightnessValue").textContent=b+"%";
+ $("panContrastValue").textContent=ct+"%";
+ document.querySelectorAll(".cropper-canvas img,.cropper-view-box img").forEach(img=>img.style.filter="brightness("+b+"%) contrast("+ct+"%)");
+ scheduleLiveCrop();
+}
+["panBrightness","panContrast"].forEach(id=>$(id).addEventListener("input",updatePanFilters));
+$("panAdjustToggle").onclick=()=>{$("panAdjustments").classList.toggle("hidden")};
+$("panPreviewBtn").onclick=()=>{if(!panCropper){say("पहले फोटो चुनें।");return}scheduleLiveCrop();$("panAdjustments").classList.remove("hidden");$("panLivePreview").classList.toggle("hidden")};
+$("panZoomSlider").oninput=()=>{if(panCropper)panCropper.zoomTo(Number($("panZoomSlider").value))};
+$("panZoomIn").onclick=()=>{if(panCropper){panCropper.zoom(.1);$("panZoomSlider").value=Math.min(3,Number($("panZoomSlider").value)+.1)}};
+$("panZoomOut").onclick=()=>{if(panCropper){panCropper.zoom(-.1);$("panZoomSlider").value=Math.max(.5,Number($("panZoomSlider").value)-.1)}};
+$("panResetAdjust").onclick=()=>{$("panBrightness").value=100;$("panContrast").value=100;$("panZoomSlider").value=1;if(panCropper)panCropper.reset();updatePanFilters()};
+$("panDownloadTop").onclick=()=>{if(panResultBlob)$("panDownload").click();else say("पहले Crop & Resize दबाकर Preview तैयार करें।")};
+
 function canvasJpeg(canvas,q){return new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",q))}
-$("panProcess").onclick=async()=>{if(!panCropper){say("पहले फोटो या सिग्नेचर चुनें।");return}const w=Number($("panWidth").value),h=Number($("panHeight").value),kb=Number($("panMaxKb").value);if(!Number.isInteger(w)||!Number.isInteger(h)||w<20||h<20||w>5000||h>5000||!kb||kb<1){say("Pixel और KB की सही वैल्यू भरें।");return}const btn=$("panProcess");btn.disabled=true;$("panDownload").disabled=true;try{say("इमेज तैयार हो रही है…");const cropped=panCropper.getCroppedCanvas({maxWidth:5000,maxHeight:5000,imageSmoothingEnabled:true,imageSmoothingQuality:"high"});if(!cropped||!cropped.width||!cropped.height)throw Error("Crop क्षेत्र सही नहीं है। Reset दबाकर दोबारा Crop करें।");const c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(cropped,0,0,w,h);let q=Number($("panQuality").value),blob=await canvasJpeg(c,q);while(blob&&blob.size>kb*1024&&q>.35){q=Math.max(.35,q-.08);blob=await canvasJpeg(c,q)}if(!blob)throw Error("JPG तैयार नहीं हो सकी।");if(panResultUrl)URL.revokeObjectURL(panResultUrl);panResultBlob=blob;panResultUrl=URL.createObjectURL(blob);const img=document.createElement("img");img.src=panResultUrl;img.alt="तैयार फोटो या सिग्नेचर";const info=document.createElement("div");info.textContent=w+" × "+h+" px · "+(blob.size/1024).toFixed(1)+" KB"+(blob.size>kb*1024?" · चुना KB लक्ष्य पूरा नहीं हुआ":" · KB लक्ष्य के अंदर");$("panResult").replaceChildren(img,info);$("panDownload").disabled=false;say("Preview तैयार है। डाउनलोड से पहले फोटो या सिग्नेचर की स्पष्टता और Crop जाँचें।")}catch(err){say("त्रुटि: "+(err.message||"इमेज प्रोसेस नहीं हुई।"))}finally{btn.disabled=false}};
+$("panProcess").onclick=async()=>{if(!panCropper){say("पहले फोटो या सिग्नेचर चुनें।");return}const w=Number($("panWidth").value),h=Number($("panHeight").value),kb=Number($("panMaxKb").value);if(!Number.isInteger(w)||!Number.isInteger(h)||w<20||h<20||w>5000||h>5000||!kb||kb<1){say("Pixel और KB की सही वैल्यू भरें।");return}const btn=$("panProcess");btn.disabled=true;$("panDownload").disabled=true;try{say("इमेज तैयार हो रही है…");const cropped=panCropper.getCroppedCanvas({maxWidth:5000,maxHeight:5000,imageSmoothingEnabled:true,imageSmoothingQuality:"high"});if(!cropped||!cropped.width||!cropped.height)throw Error("Crop क्षेत्र सही नहीं है। Reset दबाकर दोबारा Crop करें।");const c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.filter="brightness("+Number($("panBrightness").value)+"%) contrast("+Number($("panContrast").value)+"%)";ctx.drawImage(cropped,0,0,w,h);ctx.filter="none";let q=Number($("panQuality").value),blob=await canvasJpeg(c,q);while(blob&&blob.size>kb*1024&&q>.35){q=Math.max(.35,q-.08);blob=await canvasJpeg(c,q)}if(!blob)throw Error("JPG तैयार नहीं हो सकी।");if(panResultUrl)URL.revokeObjectURL(panResultUrl);panResultBlob=blob;panResultUrl=URL.createObjectURL(blob);const img=document.createElement("img");img.src=panResultUrl;img.alt="तैयार फोटो या सिग्नेचर";const info=document.createElement("div");info.textContent=w+" × "+h+" px · "+(blob.size/1024).toFixed(1)+" KB"+(blob.size>kb*1024?" · चुना KB लक्ष्य पूरा नहीं हुआ":" · KB लक्ष्य के अंदर");$("panResult").replaceChildren(img,info);$("panDownload").disabled=false;say("Preview तैयार है। डाउनलोड से पहले फोटो या सिग्नेचर की स्पष्टता और Crop जाँचें।")}catch(err){say("त्रुटि: "+(err.message||"इमेज प्रोसेस नहीं हुई।"))}finally{btn.disabled=false}};
 $("panDownload").onclick=()=>{if(!panResultBlob)return;const u=URL.createObjectURL(panResultBlob),a=document.createElement("a");a.href=u;a.download=($("panKind").value==="photo"?"PAN-Photo":"PAN-Signature")+".jpg";a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)};
 
 /* Turn each tool into a guided, mobile-friendly wizard. */
@@ -286,11 +371,9 @@ const pdfWizard=buildWizard("pdfPanel",[
  {title:"चरण 4: JPG डाउनलोड करें",desc:"एक पेज होने पर JPG और कई पेज होने पर ZIP फाइल डाउनलोड होगी।",selectors:["#convertJpg"]}
 ]);
 const panWizard=buildWizard("panPanel",[
- {title:"चरण 1: आवेदन का Preset चुनें",desc:"Protean, UTIITSL या Custom चुनें। पोर्टल के नवीनतम निर्देशों से Pixel और KB जरूर मिलाएँ।",selectors:["h2","#panPreset","#panPresetNote"]},
- {title:"चरण 2: Photo या Signature चुनें",desc:"जिस फाइल को तैयार करना है उसे चुनें।",selectors:["#panKind","#panFile"]},
- {title:"चरण 3: Crop करें",desc:"नीले फ्रेम को एडजस्ट करें। फोटो को खिसकाएँ, Zoom/Rotate करें और Live Preview देखें।",selectors:[".pan-editor-wrap"]},
- {title:"चरण 4: Output सेट करें",desc:"सही Pixel, अधिकतम KB और JPG Quality सेट करें।",selectors:[".pan-grid"]},
- {title:"चरण 5: Preview और Download",desc:"Crop & Resize दबाएँ। तैयार फोटो/हस्ताक्षर जाँचकर डाउनलोड करें।",selectors:["#panProcess","#panResult","#panDownload"]}
+ {title:"चरण 1: Upload",desc:"अपनी Photo या Signature चुनें। फाइल आपके मोबाइल में ही रहेगी।",selectors:["h2",".pan-mode-tabs",".notice","#panFile"]},
+ {title:"चरण 2: Requirement",desc:"Photo/Signature, आवेदन Preset, Crop अनुपात, Pixel और KB चुनें।",selectors:["#panPreset","#panPresetNote","#panKind","#panCropSize","#customCropFields",".pan-grid"]},
+ {title:"चरण 3: Editor",desc:"Crop फ्रेम एडजस्ट करें। Zoom, Brightness, Contrast और Rotate के विकल्प इस्तेमाल करें।",selectors:[".pan-editor-wrap",".pan-editor-controls","#panResult",".pan-action-row"]}
 ]);
 
 updateCropRatio();applyPanPreset();
