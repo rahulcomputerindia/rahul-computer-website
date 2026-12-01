@@ -211,6 +211,29 @@ body{background:#edf5ff;color:#12336c}
  .admin-box{padding:12px}
 }
 
+
+/* Fix accordion heading contrast and section-specific colours */
+.admin-accordion>summary{
+ color:#fff!important;
+ background:linear-gradient(100deg,#075bd5,#087fc8)!important;
+ border:0;
+}
+.admin-accordion>summary .accordion-title,
+.admin-accordion>summary .accordion-title small,
+.admin-accordion>summary .accordion-icon,
+.admin-accordion>summary:after{color:#fff!important}
+.admin-accordion>summary .accordion-title small{opacity:1!important}
+.admin-accordion>summary .accordion-icon{
+ background:#ffffff25!important;
+ border:1px solid #ffffff65!important;
+}
+.admin-accordion.section-charges>summary{background:linear-gradient(100deg,#075bd5,#1497e6)!important}
+.admin-accordion.section-catalogue>summary{background:linear-gradient(100deg,#138348,#27b45b)!important}
+.admin-accordion.section-customers>summary{background:linear-gradient(100deg,#df7900,#f5a623)!important}
+.admin-accordion.section-applications>summary{background:linear-gradient(100deg,#6422c8,#9560ec)!important}
+.admin-accordion.section-history>summary{background:linear-gradient(100deg,#087f9e,#12aebe)!important}
+.admin-accordion>summary:after{opacity:1!important}
+
 </style>
 </head>
 
@@ -282,7 +305,7 @@ body{background:#edf5ff;color:#12336c}
  <div class="stat-card"><small>Paid भुगतान</small><strong id="statPaid">0</strong></div>
 </div>
 
-<details class="admin-accordion"><summary><span class="accordion-icon">💰</span><span class="accordion-title">Service Charges<small>सरकारी शुल्क और सर्विस चार्ज प्रबंधित करें</small></span></summary><div class="admin-accordion-body">
+<details class="admin-accordion section-charges"><summary><span class="accordion-icon">💰</span><span class="accordion-title">Service Charges<small>सरकारी शुल्क और सर्विस चार्ज प्रबंधित करें</small></span></summary><div class="admin-accordion-body">
 <!-- SERVICE CHARGES -->
 <div class="admin-section">
  <div class="admin-box">
@@ -330,7 +353,7 @@ body{background:#edf5ff;color:#12336c}
  </div>
 </div></div></div></details>
 
-<details class="admin-accordion">
+<details class="admin-accordion section-catalogue">
 <summary><span class="accordion-icon">🗂️</span><span class="accordion-title">Public Service Catalogue<small>Home, Services और Apply पेज की सेवाएँ नियंत्रित करें</small></span></summary>
 <div class="admin-accordion-body">
  <div class="admin-box">
@@ -360,7 +383,7 @@ body{background:#edf5ff;color:#12336c}
  </div>
 </div></details>
 
-<details class="admin-accordion"><summary><span class="accordion-icon">👥</span><span class="accordion-title">Customer Records<small>ग्राहकों की सूची और आवेदन रिकॉर्ड देखें</small></span></summary><div class="admin-accordion-body">
+<details class="admin-accordion section-customers"><summary><span class="accordion-icon">👥</span><span class="accordion-title">Customer Records<small>ग्राहकों की सूची और आवेदन रिकॉर्ड देखें</small></span></summary><div class="admin-accordion-body">
 <!-- CUSTOMER DIRECTORY -->
 <div class="admin-section">
  <div class="admin-box">
@@ -381,10 +404,10 @@ body{background:#edf5ff;color:#12336c}
   </div>
  </div>
 </div></div></div></details>
-<details class="admin-accordion" open>
+<details class="admin-accordion section-applications" open>
 <summary><span class="accordion-icon">A</span><span class="accordion-title">Applications & Payment Verification<small>Search applications, update status and verify payments</small></span></summary>
 <div class="admin-accordion-body">
-<details class="admin-accordion">
+<details class="admin-accordion section-history">
 <summary><span class="accordion-icon">P</span><span class="accordion-title">Payment History<small>Payment records and verification history</small></span></summary>
 <div class="admin-accordion-body">
   <div class="admin-box">
