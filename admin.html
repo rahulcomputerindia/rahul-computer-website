@@ -156,10 +156,24 @@ body{background:#edf5ff;color:#12336c}
 .admin-eyebrow{display:inline-block;border:1px solid #ffffff55;background:#ffffff18;padding:5px 11px;border-radius:30px;font-size:11px;letter-spacing:.7px;color:#eaf6ff;font-weight:800}
 .admin-hero-icon{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:#ffffff22;font-size:43px;flex:none}
 #dashboard{padding-top:4px}
-#dashboard>.section-head{background:linear-gradient(100deg,#fff,#f0f7ff);border:1px solid #c9def7;border-radius:16px;padding:16px 18px;box-shadow:0 5px 18px #123d7010}
-#dashboard>.section-head h2{color:#0b397b;font-size:25px}
-#summary{color:#647a98}
-.admin-stats{gap:11px;margin:17px 0 22px}
+.dashboard-welcome{position:relative;display:flex;align-items:center;gap:18px;margin:26px 0 18px;padding:25px 24px;overflow:hidden;border:1px solid #c7dcf7;border-radius:22px;background:linear-gradient(120deg,#fff 0%,#f0f7ff 58%,#e0efff 100%);box-shadow:0 10px 28px #123d7010}
+.dashboard-welcome:after{content:'';position:absolute;width:180px;height:180px;border-radius:50%;right:-65px;top:-75px;background:#bfdbfe55}
+.dashboard-welcome-mark{width:66px;height:66px;display:grid;place-items:center;flex:none;border-radius:20px;background:linear-gradient(140deg,#075bd5,#1594d2);color:#fff;font-size:35px;box-shadow:0 8px 18px #075bd533}
+.dashboard-welcome-copy{position:relative;z-index:1}
+.dashboard-welcome-kicker{font-size:10px;letter-spacing:1px;font-weight:900;color:#3975b7}
+.dashboard-welcome h2{font-size:25px;color:#103d7d;margin:5px 0}
+.dashboard-welcome p{font-size:14px;line-height:1.65;color:#536d91;margin:0}
+.dashboard-live-summary{display:inline-flex;margin-top:13px;padding:8px 12px;border-radius:10px;background:#dcecff;color:#164f91;font-size:13px;font-weight:800}
+.dashboard-guide{margin:0 0 24px;padding:22px;border:1px solid #d4e4f7;border-radius:20px;background:#fff;box-shadow:0 8px 24px #123d700b}
+.dashboard-guide h3{margin:0 0 5px;color:#153f7b;font-size:19px}
+.dashboard-guide>p{margin:0;color:#647a98;font-size:14px;line-height:1.6}
+.dashboard-guide-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.dashboard-guide-points>div{display:grid;gap:5px;align-content:start;padding:14px;border:1px solid #e0ebf8;border-radius:14px;background:#f7faff}
+.dashboard-guide-points span{font-size:24px}
+.dashboard-guide-points strong{color:#17447e;font-size:14px}
+.dashboard-guide-points small{color:#6b7f9a;font-size:12px;line-height:1.5}
+#summary{color:#164f91}
+@media(max-width:600px){.dashboard-welcome{align-items:flex-start;margin:18px 0 14px;padding:19px 16px;gap:12px}.dashboard-welcome-mark{width:48px;height:48px;border-radius:14px;font-size:27px}.dashboard-welcome h2{font-size:21px}.dashboard-welcome p{font-size:13px}.dashboard-guide{padding:18px 15px}.dashboard-guide-points{grid-template-columns:1fr;gap:9px}.dashboard-guide-points>div{grid-template-columns:34px 1fr;align-items:center;padding:11px}.dashboard-guide-points span{grid-row:span 2}.dashboard-guide-points small{grid-column:2}}
 .stat-card{border:0;border-radius:14px;padding:15px;color:#fff;box-shadow:0 5px 15px #0d347020;min-height:91px}
 .stat-card small{color:#ffffffdf;font-weight:600}
 .stat-card strong{color:#fff;font-size:28px}
@@ -417,25 +431,24 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
  <div class="sidebar-foot">🔐 सुरक्षित Admin Panel<br><small>केवल अधिकृत उपयोग के लिए</small></div>
 </aside>
 
-<div class="section-head">
- <div>
-  <h2>Admin Dashboard</h2>
-  <p id="summary">डेटा लोड हो रहा है...</p>
+<section class="dashboard-welcome" aria-label="Admin कार्य केंद्र">
+ <div class="dashboard-welcome-mark">✦</div>
+ <div class="dashboard-welcome-copy">
+  <span class="dashboard-welcome-kicker">RAHUL COMPUTER’S • ADMIN WORKSPACE</span>
+  <h2>नमस्कार, Admin! 👋</h2>
+  <p>आपका प्रशासनिक कार्य केंद्र तैयार है। आवेदन, ग्राहक, सेवाएँ और भुगतान का प्रबंधन बाईं ओर के ☰ Menu से करें।</p>
+  <div class="dashboard-live-summary" id="summary" aria-live="polite">डेटा लोड हो रहा है...</div>
  </div>
-
-</div>
-
-<!-- SUMMARY CARDS -->
-<div class="admin-stats" aria-label="विवरण देखने के लिए किसी आँकड़े पर क्लिक करें">
- <button type="button" class="stat-card" data-stat="applications" aria-label="कुल आवेदन की सूची देखें"><small>कुल आवेदन</small><strong id="statApplications">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
- <button type="button" class="stat-card" data-stat="customers" aria-label="कुल ग्राहकों की सूची देखें"><small>कुल ग्राहक</small><strong id="statCustomers">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
- <button type="button" class="stat-card" data-stat="Pending" aria-label="Pending आवेदन देखें"><small>Pending आवेदन</small><strong id="statPending">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
- <button type="button" class="stat-card" data-stat="Processing" aria-label="Processing आवेदन देखें"><small>Processing आवेदन</small><strong id="statProcessing">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
- <button type="button" class="stat-card" data-stat="Completed" aria-label="Completed आवेदन देखें"><small>Completed आवेदन</small><strong id="statCompleted">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
- <button type="button" class="stat-card" data-stat="Rejected" aria-label="Rejected आवेदन देखें"><small>Rejected आवेदन</small><strong id="statRejected">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
- <button type="button" class="stat-card" data-stat="Unpaid" aria-label="Unpaid भुगतान देखें"><small>Unpaid भुगतान</small><strong id="statUnpaid">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
- <button type="button" class="stat-card" data-stat="Paid" aria-label="Paid भुगतान देखें"><small>Paid भुगतान</small><strong id="statPaid">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
-</div>
+</section>
+<section class="dashboard-guide" aria-label="कार्य करने की जानकारी">
+ <h3>यहाँ से अपना काम शुरू करें</h3>
+ <p>किसी भी प्रबंधन कार्य के लिए ऊपर बाईं ओर Menu खोलें। चुना हुआ पेज इसी स्क्रीन पर दिखाई देगा।</p>
+ <div class="dashboard-guide-points">
+  <div><span>📋</span><strong>आवेदन</strong><small>नए आवेदन देखें और उनकी स्थिति अपडेट करें</small></div>
+  <div><span>🛠️</span><strong>सेवाएँ</strong><small>सेवा सूची और शुल्क व्यवस्थित करें</small></div>
+  <div><span>💳</span><strong>भुगतान</strong><small>Transaction ID जाँचें और भुगतान सत्यापित करें</small></div>
+ </div>
+</section>
 
 <details id="chargesSection" class="admin-accordion sidebar-managed section-charges"><summary><span class="accordion-icon">💰</span><span class="accordion-title">Service Charges<small>सरकारी शुल्क और सर्विस चार्ज प्रबंधित करें</small></span></summary><div class="admin-accordion-body">
 <!-- SERVICE CHARGES -->
@@ -764,7 +777,7 @@ function openAdminSection(id){
 }
 document.querySelectorAll('[data-open-section]').forEach(btn=>btn.addEventListener('click',()=>openAdminSection(btn.dataset.openSection)));
 document.querySelectorAll('.sidebar-link[data-stat]').forEach(btn=>btn.addEventListener('click',()=>{
- closeAdminSidebar();const card=document.querySelector('.admin-stats .stat-card[data-stat="'+btn.dataset.stat+'"]');if(card)card.click();
+ closeAdminSidebar();applyDashboardShortcut(btn.dataset.stat);
 }));
 document.querySelectorAll('[data-sidebar-action]').forEach(btn=>btn.addEventListener('click',()=>{
  const action=btn.dataset.sidebarAction;closeAdminSidebar();
@@ -1078,15 +1091,11 @@ function renderStats(){
  const countStatus=status=>applicationRecords.filter(r=>(r.data.status||'Pending')===status).length;
  const countPayment=status=>applicationRecords.filter(r=>(r.paymentInfo?.paymentStatus||'शुल्क तय नहीं')===status).length;
 
- $('statApplications').textContent=total;
- $('statCustomers').textContent=uniqueCustomers.size;
- $('statPending').textContent=countStatus('Pending');
- $('statProcessing').textContent=countStatus('Processing');
- $('statCompleted').textContent=countStatus('Completed');
- $('statRejected').textContent=countStatus('Rejected');
- $('statUnpaid').textContent=countPayment('Unpaid');
- $('statPaid').textContent=countPayment('Paid');
- $('summary').textContent='कुल '+total+' आवेदन और '+uniqueCustomers.size+' ग्राहक';
+ const pending=countStatus('Pending');
+ const processing=countStatus('Processing');
+ const completed=countStatus('Completed');
+ const unpaid=countPayment('Unpaid');
+ $('summary').textContent='कुल '+total+' आवेदन • '+uniqueCustomers.size+' ग्राहक • '+pending+' Pending • '+processing+' Processing • '+completed+' Completed • '+unpaid+' Unpaid';
 }
 
 /* DETAILS MODAL */
