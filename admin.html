@@ -75,6 +75,14 @@ background:#fff;width:100%;max-width:700px;max-height:90vh;
 overflow-y:auto;border-radius:15px;padding:20px;
 box-shadow:0 15px 50px rgba(0,0,0,.25)
 }
+.details-status-editor{grid-column:1/-1;margin-top:8px;padding:15px;border:1px solid #bfd8f5;border-radius:12px;background:#eff6ff;display:grid;gap:10px}
+.details-status-editor label{font-weight:800;color:#123b7b}
+.details-status-editor select{width:100%;padding:12px;border:1px solid #b8cde6;border-radius:9px;background:#fff;font-size:15px}
+.details-status-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.details-status-save{border:0;border-radius:9px;padding:11px 16px;background:linear-gradient(100deg,#075bd5,#087fc8);color:#fff;font-weight:800;cursor:pointer}
+.details-status-save:disabled{opacity:.55;cursor:not-allowed}
+.details-status-message{font-size:13px;color:#315477;min-height:18px}
+@media(max-width:500px){.details-status-editor{padding:12px}.details-status-actions .details-status-save{width:100%}}
 .details-header{
 display:flex;justify-content:space-between;align-items:center;
 gap:10px;border-bottom:1px solid #e2e8f0;
@@ -130,29 +138,243 @@ white-space:pre-wrap;overflow-wrap:anywhere
 .history-note{padding:12px;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:13px;margin:12px 0}
 @media(max-width:600px){.admin-accordion>summary{padding:13px}.admin-accordion-body{padding:3px 10px 12px}}
 
+
+/* Colourful Admin Dashboard — matched to the Apply Form reference */
+:root{--admin-blue:#075bd5;--admin-green:#159447;--admin-orange:#ed8a00;--admin-purple:#7029cf}
+body{background:#edf5ff;color:#12336c}
+.topline{background:#073b82;color:#fff;padding:8px 0;font-weight:600}
+.topline .wrap{justify-content:flex-start;gap:20px}
+.header{background:linear-gradient(110deg,#073b82,#075bb8 65%,#087fc8);position:relative;box-shadow:0 4px 14px #073b7530}
+.header .brand{color:#fff}
+.header .brand small{color:#d8edff}
+.header .logo{border:2px solid #fff;background:#0873d8;box-shadow:none;border-radius:50%;width:50px;height:50px}
+.header .btn.outline{background:#ffffff;color:#0751a4;border:0;border-radius:9px}
+.admin-hero{padding:23px 0;background:linear-gradient(110deg,#0756c7,#087fd2 65%,#0646a2)}
+.admin-hero-inner{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.admin-hero h1{font-size:clamp(27px,4vw,38px);color:#fff;margin:7px 0}
+.admin-hero p{color:#fff3a6;font-weight:700;margin:0}
+.admin-eyebrow{display:inline-block;border:1px solid #ffffff55;background:#ffffff18;padding:5px 11px;border-radius:30px;font-size:11px;letter-spacing:.7px;color:#eaf6ff;font-weight:800}
+.admin-hero-icon{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:#ffffff22;font-size:43px;flex:none}
+#dashboard{padding-top:4px}
+.dashboard-welcome{position:relative;display:flex;align-items:center;gap:18px;margin:26px 0 18px;padding:25px 24px;overflow:hidden;border:1px solid #c7dcf7;border-radius:22px;background:linear-gradient(120deg,#fff 0%,#f0f7ff 58%,#e0efff 100%);box-shadow:0 10px 28px #123d7010}
+.dashboard-welcome:after{content:'';position:absolute;width:180px;height:180px;border-radius:50%;right:-65px;top:-75px;background:#bfdbfe55}
+.dashboard-welcome-mark{width:66px;height:66px;display:grid;place-items:center;flex:none;border-radius:20px;background:linear-gradient(140deg,#075bd5,#1594d2);color:#fff;font-size:35px;box-shadow:0 8px 18px #075bd533}
+.dashboard-welcome-copy{position:relative;z-index:1}
+.dashboard-welcome-kicker{font-size:10px;letter-spacing:1px;font-weight:900;color:#3975b7}
+.dashboard-welcome h2{font-size:25px;color:#103d7d;margin:5px 0}
+.dashboard-welcome p{font-size:14px;line-height:1.65;color:#536d91;margin:0}
+.dashboard-live-summary{display:inline-flex;margin-top:13px;padding:8px 12px;border-radius:10px;background:#dcecff;color:#164f91;font-size:13px;font-weight:800}
+.dashboard-guide{margin:0 0 24px;padding:22px;border:1px solid #d4e4f7;border-radius:20px;background:#fff;box-shadow:0 8px 24px #123d700b}
+.dashboard-guide h3{margin:0 0 5px;color:#153f7b;font-size:19px}
+.dashboard-guide>p{margin:0;color:#647a98;font-size:14px;line-height:1.6}
+.dashboard-guide-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.dashboard-guide-points>div{display:grid;gap:5px;align-content:start;padding:14px;border:1px solid #e0ebf8;border-radius:14px;background:#f7faff}
+.dashboard-guide-points span{font-size:24px}
+.dashboard-guide-points strong{color:#17447e;font-size:14px}
+.dashboard-guide-points small{color:#6b7f9a;font-size:12px;line-height:1.5}
+#summary{color:#164f91}
+@media(max-width:600px){.dashboard-welcome{align-items:flex-start;margin:18px 0 14px;padding:19px 16px;gap:12px}.dashboard-welcome-mark{width:48px;height:48px;border-radius:14px;font-size:27px}.dashboard-welcome h2{font-size:21px}.dashboard-welcome p{font-size:13px}.dashboard-guide{padding:18px 15px}.dashboard-guide-points{grid-template-columns:1fr;gap:9px}.dashboard-guide-points>div{grid-template-columns:34px 1fr;align-items:center;padding:11px}.dashboard-guide-points span{grid-row:span 2}.dashboard-guide-points small{grid-column:2}}
+.stat-card{border:0;border-radius:14px;padding:15px;color:#fff;box-shadow:0 5px 15px #0d347020;min-height:91px}
+.stat-card small{color:#ffffffdf;font-weight:600}
+.stat-card strong{color:#fff;font-size:28px}
+.stat-card:nth-child(1){background:linear-gradient(120deg,#075bd5,#1497e6)}
+.stat-card:nth-child(2){background:linear-gradient(120deg,#159447,#37bc62)}
+.stat-card:nth-child(3){background:linear-gradient(120deg,#ed8a00,#ffb52c)}
+.stat-card:nth-child(4){background:linear-gradient(120deg,#6422c8,#9560ec)}
+.stat-card:nth-child(5){background:linear-gradient(120deg,#087f9e,#16b5c4)}
+.stat-card:nth-child(6){background:linear-gradient(120deg,#c13c49,#ef6875)}
+.stat-card:nth-child(7){background:linear-gradient(120deg,#b56b00,#eaa52d)}
+.stat-card:nth-child(8){background:linear-gradient(120deg,#087c55,#19aa7a)}
+.admin-accordion{border:1px solid #c9dff7;border-radius:16px;margin:16px 0;box-shadow:0 5px 18px #123d7014}
+.admin-accordion>summary{padding:14px 17px;color:#fff;min-height:76px}
+.admin-accordion>summary:after{color:#fff}
+.accordion-icon{width:46px;height:46px;border-radius:50%;background:#ffffff27;color:#fff;border:1px solid #ffffff55}
+.accordion-title{font-size:17px}
+.accordion-title small{color:#ffffffdf;font-size:12px}
+#dashboard>details.admin-accordion:nth-of-type(1)>summary{background:linear-gradient(100deg,#075bd5,#1497e6)}
+#dashboard>details.admin-accordion:nth-of-type(2)>summary{background:linear-gradient(100deg,#159447,#35c65a)}
+#dashboard>details.admin-accordion:nth-of-type(3)>summary{background:linear-gradient(100deg,#ed8a00,#ffb52c)}
+#dashboard>details.admin-accordion:nth-of-type(4)>summary{background:linear-gradient(100deg,#6422c8,#a16af4)}
+.admin-accordion-body{background:#f8fbff;padding:14px}
+.admin-box{border:1px solid #d4e4f7;border-radius:13px;box-shadow:0 3px 12px #173b7010;padding:17px}
+.admin-box h2,.admin-box h3{color:#123b7b}
+.admin-box .btn:not(.outline){background:linear-gradient(100deg,#075bd5,#087fc8)}
+.admin-box input,.admin-box select,.filter-input,.filter-select{border:1px solid #c8d9ee;border-radius:9px;background:#fff}
+.admin-form input:focus,.filter-input:focus,.filter-select:focus,.admin-table input:focus,.admin-table select:focus{outline:2px solid #9ac8ff;border-color:#1674d2}
+.admin-table th{background:#eaf3ff;color:#143d79}
+.admin-table td{background:#fff}
+.admin-table tr:hover td{background:#f7fbff}
+.stat-card,.admin-box,.admin-accordion,.details-content{transition:box-shadow .2s ease,transform .2s ease}
+.details-content{border:1px solid #c8def7}
+.details-header h2{color:#123b7b}
+.details-btn{background:#e5f0ff;color:#0756b8}
+.status-pill{border:1px solid transparent}
+@media(max-width:800px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .topline .wrap{justify-content:space-between;gap:7px;font-size:11px}
+ .header .nav{height:68px}
+ .header .brand{font-size:14px}
+ .header .logo{width:43px;height:43px}
+ .header .btn{font-size:12px;padding:9px 10px}
+ .admin-hero{padding:19px 0}
+ .admin-hero-icon{width:58px;height:58px;font-size:32px}
+ .admin-hero p{font-size:13px;line-height:1.5}
+ #dashboard>.section-head{padding:13px;align-items:flex-start}
+ #dashboard>.section-head h2{font-size:21px}
+ .admin-stats{gap:8px}
+ .stat-card{min-height:78px;padding:11px}
+ .stat-card small{font-size:11px}
+ .stat-card strong{font-size:23px}
+ .admin-accordion>summary{min-height:68px;padding:11px;gap:9px}
+ .accordion-icon{width:39px;height:39px;font-size:20px}
+ .accordion-title{font-size:15px}
+ .accordion-title small{font-size:11px;line-height:1.35}
+ .admin-accordion-body{padding:9px}
+ .admin-box{padding:12px}
+}
+
+
+/* Fix accordion heading contrast and section-specific colours */
+.admin-accordion>summary{
+ color:#fff!important;
+ background:linear-gradient(100deg,#075bd5,#087fc8)!important;
+ border:0;
+}
+.admin-accordion>summary .accordion-title,
+.admin-accordion>summary .accordion-title small,
+.admin-accordion>summary .accordion-icon,
+.admin-accordion>summary:after{color:#fff!important}
+.admin-accordion>summary .accordion-title small{opacity:1!important}
+.admin-accordion>summary .accordion-icon{
+ background:#ffffff25!important;
+ border:1px solid #ffffff65!important;
+}
+.admin-accordion.section-charges>summary{background:linear-gradient(100deg,#075bd5,#1497e6)!important}
+.admin-accordion.section-catalogue>summary{background:linear-gradient(100deg,#138348,#27b45b)!important}
+.admin-accordion.section-customers>summary{background:linear-gradient(100deg,#df7900,#f5a623)!important}
+.admin-accordion.section-applications>summary{background:linear-gradient(100deg,#6422c8,#9560ec)!important}
+.admin-accordion.section-history>summary{background:linear-gradient(100deg,#087f9e,#12aebe)!important}
+.admin-accordion>summary:after{opacity:1!important}
+
+
+/* Dashboard statistic cards are interactive shortcuts to filtered records */
+.admin-stats .stat-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;text-align:left;font:inherit;cursor:pointer;position:relative;border:2px solid transparent;appearance:none;-webkit-appearance:none}
+.admin-stats .stat-card:hover,.admin-stats .stat-card:focus-visible{transform:translateY(-3px);box-shadow:0 8px 20px #0d347033;border-color:#ffffffb8;outline:3px solid #93c5fd;outline-offset:2px}
+.admin-stats .stat-card:active{transform:scale(.985)}
+.admin-stats .stat-card small{font-size:14px}
+.admin-stats .stat-card strong{line-height:1.15}
+.stat-hint{font-size:11px;font-weight:700;color:#ffffffdf;margin-top:7px}
+.stat-drilldown-info{padding:11px 13px;margin:0 0 13px;border:1px solid #b9d8ff;border-radius:10px;background:#eff6ff;color:#143b78;font-weight:700}
+.stat-drilldown-info.hide{display:none}
+@media(max-width:600px){.admin-stats .stat-card{min-height:88px}.stat-hint{font-size:10px;margin-top:5px}}
+
+
+/* Separate dashboard drill-down list window */
+.stat-list-content{background:#fff;width:100%;max-width:900px;max-height:90vh;overflow-y:auto;border-radius:17px;padding:18px;box-shadow:0 18px 55px rgba(0,0,0,.3)}
+.stat-list-content .details-header{position:sticky;top:-18px;background:#fff;z-index:2;padding:4px 0 13px}
+.stat-list-body{display:grid;gap:10px}
+.stat-record-card{border:1px solid #d6e5f7;border-radius:12px;background:#f8fbff;padding:13px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.stat-record-main{min-width:0;display:grid;gap:5px}
+.stat-record-title{font-weight:800;color:#123b7b;overflow-wrap:anywhere}
+.stat-record-meta{font-size:13px;color:#526985;overflow-wrap:anywhere;line-height:1.55}
+.stat-record-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.stat-record-actions button{border:0;border-radius:8px;padding:9px 12px;background:#075bd5;color:#fff;font-weight:700;cursor:pointer}
+.stat-record-actions .secondary{background:#e5efff;color:#0751a4}
+.stat-list-empty{padding:25px;text-align:center;border:1px dashed #b8cce5;border-radius:12px;color:#64748b;background:#f8fbff}
+@media(max-width:600px){
+ .stat-list-content{padding:13px;max-height:92vh}
+ .stat-list-content .details-header{top:-13px}
+ .stat-record-card{grid-template-columns:1fr}
+ .stat-record-actions{justify-content:stretch}
+ .stat-record-actions button{flex:1}
+}
+
+
+
+/* Light slide-out admin sidebar */
+.sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #c8dcf5;border-radius:11px;background:#fff;color:#075bd5;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px #123b7b12;flex:none}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(13,35,67,.42);backdrop-filter:blur(2px);z-index:11990;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+.admin-sidebar{position:fixed;z-index:11995;top:0;bottom:0;left:0;width:min(86vw,330px);background:#fff;color:#17365f;box-shadow:12px 0 35px rgba(15,45,85,.18);transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;border-right:1px solid #d8e6f7}
+body.sidebar-open{overflow:hidden}
+body.sidebar-open .sidebar-overlay{opacity:1;visibility:visible}
+body.sidebar-open .admin-sidebar{transform:translateX(0)}
+.sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px 16px;border-bottom:1px solid #e2ecf8;background:linear-gradient(110deg,#f5f9ff,#eaf3ff)}
+.sidebar-head strong{display:block;color:#103b79;font-size:16px}
+.sidebar-head small{display:block;color:#66809f;font-size:11px;margin-top:3px}
+.sidebar-head button{width:35px;height:35px;border:0;border-radius:9px;background:#e3efff;color:#0756b8;font-size:19px;font-weight:800}
+.sidebar-nav{padding:12px;overflow-y:auto;flex:1;display:grid;align-content:start;gap:5px}
+.sidebar-link,.sidebar-group>summary{width:100%;display:flex;align-items:center;gap:11px;border:0;border-radius:10px;padding:12px 11px;background:#fff;color:#25466e;font-size:14px;font-weight:750;text-align:left;cursor:pointer;min-height:45px}
+.sidebar-link>span:first-child,.sidebar-group>summary>span:first-child{width:25px;text-align:center;font-size:18px;flex:none}
+.sidebar-link:hover,.sidebar-link:focus-visible,.sidebar-group>summary:hover{background:#edf5ff;color:#0756b8;outline:none}
+.sidebar-link.active{background:#e6f1ff;color:#0756b8}
+.sidebar-group{border:1px solid #e4edf8;border-radius:12px;background:#fbfdff;overflow:hidden;margin:3px 0}
+.sidebar-group>summary{list-style:none;background:#f5f9ff;color:#173e70}
+.sidebar-group>summary::-webkit-details-marker{display:none}
+.sidebar-chevron{margin-left:auto;color:#7590b1;font-size:18px;transition:transform .2s}
+.sidebar-group[open] .sidebar-chevron{transform:rotate(180deg)}
+.sidebar-group .sidebar-link{padding-left:20px;font-size:13px;min-height:40px}
+.sidebar-divider{height:1px;background:#e2eaf5;margin:8px 4px}
+.sidebar-link.sidebar-logout{background:#fff1f1;color:#b42318}
+.sidebar-foot{padding:14px 16px;border-top:1px solid #e2ecf8;background:#f8fbff;color:#24518a;font-size:12px;font-weight:800;line-height:1.7}
+.sidebar-foot small{font-weight:500;color:#7186a1}
+@media(max-width:600px){.sidebar-toggle{width:39px;height:39px;font-size:21px}.header .nav{gap:8px}.header .brand{flex:1}.header .brand small{font-size:10px}.admin-nav-actions .btn{display:none}}
+@media(min-width:601px){.admin-sidebar{width:310px}}
+
+.admin-accordion.sidebar-managed{display:none}
+.admin-accordion.sidebar-managed.sidebar-current{display:block}
+/* Admin top navigation menu */
+.admin-nav-actions{display:flex;align-items:center;gap:10px}
+.admin-menu{position:relative;z-index:50}
+.admin-menu>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;padding:11px 15px;border-radius:10px;background:#fff;color:#0751a4;font-weight:800;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.admin-menu>summary::-webkit-details-marker{display:none}
+.admin-menu[open]>summary{background:#eaf3ff}
+.admin-menu-panel{position:absolute;right:0;top:calc(100% + 9px);width:220px;padding:9px;background:#fff;border:1px solid #d5e4f7;border-radius:13px;box-shadow:0 12px 32px rgba(9,42,89,.2);display:grid;gap:7px}
+.admin-menu-item{width:100%;border:0;border-radius:9px;padding:12px;text-align:left;background:#eaf3ff;color:#0751a4;font-weight:800;font-size:14px;cursor:pointer}
+.admin-menu-item.logout-item{background:#fff0f0;color:#b42318}
+.admin-menu-item:disabled{opacity:.6}
+.admin-footer{margin-top:30px;background:linear-gradient(120deg,#082d66,#0759ae 60%,#087fc2);color:#fff;padding:18px 18px 13px}
+.admin-footer-inner{max-width:1180px;margin:0 auto}
+.admin-footer-contact{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 auto 10px}
+.admin-footer-contact a{min-width:190px;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.1);padding:9px 15px;border-radius:9px;font-weight:700;font-size:14px}
+.admin-footer-contact a:hover{background:rgba(255,255,255,.2)}
+.admin-footer-secure{text-align:center;font-size:12px;color:#d9eaff;margin:8px 0 10px}
+.admin-footer-secure span{padding:0 5px;color:#ffd65a}
+.admin-footer-bottom{border-top:1px solid rgba(255,255,255,.2);padding-top:10px;margin-top:9px;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;font-size:12px;color:#e5efff}
+.admin-footer-bottom i{font-style:normal;color:#ffd65a}
+@media(max-width:600px){
+ .admin-nav-actions{gap:6px}
+ .admin-menu>summary{padding:9px 11px;font-size:13px}
+ .header .nav{gap:8px}
+ .header .brand{min-width:0}
+ .admin-footer{padding:15px 12px 11px;margin-top:22px}
+      .admin-footer-contact{display:flex;gap:7px;margin:0 auto 8px}
+ .admin-footer-contact a{min-width:0;flex:1;padding:9px 7px;font-size:12px;white-space:nowrap}
+ .admin-footer-secure{font-size:11px;margin:8px 0}
+ .admin-footer-bottom{font-size:11px;line-height:1.6;gap:5px;padding-top:9px;margin-top:8px}
+}
+
 </style>
 </head>
 
 <body>
 
-<div class="topline">
- <div class="wrap">RAHUL COMPUTER'S <span>सुरक्षित Admin Panel</span></div>
-</div>
-
 <header class="header">
  <div class="wrap nav">
+  <button type="button" id="sidebarToggle" class="sidebar-toggle hide" aria-label="मेन्यू खोलें" aria-expanded="false">☰</button>
   <a class="brand" href="index.html">
    <span class="logo">RC</span>
-   <span>RAHUL COMPUTER'S<small>Administration</small></span>
+   <span>RAHUL COMPUTER’S<small>Digital Seva • Administration</small></span>
   </a>
-  <a class="btn outline" href="index.html">वेबसाइट</a>
+  <div class="admin-nav-actions">
+   <a class="btn outline" href="index.html">⌂ वेबसाइट देखें</a>
+  </div>
  </div>
 </header>
-
-<section class="page-hero">
- <div class="wrap">
-  <h1>Admin Panel</h1>
-  <p>आवेदन, ग्राहक, सेवा शुल्क और भुगतान प्रबंधन</p>
+<section class="page-hero admin-hero">
+ <div class="wrap admin-hero-inner">
+  <div><span class="admin-eyebrow">🔐 SECURE CONTROL CENTER</span><h1>Admin Dashboard</h1>
+  <p>आवेदन, ग्राहक, सेवाएँ, शुल्क और भुगतान — सभी का प्रबंधन एक ही स्थान पर</p></div>
+  <div class="admin-hero-icon" aria-hidden="true">🏛️</div>
  </div>
 </section>
 
@@ -178,31 +400,57 @@ white-space:pre-wrap;overflow-wrap:anywhere
 
 <!-- DASHBOARD -->
 <div id="dashboard" class="hide">
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation" aria-hidden="true">
+ <div class="sidebar-head"><div><strong>RAHUL COMPUTER’S</strong><small>Admin Navigation</small></div><button type="button" id="sidebarClose" aria-label="मेन्यू बंद करें">✕</button></div>
+ <nav class="sidebar-nav">
+  <button type="button" class="sidebar-link active" data-sidebar-action="dashboard"><span>🏠</span> Dashboard</button>
+  <details class="sidebar-group" open><summary><span>📋</span> आवेदन प्रबंधन <span class="sidebar-chevron">⌄</span></summary>
+   <button type="button" class="sidebar-link" data-stat="applications"><span>🗂️</span> सभी आवेदन</button>
+   <button type="button" class="sidebar-link" data-stat="Pending"><span>⏳</span> Pending आवेदन</button>
+   <button type="button" class="sidebar-link" data-stat="Processing"><span>⚙️</span> Processing आवेदन</button>
+   <button type="button" class="sidebar-link" data-stat="Completed"><span>✅</span> Completed आवेदन</button>
+   <button type="button" class="sidebar-link" data-stat="Rejected"><span>❌</span> Rejected आवेदन</button>
+  </details>
+  <button type="button" class="sidebar-link" data-open-section="customersSection"><span>👥</span> ग्राहक प्रबंधन</button>
+  <details class="sidebar-group"><summary><span>🛠️</span> सेवा प्रबंधन <span class="sidebar-chevron">⌄</span></summary>
+   <button type="button" class="sidebar-link" data-open-section="chargesSection"><span>💰</span> Service Charges</button>
+   <button type="button" class="sidebar-link" data-open-section="catalogueSection"><span>🗂️</span> Public Service Catalogue</button>
+  </details>
+  <details class="sidebar-group"><summary><span>💳</span> भुगतान प्रबंधन <span class="sidebar-chevron">⌄</span></summary>
+   <button type="button" class="sidebar-link" data-open-section="applicationsSection"><span>🔍</span> Payment Verification</button>
+   <button type="button" class="sidebar-link" data-open-section="paymentHistorySection"><span>📊</span> Payment History</button>
+   <button type="button" class="sidebar-link" data-stat="Unpaid"><span>🟠</span> Unpaid भुगतान</button>
+   <button type="button" class="sidebar-link" data-stat="Paid"><span>🟢</span> Paid भुगतान</button>
+  </details>
+  <button type="button" class="sidebar-link" data-sidebar-action="export"><span>📤</span> CSV Export</button>
+  <div class="sidebar-divider"></div>
+  <button type="button" class="sidebar-link" id="refreshBtn"><span>↻</span> Refresh Dashboard</button>
+  <button type="button" class="sidebar-link sidebar-logout" id="logout"><span>⇥</span> Logout</button>
+ </nav>
+ <div class="sidebar-foot">🔐 सुरक्षित Admin Panel<br><small>केवल अधिकृत उपयोग के लिए</small></div>
+</aside>
 
-<div class="section-head">
- <div>
-  <h2>Admin Dashboard</h2>
-  <p id="summary">डेटा लोड हो रहा है...</p>
+<section class="dashboard-welcome" aria-label="Admin कार्य केंद्र">
+ <div class="dashboard-welcome-mark">✦</div>
+ <div class="dashboard-welcome-copy">
+  <span class="dashboard-welcome-kicker">RAHUL COMPUTER’S • ADMIN WORKSPACE</span>
+  <h2>नमस्कार, Admin! 👋</h2>
+  <p>आपका प्रशासनिक कार्य केंद्र तैयार है। आवेदन, ग्राहक, सेवाएँ और भुगतान का प्रबंधन बाईं ओर के ☰ Menu से करें।</p>
+  <div class="dashboard-live-summary" id="summary" aria-live="polite">डेटा लोड हो रहा है...</div>
  </div>
- <div class="toolbar">
-  <button class="btn outline" id="refreshBtn" type="button">↻ Refresh</button>
-  <button class="btn outline" id="logout" type="button">Logout</button>
+</section>
+<section class="dashboard-guide" aria-label="कार्य करने की जानकारी">
+ <h3>यहाँ से अपना काम शुरू करें</h3>
+ <p>किसी भी प्रबंधन कार्य के लिए ऊपर बाईं ओर Menu खोलें। चुना हुआ पेज इसी स्क्रीन पर दिखाई देगा।</p>
+ <div class="dashboard-guide-points">
+  <div><span>📋</span><strong>आवेदन</strong><small>नए आवेदन देखें और उनकी स्थिति अपडेट करें</small></div>
+  <div><span>🛠️</span><strong>सेवाएँ</strong><small>सेवा सूची और शुल्क व्यवस्थित करें</small></div>
+  <div><span>💳</span><strong>भुगतान</strong><small>Transaction ID जाँचें और भुगतान सत्यापित करें</small></div>
  </div>
-</div>
+</section>
 
-<!-- SUMMARY CARDS -->
-<div class="admin-stats">
- <div class="stat-card"><small>कुल आवेदन</small><strong id="statApplications">0</strong></div>
- <div class="stat-card"><small>कुल ग्राहक</small><strong id="statCustomers">0</strong></div>
- <div class="stat-card"><small>Pending आवेदन</small><strong id="statPending">0</strong></div>
- <div class="stat-card"><small>Processing आवेदन</small><strong id="statProcessing">0</strong></div>
- <div class="stat-card"><small>Completed आवेदन</small><strong id="statCompleted">0</strong></div>
- <div class="stat-card"><small>Rejected आवेदन</small><strong id="statRejected">0</strong></div>
- <div class="stat-card"><small>Unpaid भुगतान</small><strong id="statUnpaid">0</strong></div>
- <div class="stat-card"><small>Paid भुगतान</small><strong id="statPaid">0</strong></div>
-</div>
-
-<details class="admin-accordion"><summary><span class="accordion-icon">💰</span><span class="accordion-title">Service Charges<small>सरकारी शुल्क और सर्विस चार्ज प्रबंधित करें</small></span></summary><div class="admin-accordion-body">
+<details id="chargesSection" class="admin-accordion sidebar-managed section-charges"><summary><span class="accordion-icon">💰</span><span class="accordion-title">Service Charges<small>सरकारी शुल्क और सर्विस चार्ज प्रबंधित करें</small></span></summary><div class="admin-accordion-body">
 <!-- SERVICE CHARGES -->
 <div class="admin-section">
  <div class="admin-box">
@@ -250,7 +498,7 @@ white-space:pre-wrap;overflow-wrap:anywhere
  </div>
 </div></div></div></details>
 
-<details class="admin-accordion">
+<details id="catalogueSection" class="admin-accordion sidebar-managed section-catalogue">
 <summary><span class="accordion-icon">🗂️</span><span class="accordion-title">Public Service Catalogue<small>Home, Services और Apply पेज की सेवाएँ नियंत्रित करें</small></span></summary>
 <div class="admin-accordion-body">
  <div class="admin-box">
@@ -280,7 +528,7 @@ white-space:pre-wrap;overflow-wrap:anywhere
  </div>
 </div></details>
 
-<details class="admin-accordion"><summary><span class="accordion-icon">👥</span><span class="accordion-title">Customer Records<small>ग्राहकों की सूची और आवेदन रिकॉर्ड देखें</small></span></summary><div class="admin-accordion-body">
+<details id="customersSection" class="admin-accordion sidebar-managed section-customers"><summary><span class="accordion-icon">👥</span><span class="accordion-title">Customer Records<small>ग्राहकों की सूची और आवेदन रिकॉर्ड देखें</small></span></summary><div class="admin-accordion-body">
 <!-- CUSTOMER DIRECTORY -->
 <div class="admin-section">
  <div class="admin-box">
@@ -301,10 +549,10 @@ white-space:pre-wrap;overflow-wrap:anywhere
   </div>
  </div>
 </div></div></div></details>
-<details class="admin-accordion" open>
+<details id="applicationsSection" class="admin-accordion sidebar-managed section-applications">
 <summary><span class="accordion-icon">A</span><span class="accordion-title">Applications & Payment Verification<small>Search applications, update status and verify payments</small></span></summary>
 <div class="admin-accordion-body">
-<details class="admin-accordion">
+<details id="paymentHistorySection" class="admin-accordion sidebar-managed section-history">
 <summary><span class="accordion-icon">P</span><span class="accordion-title">Payment History<small>Payment records and verification history</small></span></summary>
 <div class="admin-accordion-body">
   <div class="admin-box">
@@ -329,6 +577,7 @@ white-space:pre-wrap;overflow-wrap:anywhere
    नाम, मोबाइल या Tracking ID से आवेदन खोजें। आवेदन की स्थिति, शुल्क और भुगतान सत्यापन यहीं करें।
   </p>
 
+  <div id="statDrilldownInfo" class="stat-drilldown-info hide" aria-live="polite"></div>
   <div class="filter-grid">
    <input class="filter-input" id="searchInput" type="search"
     placeholder="🔎 नाम / मोबाइल / Tracking ID / सेवा खोजें">
@@ -380,6 +629,17 @@ white-space:pre-wrap;overflow-wrap:anywhere
  </div>
 </div></div></div></details>
 
+<!-- DASHBOARD STATISTICS LIST MODAL -->
+<div id="statListModal" class="details-modal hide" role="dialog" aria-modal="true" aria-labelledby="statListTitle">
+ <div class="stat-list-content">
+  <div class="details-header">
+   <div><h2 id="statListTitle">📋 रिकॉर्ड सूची</h2><p id="statListCount" class="muted" style="margin:4px 0 0"></p></div>
+   <button type="button" class="details-close" id="closeStatList">✕ बंद करें</button>
+  </div>
+  <div id="statListBody" class="stat-list-body"></div>
+ </div>
+</div>
+
 <!-- APPLICATION DETAILS MODAL -->
 <div id="detailsModal" class="details-modal hide">
  <div class="details-content">
@@ -388,11 +648,37 @@ white-space:pre-wrap;overflow-wrap:anywhere
    <button type="button" class="details-close" id="closeDetails">✕ बंद करें</button>
   </div>
   <div id="detailsContent" class="details-grid"></div>
+  <section class="details-status-editor" aria-label="आवेदन स्थिति बदलें">
+   <label for="detailsStatusSelect">इस आवेदन की स्थिति बदलें</label>
+   <select id="detailsStatusSelect">
+    <option value="Pending">Pending — आवेदन प्राप्त</option>
+    <option value="Processing">Processing — काम चल रहा है</option>
+    <option value="Completed">Completed — काम पूरा</option>
+    <option value="Rejected">Rejected — आवेदन अस्वीकृत</option>
+   </select>
+   <div class="details-status-actions">
+    <button type="button" class="details-status-save" id="saveDetailsStatus">स्थिति सेव करें</button>
+    <span class="details-status-message" id="detailsStatusMsg" aria-live="polite"></span>
+   </div>
+   <small class="muted">Completed करने के लिए भुगतान का Paid होना जरूरी है।</small>
+  </section>
  </div>
 </div>
 
 </div>
 </div>
+<!-- ADMIN FOOTER -->
+<footer class="admin-footer">
+ <div class="admin-footer-inner">
+  <div class="admin-footer-contact">
+   <a href="tel:9752039020">☎ <span>9752039020</span></a>
+   <a href="https://wa.me/919752039020" target="_blank" rel="noopener">🟢 <span>WhatsApp सहायता</span></a>
+  </div>
+  <div class="admin-footer-secure">🔐 सुरक्षित Admin Panel <span>•</span> अधिकृत उपयोग के लिए</div>
+  <div class="admin-footer-bottom"><span>© 2026 RAHUL COMPUTER’S</span><i>•</i><span>अमिलिया, मैहर, मध्यप्रदेश</span></div>
+ </div>
+</footer>
+
 </section>
 
 <script type="module">
@@ -469,6 +755,36 @@ document.querySelectorAll('.admin-accordion').forEach(item=>{
  });
 });
 
+
+/* LIGHT SIDEBAR NAVIGATION */
+const sidebar=$('adminSidebar'),sidebarOverlay=$('sidebarOverlay'),sidebarToggle=$('sidebarToggle');
+function openAdminSidebar(){document.body.classList.add('sidebar-open');sidebar.setAttribute('aria-hidden','false');sidebarToggle.setAttribute('aria-expanded','true');}
+function closeAdminSidebar(){document.body.classList.remove('sidebar-open');sidebar.setAttribute('aria-hidden','true');sidebarToggle.setAttribute('aria-expanded','false');}
+sidebarToggle.addEventListener('click',openAdminSidebar);
+$('sidebarClose').addEventListener('click',closeAdminSidebar);
+sidebarOverlay.addEventListener('click',closeAdminSidebar);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAdminSidebar();});
+function openAdminSection(id){
+ const target=$(id);if(!target)return;
+ document.querySelectorAll('#dashboard .admin-accordion.sidebar-managed').forEach(section=>{
+  section.classList.remove('sidebar-current');section.open=false;
+ });
+ if(id==='paymentHistorySection'){
+  const parent=$('applicationsSection');parent.classList.add('sidebar-current');parent.open=true;
+  target.classList.add('sidebar-current');target.open=true;
+ }else{target.classList.add('sidebar-current');target.open=true;}
+ closeAdminSidebar();setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+document.querySelectorAll('[data-open-section]').forEach(btn=>btn.addEventListener('click',()=>openAdminSection(btn.dataset.openSection)));
+document.querySelectorAll('.sidebar-link[data-stat]').forEach(btn=>btn.addEventListener('click',()=>{
+ closeAdminSidebar();applyDashboardShortcut(btn.dataset.stat);
+}));
+document.querySelectorAll('[data-sidebar-action]').forEach(btn=>btn.addEventListener('click',()=>{
+ const action=btn.dataset.sidebarAction;closeAdminSidebar();
+ if(action==='dashboard')window.scrollTo({top:0,behavior:'smooth'});
+ if(action==='export')$('exportBtn').click();
+}));
+
 /* LOGIN */
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -487,9 +803,12 @@ onAuthStateChanged(auth,user=>{
  if(user && user.uid===ADMIN_UID){
   $('loginBox').classList.add('hide');
   $('dashboard').classList.remove('hide');
+  $('sidebarToggle').classList.remove('hide');
   loadAll();
  }else{
   $('dashboard').classList.add('hide');
+  $('sidebarToggle').classList.add('hide');
+  closeAdminSidebar();
   $('loginBox').classList.remove('hide');
 
   if(user){
@@ -772,15 +1091,11 @@ function renderStats(){
  const countStatus=status=>applicationRecords.filter(r=>(r.data.status||'Pending')===status).length;
  const countPayment=status=>applicationRecords.filter(r=>(r.paymentInfo?.paymentStatus||'शुल्क तय नहीं')===status).length;
 
- $('statApplications').textContent=total;
- $('statCustomers').textContent=uniqueCustomers.size;
- $('statPending').textContent=countStatus('Pending');
- $('statProcessing').textContent=countStatus('Processing');
- $('statCompleted').textContent=countStatus('Completed');
- $('statRejected').textContent=countStatus('Rejected');
- $('statUnpaid').textContent=countPayment('Unpaid');
- $('statPaid').textContent=countPayment('Paid');
- $('summary').textContent='कुल '+total+' आवेदन और '+uniqueCustomers.size+' ग्राहक';
+ const pending=countStatus('Pending');
+ const processing=countStatus('Processing');
+ const completed=countStatus('Completed');
+ const unpaid=countPayment('Unpaid');
+ $('summary').textContent='कुल '+total+' आवेदन • '+uniqueCustomers.size+' ग्राहक • '+pending+' Pending • '+processing+' Processing • '+completed+' Completed • '+unpaid+' Unpaid';
 }
 
 /* DETAILS MODAL */
@@ -855,6 +1170,49 @@ function showApplicationDetails(record){
  addDetailItem(content,'भुगतान जमा करने की तारीख',submission.submittedAt);
  addDetailItem(content,'भुगतान जाँच की तारीख',submission.reviewedAt);
 
+ const statusSelect=$('detailsStatusSelect');
+ const statusSave=$('saveDetailsStatus');
+ const statusMsg=$('detailsStatusMsg');
+ statusSelect.value=d.status||'Pending';
+ statusMsg.textContent='';
+ statusSave.disabled=false;
+ statusSave.textContent='स्थिति सेव करें';
+ statusSave.onclick=async()=>{
+  const newStatus=statusSelect.value;
+  if(newStatus==='Completed'&&payment.paymentStatus!=='Paid'){
+   alert('इस आवेदन को Completed करने से पहले भुगतान Paid होना जरूरी है।');
+   return;
+  }
+  if(newStatus===(d.status||'Pending')){
+   statusMsg.textContent='स्थिति में कोई बदलाव नहीं है।';
+   return;
+  }
+  statusSave.disabled=true;
+  statusSave.textContent='सेव हो रहा है...';
+  statusMsg.textContent='कृपया प्रतीक्षा करें...';
+  try{
+   await updateDoc(doc(db,'applications',record.id),{
+    status:newStatus,updatedAt:serverTimestamp()
+   });
+   if(record.trackingId){
+    await setDoc(doc(db,'tracking',record.trackingId),{
+     trackingId:record.trackingId,status:newStatus,service:d.service||'',
+     updatedAt:serverTimestamp()
+    },{merge:true});
+   }
+   await loadAll();
+   const refreshedRecord=applicationRecords.find(item=>item.id===record.id);
+   if(refreshedRecord){
+    showApplicationDetails(refreshedRecord);
+    $('detailsStatusMsg').textContent='आवेदन की स्थिति सफलतापूर्वक '+newStatus+' कर दी गई।';
+   }
+  }catch(err){
+   statusSave.disabled=false;
+   statusSave.textContent='दोबारा प्रयास करें';
+   statusMsg.textContent='अपडेट नहीं हुआ: '+err.message;
+  }
+ };
+
  $('detailsModal').classList.remove('hide');
 }
 
@@ -867,7 +1225,10 @@ $('detailsModal').addEventListener('click',e=>{
 });
 
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape')$('detailsModal').classList.add('hide');
+ if(e.key==='Escape'){
+  $('statListModal').classList.add('hide');
+  $('detailsModal').classList.add('hide');
+ }
 });
 
 /* RENDER APPLICATION TABLE */
@@ -1286,7 +1647,91 @@ async function loadAll(){
  }
 }
 
+/* DASHBOARD STAT CARD SEPARATE LIST */
+function closeStatList(){
+ $('statListModal').classList.add('hide');
+}
+$('closeStatList').addEventListener('click',closeStatList);
+$('statListModal').addEventListener('click',e=>{
+ if(e.target===$('statListModal'))closeStatList();
+});
+function addStatRecordText(parent,text,className){
+ const el=document.createElement('div');
+ el.className=className||'stat-record-meta';
+ el.textContent=text;
+ parent.appendChild(el);
+ return el;
+}
+function showApplicationListInModal(records,title){
+ const body=$('statListBody');
+ body.innerHTML='';
+ $('statListTitle').textContent=title;
+ $('statListCount').textContent='कुल रिकॉर्ड: '+records.length;
+ if(!records.length){
+  const empty=document.createElement('div');
+  empty.className='stat-list-empty';
+  empty.textContent='इस श्रेणी में अभी कोई रिकॉर्ड उपलब्ध नहीं है।';
+  body.appendChild(empty);
+ }else{
+  records.forEach(record=>{
+   const d=record.data||{},payment=record.paymentInfo||{};
+   const card=document.createElement('article');card.className='stat-record-card';
+   const main=document.createElement('div');main.className='stat-record-main';
+   addStatRecordText(main,(d.customerName||'नाम उपलब्ध नहीं')+' • '+(d.service||'सेवा उपलब्ध नहीं'),'stat-record-title');
+   addStatRecordText(main,'मोबाइल: '+(d.mobile||'—')+' | गाँव: '+(d.village||'—'));
+   addStatRecordText(main,'Tracking ID: '+(record.trackingId||'—'));
+   addStatRecordText(main,'आवेदन: '+(d.status||'Pending')+' | भुगतान: '+(payment.paymentStatus||'शुल्क तय नहीं'));
+   const actions=document.createElement('div');actions.className='stat-record-actions';
+   const detail=document.createElement('button');detail.type='button';detail.textContent='पूरी जानकारी';
+   detail.addEventListener('click',()=>{closeStatList();showApplicationDetails(record);});
+   actions.appendChild(detail);card.append(main,actions);body.appendChild(card);
+  });
+ }
+ $('statListModal').classList.remove('hide');
+}
+function showCustomerListInModal(customers,title){
+ const body=$('statListBody');body.innerHTML='';
+ $('statListTitle').textContent=title;
+ $('statListCount').textContent='कुल ग्राहक: '+customers.length;
+ if(!customers.length){
+  const empty=document.createElement('div');empty.className='stat-list-empty';empty.textContent='अभी कोई ग्राहक रिकॉर्ड उपलब्ध नहीं है।';body.appendChild(empty);
+ }else{
+  customers.forEach(customer=>{
+   const card=document.createElement('article');card.className='stat-record-card';
+   const main=document.createElement('div');main.className='stat-record-main';
+   addStatRecordText(main,customer.name||'नाम उपलब्ध नहीं','stat-record-title');
+   addStatRecordText(main,'मोबाइल: '+(customer.mobile||'—')+' | गाँव: '+(customer.village||'—'));
+   addStatRecordText(main,'कुल आवेदन: '+customer.count+' | Customer UID: '+(customer.uid||'पुराना रिकॉर्ड'));
+   const actions=document.createElement('div');actions.className='stat-record-actions';
+   const view=document.createElement('button');view.type='button';view.textContent='आवेदन देखें';
+   view.addEventListener('click',()=>{
+    const related=applicationRecords.filter(r=>(customer.uid&&r.data.ownerUid===customer.uid)||(!customer.uid&&customer.mobile&&r.data.mobile===customer.mobile));
+    showApplicationListInModal(related,(customer.name||'ग्राहक')+' — आवेदन');
+   });
+   actions.appendChild(view);card.append(main,actions);body.appendChild(card);
+  });
+ }
+ $('statListModal').classList.remove('hide');
+}
+function applyDashboardShortcut(type){
+ if(type==='customers'){showCustomerListInModal(customerRecords,'👥 ग्राहक सूची');return;}
+ let filtered=applicationRecords;
+ let title='📋 सभी आवेदन';
+ if(['Pending','Processing','Completed','Rejected'].includes(type)){
+  filtered=applicationRecords.filter(r=>(r.data.status||'Pending')===type);
+  title='📋 '+type+' आवेदन';
+ }else if(['Paid','Unpaid'].includes(type)){
+  filtered=applicationRecords.filter(r=>(r.paymentInfo?.paymentStatus||'शुल्क तय नहीं')===type);
+  title='💳 '+type+' भुगतान';
+ }else if(type!=='applications'){return;}
+ showApplicationListInModal(filtered,title);
+}
+document.querySelectorAll('.admin-stats .stat-card[data-stat]').forEach(card=>{
+ card.addEventListener('click',()=>applyDashboardShortcut(card.dataset.stat));
+});
+
 /* FILTERS */
+
 $('searchInput').addEventListener('input',renderApplications);
 $('statusFilter').addEventListener('change',renderApplications);
 $('paymentFilter').addEventListener('change',renderApplications);
@@ -1296,7 +1741,7 @@ $('refreshBtn').addEventListener('click',async()=>{
  $('refreshBtn').textContent='लोड हो रहा है...';
  await loadAll();
  $('refreshBtn').disabled=false;
- $('refreshBtn').textContent='↻ Refresh';
+ $('refreshBtn').textContent='↻ Refresh Dashboard';
 });
 
 /* CSV EXPORT */
