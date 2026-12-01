@@ -48,6 +48,23 @@ button:disabled{opacity:.6;cursor:not-allowed}
 footer{text-align:center;padding:20px;background:#073b75;color:white;font-size:13px;margin-top:25px}
 .auth-note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:13px;border-radius:10px;margin:14px 0;font-size:13px;line-height:1.8}
 .login-link{display:inline-block;margin-top:9px;padding:10px 16px;background:#087ac2;color:white;border-radius:8px;font-weight:bold}
+.wizard-top{margin:18px 0 22px}
+.wizard-track{display:flex;gap:7px;margin:12px 0}
+.wizard-track span{height:7px;flex:1;border-radius:20px;background:#e2e8f0}
+.wizard-track span.active{background:linear-gradient(90deg,#087ac2,#14b8a6)}
+.wizard-caption{display:flex;justify-content:space-between;gap:10px;color:#64748b;font-size:13px}
+.wizard-step{animation:stepIn .22s ease}
+@keyframes stepIn{from{opacity:.35;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.step-heading{font-size:21px;margin:0 0 6px;color:#0b3768}
+.step-subtitle{margin:0 0 18px;color:#64748b;font-size:14px;line-height:1.6}
+.step-actions{display:flex;gap:12px;margin-top:24px}
+.step-actions button{flex:1}
+button.secondary{background:#eaf2fb;color:#0b3768;border:1px solid #cbdcf0}
+.review-card{background:#f8fbff;border:1px solid #dbeafe;border-radius:12px;padding:14px;margin:12px 0}
+.review-row{padding:9px 0;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere}
+.review-row:last-child{border-bottom:0}
+.review-row small{display:block;color:#64748b;margin-bottom:3px}
+.preview-panel{display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:14px;margin-top:14px;line-height:1.8}
 @media(max-width:600px){
  .grid{grid-template-columns:1fr}
  .panel{padding:16px}
@@ -87,78 +104,56 @@ footer{text-align:center;padding:20px;background:#073b75;color:white;font-size:1
 </div>
 
 <form id="applyForm" style="display:none">
-<div class="grid">
-
-<div class="full">
-<label>सेवा चुनें *</label>
-<select id="service" required>
-<option value="">सेवा चुनें</option>
-</select>
+<div class="wizard-top">
+ <div class="wizard-caption"><strong id="stepLabel">चरण 1: सेवा चुनें</strong><span id="stepCount">1 / 4</span></div>
+ <div class="wizard-track" id="wizardTrack"><span class="active"></span><span></span><span></span><span></span></div>
 </div>
 
-<div class="full info" id="serviceInfo">
-सेवा चुनने पर उसकी जानकारी यहाँ दिखाई देगी।
-</div>
+<section class="wizard-step" data-step="0">
+ <h3 class="step-heading">सेवा का चयन</h3>
+ <p class="step-subtitle">जिस सरकारी या डिजिटल सेवा के लिए आवेदन करना है, उसे चुनें।</p>
+ <label>सेवा चुनें *</label>
+ <select id="service" required><option value="">सेवा चुनें</option></select>
+ <div class="info" id="serviceInfo">सेवा चुनने पर उसकी जानकारी यहाँ दिखाई देगी।</div>
+ <label>किस प्रकार का काम है? *</label>
+ <select id="workType" required><option value="">पहले सेवा चुनें</option></select>
+ <div class="step-actions"><button type="button" class="secondary" disabled>पिछला चरण</button><button type="button" id="next0">अगला चरण →</button></div>
+</section>
 
-<div class="full">
-<label>किस प्रकार का काम है? *</label>
-<select id="workType" required>
-<option value="">काम चुनें</option>
-</select>
-</div>
+<section class="wizard-step" data-step="1" hidden>
+ <h3 class="step-heading">व्यक्तिगत जानकारी</h3>
+ <p class="step-subtitle">आवेदक की सही जानकारी भरें। अगला चरण खोलने से पहले इसे जाँच लें।</p>
+ <div class="grid">
+  <div><label>पूरा नाम *</label><input id="name" required maxlength="70" placeholder="अपना पूरा नाम"></div>
+  <div><label>मोबाइल नंबर *</label><input id="mobile" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10 अंकों का मोबाइल"></div>
+  <div><label>गाँव / शहर *</label><input id="village" required maxlength="80" placeholder="गाँव का नाम"></div>
+  <div><label>जिला</label><input id="district" maxlength="60" value="मैहर"></div>
+ </div>
+ <div class="step-actions"><button type="button" class="secondary" id="prev1">← पिछला चरण</button><button type="button" id="next1">अगला चरण →</button></div>
+</section>
 
-<div>
-<label>पूरा नाम *</label>
-<input id="name" required maxlength="70" placeholder="अपना पूरा नाम">
-</div>
+<section class="wizard-step" data-step="2" hidden>
+ <h3 class="step-heading">दस्तावेज़ एवं अतिरिक्त जानकारी</h3>
+ <p class="step-subtitle">चुनी गई सेवा के लिए जरूरी दस्तावेज़ देखें और अपने काम की जानकारी दें।</p>
+ <label>आवश्यक दस्तावेज़</label>
+ <div class="docs" id="documents">सेवा चुनने के बाद जरूरी दस्तावेजों की जानकारी दिखाई देगी।</div>
+ <label>अतिरिक्त जानकारी</label>
+ <textarea id="details" maxlength="1000" placeholder="अपने काम के बारे में लिखें। OTP, पासवर्ड, UPI PIN या बैंक PIN न लिखें।"></textarea>
+ <div class="info"><strong>शुल्क:</strong> संपर्क करके पुष्टि करें।<br>सरकारी शुल्क और हमारी सेवा फीस अलग-अलग हो सकती हैं।</div>
+ <label class="check"><input type="checkbox" id="consent" required><span>मैं सहमत हूँ कि मेरी दी गई जानकारी इस आवेदन के लिए उपयोग की जा सकती है और जरूरत पड़ने पर मुझसे संपर्क किया जा सकता है।</span></label>
+ <div class="step-actions"><button type="button" class="secondary" id="prev2">← पिछला चरण</button><button type="button" id="next2">अगला चरण →</button></div>
+</section>
 
-<div>
-<label>मोबाइल नंबर *</label>
-<input id="mobile" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10 अंकों का मोबाइल">
-</div>
-
-<div>
-<label>गाँव / शहर *</label>
-<input id="village" required maxlength="80" placeholder="गाँव का नाम">
-</div>
-
-<div>
-<label>जिला</label>
-<input id="district" maxlength="60" value="मैहर">
-</div>
-
-<div class="full">
-<label>आवश्यक दस्तावेजों की जानकारी</label>
-<div class="docs" id="documents">
-सेवा चुनने के बाद जरूरी दस्तावेजों की जानकारी दिखाई देगी।
-</div>
-</div>
-
-<div class="full">
-<label>अतिरिक्त जानकारी</label>
-<textarea id="details" maxlength="1000" placeholder="अपने काम के बारे में लिखें। OTP, पासवर्ड, UPI PIN या बैंक PIN न लिखें।"></textarea>
-</div>
-
-<div class="full">
-<div class="info">
-<strong>शुल्क:</strong> संपर्क करके पुष्टि करें।<br>
-सरकारी शुल्क और हमारी सेवा फीस अलग-अलग हो सकती हैं।
-</div>
-</div>
-
-<div class="full">
-<label class="check">
-<input type="checkbox" id="consent" required>
-<span>मैं सहमत हूँ कि मेरी दी गई जानकारी इस आवेदन के लिए उपयोग की जा सकती है और जरूरत पड़ने पर मुझसे संपर्क किया जा सकता है।</span>
-</label>
-</div>
-
-<div class="full">
-<button type="submit" id="send">आवेदन भेजें →</button>
-<div id="result"></div>
-</div>
-
-</div>
+<section class="wizard-step" data-step="3" hidden>
+ <h3 class="step-heading">आवेदन की जाँच करें</h3>
+ <p class="step-subtitle">Final Submit करने से पहले अपनी पूरी जानकारी ध्यान से जाँच लें।</p>
+ <div class="review-card" id="reviewSummary"></div>
+ <button type="button" class="secondary" id="previewButton">पूरी जानकारी का Preview देखें</button>
+ <div class="preview-panel" id="fullPreview"></div>
+ <div class="info">गलती मिलने पर पिछला चरण दबाकर जानकारी सुधार सकते हैं। Final Submit के बाद आवेदन दर्ज होगा।</div>
+ <div class="step-actions"><button type="button" class="secondary" id="prev3">← पिछला चरण</button><button type="submit" id="send">Final Submit करें →</button></div>
+ <div id="result"></div>
+</section>
 </form>
 </div>
 
@@ -452,6 +447,71 @@ const form=document.getElementById("applyForm");
 const result=document.getElementById("result");
 const authMessage=document.getElementById("authMessage");
 const submitButton=document.getElementById("send");
+
+/* ONE-STEP-AT-A-TIME APPLICATION WIZARD */
+let currentStep=0;
+const wizardSteps=[...form.querySelectorAll(".wizard-step")];
+const stepNames=["सेवा का चयन","व्यक्तिगत जानकारी","दस्तावेज़ एवं जानकारी","Preview एवं Submit"];
+function showWizardStep(index){
+ currentStep=Math.max(0,Math.min(index,wizardSteps.length-1));
+ wizardSteps.forEach((section,i)=>{section.hidden=i!==currentStep;});
+ document.getElementById("stepLabel").textContent="चरण "+(currentStep+1)+": "+stepNames[currentStep];
+ document.getElementById("stepCount").textContent=(currentStep+1)+" / "+wizardSteps.length;
+ [...document.querySelectorAll("#wizardTrack span")].forEach((bar,i)=>bar.classList.toggle("active",i<=currentStep));
+ if(currentStep===3) buildReview();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function validateWizardStep(index){
+ const section=wizardSteps[index];
+ const fields=[...section.querySelectorAll("input,select,textarea")];
+ for(const field of fields){
+  if(field.required && !field.checkValidity()){
+   field.reportValidity();
+   field.focus();
+   return false;
+  }
+ }
+ return true;
+}
+function buildReview(){
+ const values=[
+  ["सेवा",service.value],
+  ["काम का प्रकार",workType.value],
+  ["पूरा नाम",document.getElementById("name").value.trim()],
+  ["मोबाइल नंबर",document.getElementById("mobile").value.trim()],
+  ["गाँव / शहर",document.getElementById("village").value.trim()],
+  ["जिला",document.getElementById("district").value.trim()],
+  ["आवश्यक दस्तावेज़",services[service.value]?.docs||"—"],
+  ["अतिरिक्त जानकारी",document.getElementById("details").value.trim()||"कोई अतिरिक्त जानकारी नहीं"]
+ ];
+ const summary=document.getElementById("reviewSummary");
+ summary.replaceChildren();
+ values.forEach(([label,value])=>{
+  const row=document.createElement("div");row.className="review-row";
+  const small=document.createElement("small");small.textContent=label;
+  const strong=document.createElement("strong");strong.textContent=value||"—";
+  row.append(small,strong);summary.append(row);
+ });
+ const preview=document.getElementById("fullPreview");
+ preview.replaceChildren();
+ const title=document.createElement("strong");title.textContent="RAHUL COMPUTER'S – आवेदन Preview";
+ preview.append(title);
+ values.forEach(([label,value])=>{
+  const p=document.createElement("p");p.style.margin="5px 0";p.textContent=label+": "+(value||"—");preview.append(p);
+ });
+}
+document.getElementById("next0").addEventListener("click",()=>{if(validateWizardStep(0))showWizardStep(1);});
+document.getElementById("next1").addEventListener("click",()=>{if(validateWizardStep(1))showWizardStep(2);});
+document.getElementById("next2").addEventListener("click",()=>{if(validateWizardStep(2))showWizardStep(3);});
+document.getElementById("prev1").addEventListener("click",()=>showWizardStep(0));
+document.getElementById("prev2").addEventListener("click",()=>showWizardStep(1));
+document.getElementById("prev3").addEventListener("click",()=>showWizardStep(2));
+document.getElementById("previewButton").addEventListener("click",()=>{
+ const panel=document.getElementById("fullPreview");
+ panel.style.display=panel.style.display==="block"?"none":"block";
+ document.getElementById("previewButton").textContent=panel.style.display==="block"?"Preview बंद करें":"पूरी जानकारी का Preview देखें";
+});
+showWizardStep(0);
 
 
 /* LOAD ACTIVE SERVICES FROM ADMIN CATALOGUE */
