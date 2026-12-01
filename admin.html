@@ -306,6 +306,8 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 @media(max-width:600px){.sidebar-toggle{width:39px;height:39px;font-size:21px}.header .nav{gap:8px}.header .brand{flex:1}.header .brand small{font-size:10px}.admin-nav-actions .btn{display:none}}
 @media(min-width:601px){.admin-sidebar{width:310px}}
 
+.admin-accordion.sidebar-managed{display:none}
+.admin-accordion.sidebar-managed.sidebar-current{display:block}
 /* Admin top navigation menu */
 .admin-nav-actions{display:flex;align-items:center;gap:10px}
 .admin-menu{position:relative;z-index:50}
@@ -344,20 +346,13 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 
 <header class="header">
  <div class="wrap nav">
+  <button type="button" id="sidebarToggle" class="sidebar-toggle hide" aria-label="मेन्यू खोलें" aria-expanded="false">☰</button>
   <a class="brand" href="index.html">
    <span class="logo">RC</span>
    <span>RAHUL COMPUTER’S<small>Digital Seva • Administration</small></span>
   </a>
-  <button type="button" id="sidebarToggle" class="sidebar-toggle hide" aria-label="मेन्यू खोलें" aria-expanded="false">☰</button>
   <div class="admin-nav-actions">
    <a class="btn outline" href="index.html">⌂ वेबसाइट देखें</a>
-   <details class="admin-menu" id="adminMenu">
-    <summary aria-label="Admin Menu">☰ मेन्यू</summary>
-    <div class="admin-menu-panel">
-     <button class="admin-menu-item" id="refreshBtn" type="button">↻ Refresh Dashboard</button>
-     <button class="admin-menu-item logout-item" id="logout" type="button">⇥ Logout</button>
-    </div>
-   </details>
   </div>
  </div>
 </header>
@@ -416,8 +411,8 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
   </details>
   <button type="button" class="sidebar-link" data-sidebar-action="export"><span>📤</span> CSV Export</button>
   <div class="sidebar-divider"></div>
-  <button type="button" class="sidebar-link" data-sidebar-action="refresh"><span>↻</span> Refresh Dashboard</button>
-  <button type="button" class="sidebar-link sidebar-logout" data-sidebar-action="logout"><span>⇥</span> Logout</button>
+  <button type="button" class="sidebar-link" id="refreshBtn"><span>↻</span> Refresh Dashboard</button>
+  <button type="button" class="sidebar-link sidebar-logout" id="logout"><span>⇥</span> Logout</button>
  </nav>
  <div class="sidebar-foot">🔐 सुरक्षित Admin Panel<br><small>केवल अधिकृत उपयोग के लिए</small></div>
 </aside>
@@ -442,7 +437,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
  <button type="button" class="stat-card" data-stat="Paid" aria-label="Paid भुगतान देखें"><small>Paid भुगतान</small><strong id="statPaid">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
 </div>
 
-<details id="chargesSection" class="admin-accordion section-charges"><summary><span class="accordion-icon">💰</span><span class="accordion-title">Service Charges<small>सरकारी शुल्क और सर्विस चार्ज प्रबंधित करें</small></span></summary><div class="admin-accordion-body">
+<details id="chargesSection" class="admin-accordion sidebar-managed section-charges"><summary><span class="accordion-icon">💰</span><span class="accordion-title">Service Charges<small>सरकारी शुल्क और सर्विस चार्ज प्रबंधित करें</small></span></summary><div class="admin-accordion-body">
 <!-- SERVICE CHARGES -->
 <div class="admin-section">
  <div class="admin-box">
@@ -490,7 +485,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
  </div>
 </div></div></div></details>
 
-<details id="catalogueSection" class="admin-accordion section-catalogue">
+<details id="catalogueSection" class="admin-accordion sidebar-managed section-catalogue">
 <summary><span class="accordion-icon">🗂️</span><span class="accordion-title">Public Service Catalogue<small>Home, Services और Apply पेज की सेवाएँ नियंत्रित करें</small></span></summary>
 <div class="admin-accordion-body">
  <div class="admin-box">
@@ -520,7 +515,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
  </div>
 </div></details>
 
-<details id="customersSection" class="admin-accordion section-customers"><summary><span class="accordion-icon">👥</span><span class="accordion-title">Customer Records<small>ग्राहकों की सूची और आवेदन रिकॉर्ड देखें</small></span></summary><div class="admin-accordion-body">
+<details id="customersSection" class="admin-accordion sidebar-managed section-customers"><summary><span class="accordion-icon">👥</span><span class="accordion-title">Customer Records<small>ग्राहकों की सूची और आवेदन रिकॉर्ड देखें</small></span></summary><div class="admin-accordion-body">
 <!-- CUSTOMER DIRECTORY -->
 <div class="admin-section">
  <div class="admin-box">
@@ -541,10 +536,10 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
   </div>
  </div>
 </div></div></div></details>
-<details id="applicationsSection" class="admin-accordion section-applications">
+<details id="applicationsSection" class="admin-accordion sidebar-managed section-applications">
 <summary><span class="accordion-icon">A</span><span class="accordion-title">Applications & Payment Verification<small>Search applications, update status and verify payments</small></span></summary>
 <div class="admin-accordion-body">
-<details id="paymentHistorySection" class="admin-accordion section-history">
+<details id="paymentHistorySection" class="admin-accordion sidebar-managed section-history">
 <summary><span class="accordion-icon">P</span><span class="accordion-title">Payment History<small>Payment records and verification history</small></span></summary>
 <div class="admin-accordion-body">
   <div class="admin-box">
@@ -758,9 +753,14 @@ sidebarOverlay.addEventListener('click',closeAdminSidebar);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAdminSidebar();});
 function openAdminSection(id){
  const target=$(id);if(!target)return;
- if(id==='paymentHistorySection'){$('applicationsSection').open=true;target.open=true;}
- else if(target.matches('details.admin-accordion'))target.open=true;
- closeAdminSidebar();setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);
+ document.querySelectorAll('#dashboard .admin-accordion.sidebar-managed').forEach(section=>{
+  section.classList.remove('sidebar-current');section.open=false;
+ });
+ if(id==='paymentHistorySection'){
+  const parent=$('applicationsSection');parent.classList.add('sidebar-current');parent.open=true;
+  target.classList.add('sidebar-current');target.open=true;
+ }else{target.classList.add('sidebar-current');target.open=true;}
+ closeAdminSidebar();setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),100);
 }
 document.querySelectorAll('[data-open-section]').forEach(btn=>btn.addEventListener('click',()=>openAdminSection(btn.dataset.openSection)));
 document.querySelectorAll('.sidebar-link[data-stat]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -770,8 +770,6 @@ document.querySelectorAll('[data-sidebar-action]').forEach(btn=>btn.addEventList
  const action=btn.dataset.sidebarAction;closeAdminSidebar();
  if(action==='dashboard')window.scrollTo({top:0,behavior:'smooth'});
  if(action==='export')$('exportBtn').click();
- if(action==='refresh')$('refreshBtn').click();
- if(action==='logout')$('logout').click();
 }));
 
 /* LOGIN */
@@ -792,13 +790,10 @@ onAuthStateChanged(auth,user=>{
  if(user && user.uid===ADMIN_UID){
   $('loginBox').classList.add('hide');
   $('dashboard').classList.remove('hide');
-  $('adminMenu').classList.remove('hide');
   $('sidebarToggle').classList.remove('hide');
   loadAll();
  }else{
   $('dashboard').classList.add('hide');
-  $('adminMenu').classList.add('hide');
-  $('adminMenu').open=false;
   $('sidebarToggle').classList.add('hide');
   closeAdminSidebar();
   $('loginBox').classList.remove('hide');
