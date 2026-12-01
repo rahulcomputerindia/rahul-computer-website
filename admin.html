@@ -276,6 +276,36 @@ body{background:#edf5ff;color:#12336c}
 }
 
 
+
+/* Light slide-out admin sidebar */
+.sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #c8dcf5;border-radius:11px;background:#fff;color:#075bd5;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px #123b7b12;flex:none}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(13,35,67,.42);backdrop-filter:blur(2px);z-index:11990;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+.admin-sidebar{position:fixed;z-index:11995;top:0;bottom:0;left:0;width:min(86vw,330px);background:#fff;color:#17365f;box-shadow:12px 0 35px rgba(15,45,85,.18);transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;border-right:1px solid #d8e6f7}
+body.sidebar-open{overflow:hidden}
+body.sidebar-open .sidebar-overlay{opacity:1;visibility:visible}
+body.sidebar-open .admin-sidebar{transform:translateX(0)}
+.sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px 16px;border-bottom:1px solid #e2ecf8;background:linear-gradient(110deg,#f5f9ff,#eaf3ff)}
+.sidebar-head strong{display:block;color:#103b79;font-size:16px}
+.sidebar-head small{display:block;color:#66809f;font-size:11px;margin-top:3px}
+.sidebar-head button{width:35px;height:35px;border:0;border-radius:9px;background:#e3efff;color:#0756b8;font-size:19px;font-weight:800}
+.sidebar-nav{padding:12px;overflow-y:auto;flex:1;display:grid;align-content:start;gap:5px}
+.sidebar-link,.sidebar-group>summary{width:100%;display:flex;align-items:center;gap:11px;border:0;border-radius:10px;padding:12px 11px;background:#fff;color:#25466e;font-size:14px;font-weight:750;text-align:left;cursor:pointer;min-height:45px}
+.sidebar-link>span:first-child,.sidebar-group>summary>span:first-child{width:25px;text-align:center;font-size:18px;flex:none}
+.sidebar-link:hover,.sidebar-link:focus-visible,.sidebar-group>summary:hover{background:#edf5ff;color:#0756b8;outline:none}
+.sidebar-link.active{background:#e6f1ff;color:#0756b8}
+.sidebar-group{border:1px solid #e4edf8;border-radius:12px;background:#fbfdff;overflow:hidden;margin:3px 0}
+.sidebar-group>summary{list-style:none;background:#f5f9ff;color:#173e70}
+.sidebar-group>summary::-webkit-details-marker{display:none}
+.sidebar-chevron{margin-left:auto;color:#7590b1;font-size:18px;transition:transform .2s}
+.sidebar-group[open] .sidebar-chevron{transform:rotate(180deg)}
+.sidebar-group .sidebar-link{padding-left:20px;font-size:13px;min-height:40px}
+.sidebar-divider{height:1px;background:#e2eaf5;margin:8px 4px}
+.sidebar-link.sidebar-logout{background:#fff1f1;color:#b42318}
+.sidebar-foot{padding:14px 16px;border-top:1px solid #e2ecf8;background:#f8fbff;color:#24518a;font-size:12px;font-weight:800;line-height:1.7}
+.sidebar-foot small{font-weight:500;color:#7186a1}
+@media(max-width:600px){.sidebar-toggle{width:39px;height:39px;font-size:21px}.header .nav{gap:8px}.header .brand{flex:1}.header .brand small{font-size:10px}.admin-nav-actions .btn{display:none}}
+@media(min-width:601px){.admin-sidebar{width:310px}}
+
 /* Admin top navigation menu */
 .admin-nav-actions{display:flex;align-items:center;gap:10px}
 .admin-menu{position:relative;z-index:50}
@@ -318,6 +348,7 @@ body{background:#edf5ff;color:#12336c}
    <span class="logo">RC</span>
    <span>RAHUL COMPUTER’S<small>Digital Seva • Administration</small></span>
   </a>
+  <button type="button" id="sidebarToggle" class="sidebar-toggle hide" aria-label="मेन्यू खोलें" aria-expanded="false">☰</button>
   <div class="admin-nav-actions">
    <a class="btn outline" href="index.html">⌂ वेबसाइट देखें</a>
    <details class="admin-menu" id="adminMenu">
@@ -360,6 +391,36 @@ body{background:#edf5ff;color:#12336c}
 
 <!-- DASHBOARD -->
 <div id="dashboard" class="hide">
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation" aria-hidden="true">
+ <div class="sidebar-head"><div><strong>RAHUL COMPUTER’S</strong><small>Admin Navigation</small></div><button type="button" id="sidebarClose" aria-label="मेन्यू बंद करें">✕</button></div>
+ <nav class="sidebar-nav">
+  <button type="button" class="sidebar-link active" data-sidebar-action="dashboard"><span>🏠</span> Dashboard</button>
+  <details class="sidebar-group" open><summary><span>📋</span> आवेदन प्रबंधन <span class="sidebar-chevron">⌄</span></summary>
+   <button type="button" class="sidebar-link" data-stat="applications"><span>🗂️</span> सभी आवेदन</button>
+   <button type="button" class="sidebar-link" data-stat="Pending"><span>⏳</span> Pending आवेदन</button>
+   <button type="button" class="sidebar-link" data-stat="Processing"><span>⚙️</span> Processing आवेदन</button>
+   <button type="button" class="sidebar-link" data-stat="Completed"><span>✅</span> Completed आवेदन</button>
+   <button type="button" class="sidebar-link" data-stat="Rejected"><span>❌</span> Rejected आवेदन</button>
+  </details>
+  <button type="button" class="sidebar-link" data-open-section="customersSection"><span>👥</span> ग्राहक प्रबंधन</button>
+  <details class="sidebar-group"><summary><span>🛠️</span> सेवा प्रबंधन <span class="sidebar-chevron">⌄</span></summary>
+   <button type="button" class="sidebar-link" data-open-section="chargesSection"><span>💰</span> Service Charges</button>
+   <button type="button" class="sidebar-link" data-open-section="catalogueSection"><span>🗂️</span> Public Service Catalogue</button>
+  </details>
+  <details class="sidebar-group"><summary><span>💳</span> भुगतान प्रबंधन <span class="sidebar-chevron">⌄</span></summary>
+   <button type="button" class="sidebar-link" data-open-section="applicationsSection"><span>🔍</span> Payment Verification</button>
+   <button type="button" class="sidebar-link" data-open-section="paymentHistorySection"><span>📊</span> Payment History</button>
+   <button type="button" class="sidebar-link" data-stat="Unpaid"><span>🟠</span> Unpaid भुगतान</button>
+   <button type="button" class="sidebar-link" data-stat="Paid"><span>🟢</span> Paid भुगतान</button>
+  </details>
+  <button type="button" class="sidebar-link" data-sidebar-action="export"><span>📤</span> CSV Export</button>
+  <div class="sidebar-divider"></div>
+  <button type="button" class="sidebar-link" data-sidebar-action="refresh"><span>↻</span> Refresh Dashboard</button>
+  <button type="button" class="sidebar-link sidebar-logout" data-sidebar-action="logout"><span>⇥</span> Logout</button>
+ </nav>
+ <div class="sidebar-foot">🔐 सुरक्षित Admin Panel<br><small>केवल अधिकृत उपयोग के लिए</small></div>
+</aside>
 
 <div class="section-head">
  <div>
@@ -381,7 +442,7 @@ body{background:#edf5ff;color:#12336c}
  <button type="button" class="stat-card" data-stat="Paid" aria-label="Paid भुगतान देखें"><small>Paid भुगतान</small><strong id="statPaid">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
 </div>
 
-<details class="admin-accordion section-charges"><summary><span class="accordion-icon">💰</span><span class="accordion-title">Service Charges<small>सरकारी शुल्क और सर्विस चार्ज प्रबंधित करें</small></span></summary><div class="admin-accordion-body">
+<details id="chargesSection" class="admin-accordion section-charges"><summary><span class="accordion-icon">💰</span><span class="accordion-title">Service Charges<small>सरकारी शुल्क और सर्विस चार्ज प्रबंधित करें</small></span></summary><div class="admin-accordion-body">
 <!-- SERVICE CHARGES -->
 <div class="admin-section">
  <div class="admin-box">
@@ -429,7 +490,7 @@ body{background:#edf5ff;color:#12336c}
  </div>
 </div></div></div></details>
 
-<details class="admin-accordion section-catalogue">
+<details id="catalogueSection" class="admin-accordion section-catalogue">
 <summary><span class="accordion-icon">🗂️</span><span class="accordion-title">Public Service Catalogue<small>Home, Services और Apply पेज की सेवाएँ नियंत्रित करें</small></span></summary>
 <div class="admin-accordion-body">
  <div class="admin-box">
@@ -459,7 +520,7 @@ body{background:#edf5ff;color:#12336c}
  </div>
 </div></details>
 
-<details class="admin-accordion section-customers"><summary><span class="accordion-icon">👥</span><span class="accordion-title">Customer Records<small>ग्राहकों की सूची और आवेदन रिकॉर्ड देखें</small></span></summary><div class="admin-accordion-body">
+<details id="customersSection" class="admin-accordion section-customers"><summary><span class="accordion-icon">👥</span><span class="accordion-title">Customer Records<small>ग्राहकों की सूची और आवेदन रिकॉर्ड देखें</small></span></summary><div class="admin-accordion-body">
 <!-- CUSTOMER DIRECTORY -->
 <div class="admin-section">
  <div class="admin-box">
@@ -480,10 +541,10 @@ body{background:#edf5ff;color:#12336c}
   </div>
  </div>
 </div></div></div></details>
-<details class="admin-accordion section-applications">
+<details id="applicationsSection" class="admin-accordion section-applications">
 <summary><span class="accordion-icon">A</span><span class="accordion-title">Applications & Payment Verification<small>Search applications, update status and verify payments</small></span></summary>
 <div class="admin-accordion-body">
-<details class="admin-accordion section-history">
+<details id="paymentHistorySection" class="admin-accordion section-history">
 <summary><span class="accordion-icon">P</span><span class="accordion-title">Payment History<small>Payment records and verification history</small></span></summary>
 <div class="admin-accordion-body">
   <div class="admin-box">
@@ -686,6 +747,33 @@ document.querySelectorAll('.admin-accordion').forEach(item=>{
  });
 });
 
+
+/* LIGHT SIDEBAR NAVIGATION */
+const sidebar=$('adminSidebar'),sidebarOverlay=$('sidebarOverlay'),sidebarToggle=$('sidebarToggle');
+function openAdminSidebar(){document.body.classList.add('sidebar-open');sidebar.setAttribute('aria-hidden','false');sidebarToggle.setAttribute('aria-expanded','true');}
+function closeAdminSidebar(){document.body.classList.remove('sidebar-open');sidebar.setAttribute('aria-hidden','true');sidebarToggle.setAttribute('aria-expanded','false');}
+sidebarToggle.addEventListener('click',openAdminSidebar);
+$('sidebarClose').addEventListener('click',closeAdminSidebar);
+sidebarOverlay.addEventListener('click',closeAdminSidebar);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAdminSidebar();});
+function openAdminSection(id){
+ const target=$(id);if(!target)return;
+ if(id==='paymentHistorySection'){$('applicationsSection').open=true;target.open=true;}
+ else if(target.matches('details.admin-accordion'))target.open=true;
+ closeAdminSidebar();setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);
+}
+document.querySelectorAll('[data-open-section]').forEach(btn=>btn.addEventListener('click',()=>openAdminSection(btn.dataset.openSection)));
+document.querySelectorAll('.sidebar-link[data-stat]').forEach(btn=>btn.addEventListener('click',()=>{
+ closeAdminSidebar();const card=document.querySelector('.admin-stats .stat-card[data-stat="'+btn.dataset.stat+'"]');if(card)card.click();
+}));
+document.querySelectorAll('[data-sidebar-action]').forEach(btn=>btn.addEventListener('click',()=>{
+ const action=btn.dataset.sidebarAction;closeAdminSidebar();
+ if(action==='dashboard')window.scrollTo({top:0,behavior:'smooth'});
+ if(action==='export')$('exportBtn').click();
+ if(action==='refresh')$('refreshBtn').click();
+ if(action==='logout')$('logout').click();
+}));
+
 /* LOGIN */
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -705,11 +793,14 @@ onAuthStateChanged(auth,user=>{
   $('loginBox').classList.add('hide');
   $('dashboard').classList.remove('hide');
   $('adminMenu').classList.remove('hide');
+  $('sidebarToggle').classList.remove('hide');
   loadAll();
  }else{
   $('dashboard').classList.add('hide');
   $('adminMenu').classList.add('hide');
   $('adminMenu').open=false;
+  $('sidebarToggle').classList.add('hide');
+  closeAdminSidebar();
   $('loginBox').classList.remove('hide');
 
   if(user){
