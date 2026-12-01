@@ -234,6 +234,18 @@ body{background:#edf5ff;color:#12336c}
 .admin-accordion.section-history>summary{background:linear-gradient(100deg,#087f9e,#12aebe)!important}
 .admin-accordion>summary:after{opacity:1!important}
 
+
+/* Dashboard statistic cards are interactive shortcuts to filtered records */
+.admin-stats .stat-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;text-align:left;font:inherit;cursor:pointer;position:relative;border:2px solid transparent;appearance:none;-webkit-appearance:none}
+.admin-stats .stat-card:hover,.admin-stats .stat-card:focus-visible{transform:translateY(-3px);box-shadow:0 8px 20px #0d347033;border-color:#ffffffb8;outline:3px solid #93c5fd;outline-offset:2px}
+.admin-stats .stat-card:active{transform:scale(.985)}
+.admin-stats .stat-card small{font-size:14px}
+.admin-stats .stat-card strong{line-height:1.15}
+.stat-hint{font-size:11px;font-weight:700;color:#ffffffdf;margin-top:7px}
+.stat-drilldown-info{padding:11px 13px;margin:0 0 13px;border:1px solid #b9d8ff;border-radius:10px;background:#eff6ff;color:#143b78;font-weight:700}
+.stat-drilldown-info.hide{display:none}
+@media(max-width:600px){.admin-stats .stat-card{min-height:88px}.stat-hint{font-size:10px;margin-top:5px}}
+
 </style>
 </head>
 
@@ -294,8 +306,16 @@ body{background:#edf5ff;color:#12336c}
 </div>
 
 <!-- SUMMARY CARDS -->
-<div class="admin-stats">
- <div class="stat-card"><small>कुल आवेदन</small><strong id="statApplications">0</strong></div>
+<div class="admin-stats" aria-label="विवरण देखने के लिए किसी आँकड़े पर क्लिक करें">
+ <button type="button" class="stat-card" data-stat="applications" aria-label="कुल आवेदन की सूची देखें"><small>कुल आवेदन</small><strong id="statApplications">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
+ <button type="button" class="stat-card" data-stat="customers" aria-label="कुल ग्राहकों की सूची देखें"><small>कुल ग्राहक</small><strong id="statCustomers">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
+ <button type="button" class="stat-card" data-stat="Pending" aria-label="Pending आवेदन देखें"><small>Pending आवेदन</small><strong id="statPending">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
+ <button type="button" class="stat-card" data-stat="Processing" aria-label="Processing आवेदन देखें"><small>Processing आवेदन</small><strong id="statProcessing">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
+ <button type="button" class="stat-card" data-stat="Completed" aria-label="Completed आवेदन देखें"><small>Completed आवेदन</small><strong id="statCompleted">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
+ <button type="button" class="stat-card" data-stat="Rejected" aria-label="Rejected आवेदन देखें"><small>Rejected आवेदन</small><strong id="statRejected">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
+ <button type="button" class="stat-card" data-stat="Unpaid" aria-label="Unpaid भुगतान देखें"><small>Unpaid भुगतान</small><strong id="statUnpaid">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
+ <button type="button" class="stat-card" data-stat="Paid" aria-label="Paid भुगतान देखें"><small>Paid भुगतान</small><strong id="statPaid">0</strong><span class="stat-hint">विवरण देखें ↗</span></button>
+</div>
  <div class="stat-card"><small>कुल ग्राहक</small><strong id="statCustomers">0</strong></div>
  <div class="stat-card"><small>Pending आवेदन</small><strong id="statPending">0</strong></div>
  <div class="stat-card"><small>Processing आवेदन</small><strong id="statProcessing">0</strong></div>
@@ -432,6 +452,7 @@ body{background:#edf5ff;color:#12336c}
    नाम, मोबाइल या Tracking ID से आवेदन खोजें। आवेदन की स्थिति, शुल्क और भुगतान सत्यापन यहीं करें।
   </p>
 
+  <div id="statDrilldownInfo" class="stat-drilldown-info hide" aria-live="polite"></div>
   <div class="filter-grid">
    <input class="filter-input" id="searchInput" type="search"
     placeholder="🔎 नाम / मोबाइल / Tracking ID / सेवा खोजें">
@@ -1388,6 +1409,39 @@ async function loadAll(){
   $('rows').innerHTML='<tr><td colspan="10" class="empty-row">डेटा लोड करने में समस्या: '+err.message+'</td></tr>';
  }
 }
+
+/* DASHBOARD STAT CARD SHORTCUTS */
+function openAdminSection(selector){
+ const section=document.querySelector(selector);
+ if(section){section.open=true;section.scrollIntoView({behavior:'smooth',block:'start'});}
+}
+function applyDashboardShortcut(type){
+ const info=$('statDrilldownInfo');
+ $('searchInput').value='';
+ $('statusFilter').value='';
+ $('paymentFilter').value='';
+ if(type==='customers'){
+  info.textContent='कुल ग्राहक: ग्राहकों की पूरी सूची नीचे दिखाई जा रही है।';
+  info.classList.remove('hide');
+  openAdminSection('.section-customers');
+  return;
+ }
+ if(type==='applications'){
+  info.textContent='कुल आवेदन: सभी आवेदनों की सूची दिखाई जा रही है।';
+ }else if(['Pending','Processing','Completed','Rejected'].includes(type)){
+  $('statusFilter').value=type;
+  info.textContent=type+' आवेदन: नीचे केवल इसी स्थिति के आवेदन दिखाए जा रहे हैं।';
+ }else if(['Paid','Unpaid'].includes(type)){
+  $('paymentFilter').value=type;
+  info.textContent=type+' भुगतान: नीचे केवल इसी भुगतान स्थिति वाले आवेदन दिखाए जा रहे हैं।';
+ }else{return;}
+ info.classList.remove('hide');
+ renderApplications();
+ openAdminSection('.section-applications');
+}
+document.querySelectorAll('.admin-stats .stat-card[data-stat]').forEach(card=>{
+ card.addEventListener('click',()=>applyDashboardShortcut(card.dataset.stat));
+});
 
 /* FILTERS */
 $('searchInput').addEventListener('input',renderApplications);
