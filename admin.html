@@ -75,6 +75,14 @@ background:#fff;width:100%;max-width:700px;max-height:90vh;
 overflow-y:auto;border-radius:15px;padding:20px;
 box-shadow:0 15px 50px rgba(0,0,0,.25)
 }
+.details-status-editor{grid-column:1/-1;margin-top:8px;padding:15px;border:1px solid #bfd8f5;border-radius:12px;background:#eff6ff;display:grid;gap:10px}
+.details-status-editor label{font-weight:800;color:#123b7b}
+.details-status-editor select{width:100%;padding:12px;border:1px solid #b8cde6;border-radius:9px;background:#fff;font-size:15px}
+.details-status-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.details-status-save{border:0;border-radius:9px;padding:11px 16px;background:linear-gradient(100deg,#075bd5,#087fc8);color:#fff;font-weight:800;cursor:pointer}
+.details-status-save:disabled{opacity:.55;cursor:not-allowed}
+.details-status-message{font-size:13px;color:#315477;min-height:18px}
+@media(max-width:500px){.details-status-editor{padding:12px}.details-status-actions .details-status-save{width:100%}}
 .details-header{
 display:flex;justify-content:space-between;align-items:center;
 gap:10px;border-bottom:1px solid #e2e8f0;
@@ -571,6 +579,20 @@ body{background:#edf5ff;color:#12336c}
    <button type="button" class="details-close" id="closeDetails">✕ बंद करें</button>
   </div>
   <div id="detailsContent" class="details-grid"></div>
+  <section class="details-status-editor" aria-label="आवेदन स्थिति बदलें">
+   <label for="detailsStatusSelect">इस आवेदन की स्थिति बदलें</label>
+   <select id="detailsStatusSelect">
+    <option value="Pending">Pending — आवेदन प्राप्त</option>
+    <option value="Processing">Processing — काम चल रहा है</option>
+    <option value="Completed">Completed — काम पूरा</option>
+    <option value="Rejected">Rejected — आवेदन अस्वीकृत</option>
+   </select>
+   <div class="details-status-actions">
+    <button type="button" class="details-status-save" id="saveDetailsStatus">स्थिति सेव करें</button>
+    <span class="details-status-message" id="detailsStatusMsg" aria-live="polite"></span>
+   </div>
+   <small class="muted">Completed करने के लिए भुगतान का Paid होना जरूरी है।</small>
+  </section>
  </div>
 </div>
 
@@ -1052,6 +1074,49 @@ function showApplicationDetails(record){
  addDetailItem(content,'भुगतान जाँच स्थिति',submission.paymentStatus);
  addDetailItem(content,'भुगतान जमा करने की तारीख',submission.submittedAt);
  addDetailItem(content,'भुगतान जाँच की तारीख',submission.reviewedAt);
+
+ const statusSelect=$('detailsStatusSelect');
+ const statusSave=$('saveDetailsStatus');
+ const statusMsg=$('detailsStatusMsg');
+ statusSelect.value=d.status||'Pending';
+ statusMsg.textContent='';
+ statusSave.disabled=false;
+ statusSave.textContent='स्थिति सेव करें';
+ statusSave.onclick=async()=>{
+  const newStatus=statusSelect.value;
+  if(newStatus==='Completed'&&payment.paymentStatus!=='Paid'){
+   alert('इस आवेदन को Completed करने से पहले भुगतान Paid होना जरूरी है।');
+   return;
+  }
+  if(newStatus===(d.status||'Pending')){
+   statusMsg.textContent='स्थिति में कोई बदलाव नहीं है।';
+   return;
+  }
+  statusSave.disabled=true;
+  statusSave.textContent='सेव हो रहा है...';
+  statusMsg.textContent='कृपया प्रतीक्षा करें...';
+  try{
+   await updateDoc(doc(db,'applications',record.id),{
+    status:newStatus,updatedAt:serverTimestamp()
+   });
+   if(record.trackingId){
+    await setDoc(doc(db,'tracking',record.trackingId),{
+     trackingId:record.trackingId,status:newStatus,service:d.service||'',
+     updatedAt:serverTimestamp()
+    },{merge:true});
+   }
+   await loadAll();
+   const refreshedRecord=applicationRecords.find(item=>item.id===record.id);
+   if(refreshedRecord){
+    showApplicationDetails(refreshedRecord);
+    $('detailsStatusMsg').textContent='आवेदन की स्थिति सफलतापूर्वक '+newStatus+' कर दी गई।';
+   }
+  }catch(err){
+   statusSave.disabled=false;
+   statusSave.textContent='दोबारा प्रयास करें';
+   statusMsg.textContent='अपडेट नहीं हुआ: '+err.message;
+  }
+ };
 
  $('detailsModal').classList.remove('hide');
 }
