@@ -130,29 +130,109 @@ white-space:pre-wrap;overflow-wrap:anywhere
 .history-note{padding:12px;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:13px;margin:12px 0}
 @media(max-width:600px){.admin-accordion>summary{padding:13px}.admin-accordion-body{padding:3px 10px 12px}}
 
+
+/* Colourful Admin Dashboard — matched to the Apply Form reference */
+:root{--admin-blue:#075bd5;--admin-green:#159447;--admin-orange:#ed8a00;--admin-purple:#7029cf}
+body{background:#edf5ff;color:#12336c}
+.topline{background:#073b82;color:#fff;padding:8px 0;font-weight:600}
+.topline .wrap{justify-content:flex-start;gap:20px}
+.header{background:linear-gradient(110deg,#073b82,#075bb8 65%,#087fc8);position:relative;box-shadow:0 4px 14px #073b7530}
+.header .brand{color:#fff}
+.header .brand small{color:#d8edff}
+.header .logo{border:2px solid #fff;background:#0873d8;box-shadow:none;border-radius:50%;width:50px;height:50px}
+.header .btn.outline{background:#ffffff;color:#0751a4;border:0;border-radius:9px}
+.admin-hero{padding:23px 0;background:linear-gradient(110deg,#0756c7,#087fd2 65%,#0646a2)}
+.admin-hero-inner{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.admin-hero h1{font-size:clamp(27px,4vw,38px);color:#fff;margin:7px 0}
+.admin-hero p{color:#fff3a6;font-weight:700;margin:0}
+.admin-eyebrow{display:inline-block;border:1px solid #ffffff55;background:#ffffff18;padding:5px 11px;border-radius:30px;font-size:11px;letter-spacing:.7px;color:#eaf6ff;font-weight:800}
+.admin-hero-icon{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:#ffffff22;font-size:43px;flex:none}
+#dashboard{padding-top:4px}
+#dashboard>.section-head{background:linear-gradient(100deg,#fff,#f0f7ff);border:1px solid #c9def7;border-radius:16px;padding:16px 18px;box-shadow:0 5px 18px #123d7010}
+#dashboard>.section-head h2{color:#0b397b;font-size:25px}
+#summary{color:#647a98}
+.admin-stats{gap:11px;margin:17px 0 22px}
+.stat-card{border:0;border-radius:14px;padding:15px;color:#fff;box-shadow:0 5px 15px #0d347020;min-height:91px}
+.stat-card small{color:#ffffffdf;font-weight:600}
+.stat-card strong{color:#fff;font-size:28px}
+.stat-card:nth-child(1){background:linear-gradient(120deg,#075bd5,#1497e6)}
+.stat-card:nth-child(2){background:linear-gradient(120deg,#159447,#37bc62)}
+.stat-card:nth-child(3){background:linear-gradient(120deg,#ed8a00,#ffb52c)}
+.stat-card:nth-child(4){background:linear-gradient(120deg,#6422c8,#9560ec)}
+.stat-card:nth-child(5){background:linear-gradient(120deg,#087f9e,#16b5c4)}
+.stat-card:nth-child(6){background:linear-gradient(120deg,#c13c49,#ef6875)}
+.stat-card:nth-child(7){background:linear-gradient(120deg,#b56b00,#eaa52d)}
+.stat-card:nth-child(8){background:linear-gradient(120deg,#087c55,#19aa7a)}
+.admin-accordion{border:1px solid #c9dff7;border-radius:16px;margin:16px 0;box-shadow:0 5px 18px #123d7014}
+.admin-accordion>summary{padding:14px 17px;color:#fff;min-height:76px}
+.admin-accordion>summary:after{color:#fff}
+.accordion-icon{width:46px;height:46px;border-radius:50%;background:#ffffff27;color:#fff;border:1px solid #ffffff55}
+.accordion-title{font-size:17px}
+.accordion-title small{color:#ffffffdf;font-size:12px}
+#dashboard>details.admin-accordion:nth-of-type(1)>summary{background:linear-gradient(100deg,#075bd5,#1497e6)}
+#dashboard>details.admin-accordion:nth-of-type(2)>summary{background:linear-gradient(100deg,#159447,#35c65a)}
+#dashboard>details.admin-accordion:nth-of-type(3)>summary{background:linear-gradient(100deg,#ed8a00,#ffb52c)}
+#dashboard>details.admin-accordion:nth-of-type(4)>summary{background:linear-gradient(100deg,#6422c8,#a16af4)}
+.admin-accordion-body{background:#f8fbff;padding:14px}
+.admin-box{border:1px solid #d4e4f7;border-radius:13px;box-shadow:0 3px 12px #173b7010;padding:17px}
+.admin-box h2,.admin-box h3{color:#123b7b}
+.admin-box .btn:not(.outline){background:linear-gradient(100deg,#075bd5,#087fc8)}
+.admin-box input,.admin-box select,.filter-input,.filter-select{border:1px solid #c8d9ee;border-radius:9px;background:#fff}
+.admin-form input:focus,.filter-input:focus,.filter-select:focus,.admin-table input:focus,.admin-table select:focus{outline:2px solid #9ac8ff;border-color:#1674d2}
+.admin-table th{background:#eaf3ff;color:#143d79}
+.admin-table td{background:#fff}
+.admin-table tr:hover td{background:#f7fbff}
+.stat-card,.admin-box,.admin-accordion,.details-content{transition:box-shadow .2s ease,transform .2s ease}
+.details-content{border:1px solid #c8def7}
+.details-header h2{color:#123b7b}
+.details-btn{background:#e5f0ff;color:#0756b8}
+.status-pill{border:1px solid transparent}
+@media(max-width:800px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .topline .wrap{justify-content:space-between;gap:7px;font-size:11px}
+ .header .nav{height:68px}
+ .header .brand{font-size:14px}
+ .header .logo{width:43px;height:43px}
+ .header .btn{font-size:12px;padding:9px 10px}
+ .admin-hero{padding:19px 0}
+ .admin-hero-icon{width:58px;height:58px;font-size:32px}
+ .admin-hero p{font-size:13px;line-height:1.5}
+ #dashboard>.section-head{padding:13px;align-items:flex-start}
+ #dashboard>.section-head h2{font-size:21px}
+ .admin-stats{gap:8px}
+ .stat-card{min-height:78px;padding:11px}
+ .stat-card small{font-size:11px}
+ .stat-card strong{font-size:23px}
+ .admin-accordion>summary{min-height:68px;padding:11px;gap:9px}
+ .accordion-icon{width:39px;height:39px;font-size:20px}
+ .accordion-title{font-size:15px}
+ .accordion-title small{font-size:11px;line-height:1.35}
+ .admin-accordion-body{padding:9px}
+ .admin-box{padding:12px}
+}
+
 </style>
 </head>
 
 <body>
 
 <div class="topline">
- <div class="wrap">RAHUL COMPUTER'S <span>सुरक्षित Admin Panel</span></div>
+ <div class="wrap"><span>☎ 9752039020</span><span>🟢 WhatsApp सहायता</span><span>🔐 सुरक्षित Admin Panel</span></div>
 </div>
-
 <header class="header">
  <div class="wrap nav">
   <a class="brand" href="index.html">
    <span class="logo">RC</span>
-   <span>RAHUL COMPUTER'S<small>Administration</small></span>
+   <span>RAHUL COMPUTER’S<small>Digital Seva • Administration</small></span>
   </a>
-  <a class="btn outline" href="index.html">वेबसाइट</a>
+  <a class="btn outline" href="index.html">⌂ वेबसाइट देखें</a>
  </div>
 </header>
-
-<section class="page-hero">
- <div class="wrap">
-  <h1>Admin Panel</h1>
-  <p>आवेदन, ग्राहक, सेवा शुल्क और भुगतान प्रबंधन</p>
+<section class="page-hero admin-hero">
+ <div class="wrap admin-hero-inner">
+  <div><span class="admin-eyebrow">🔐 SECURE CONTROL CENTER</span><h1>Admin Dashboard</h1>
+  <p>आवेदन, ग्राहक, सेवाएँ, शुल्क और भुगतान — सभी का प्रबंधन एक ही स्थान पर</p></div>
+  <div class="admin-hero-icon" aria-hidden="true">🏛️</div>
  </div>
 </section>
 
