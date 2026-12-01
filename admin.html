@@ -246,6 +246,27 @@ body{background:#edf5ff;color:#12336c}
 .stat-drilldown-info.hide{display:none}
 @media(max-width:600px){.admin-stats .stat-card{min-height:88px}.stat-hint{font-size:10px;margin-top:5px}}
 
+
+/* Separate dashboard drill-down list window */
+.stat-list-content{background:#fff;width:100%;max-width:900px;max-height:90vh;overflow-y:auto;border-radius:17px;padding:18px;box-shadow:0 18px 55px rgba(0,0,0,.3)}
+.stat-list-content .details-header{position:sticky;top:-18px;background:#fff;z-index:2;padding:4px 0 13px}
+.stat-list-body{display:grid;gap:10px}
+.stat-record-card{border:1px solid #d6e5f7;border-radius:12px;background:#f8fbff;padding:13px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.stat-record-main{min-width:0;display:grid;gap:5px}
+.stat-record-title{font-weight:800;color:#123b7b;overflow-wrap:anywhere}
+.stat-record-meta{font-size:13px;color:#526985;overflow-wrap:anywhere;line-height:1.55}
+.stat-record-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.stat-record-actions button{border:0;border-radius:8px;padding:9px 12px;background:#075bd5;color:#fff;font-weight:700;cursor:pointer}
+.stat-record-actions .secondary{background:#e5efff;color:#0751a4}
+.stat-list-empty{padding:25px;text-align:center;border:1px dashed #b8cce5;border-radius:12px;color:#64748b;background:#f8fbff}
+@media(max-width:600px){
+ .stat-list-content{padding:13px;max-height:92vh}
+ .stat-list-content .details-header{top:-13px}
+ .stat-record-card{grid-template-columns:1fr}
+ .stat-record-actions{justify-content:stretch}
+ .stat-record-actions button{flex:1}
+}
+
 </style>
 </head>
 
@@ -416,7 +437,7 @@ body{background:#edf5ff;color:#12336c}
   </div>
  </div>
 </div></div></div></details>
-<details class="admin-accordion section-applications" open>
+<details class="admin-accordion section-applications">
 <summary><span class="accordion-icon">A</span><span class="accordion-title">Applications & Payment Verification<small>Search applications, update status and verify payments</small></span></summary>
 <div class="admin-accordion-body">
 <details class="admin-accordion section-history">
@@ -495,6 +516,17 @@ body{background:#edf5ff;color:#12336c}
   </div>
  </div>
 </div></div></div></details>
+
+<!-- DASHBOARD STATISTICS LIST MODAL -->
+<div id="statListModal" class="details-modal hide" role="dialog" aria-modal="true" aria-labelledby="statListTitle">
+ <div class="stat-list-content">
+  <div class="details-header">
+   <div><h2 id="statListTitle">📋 रिकॉर्ड सूची</h2><p id="statListCount" class="muted" style="margin:4px 0 0"></p></div>
+   <button type="button" class="details-close" id="closeStatList">✕ बंद करें</button>
+  </div>
+  <div id="statListBody" class="stat-list-body"></div>
+ </div>
+</div>
 
 <!-- APPLICATION DETAILS MODAL -->
 <div id="detailsModal" class="details-modal hide">
@@ -1402,40 +1434,91 @@ async function loadAll(){
  }
 }
 
-/* DASHBOARD STAT CARD SHORTCUTS */
-function openAdminSection(selector){
- const section=document.querySelector(selector);
- if(section){section.open=true;section.scrollIntoView({behavior:'smooth',block:'start'});}
+/* DASHBOARD STAT CARD SEPARATE LIST */
+function closeStatList(){
+ $('statListModal').classList.add('hide');
+}
+$('closeStatList').addEventListener('click',closeStatList);
+$('statListModal').addEventListener('click',e=>{
+ if(e.target===$('statListModal'))closeStatList();
+});
+function addStatRecordText(parent,text,className){
+ const el=document.createElement('div');
+ el.className=className||'stat-record-meta';
+ el.textContent=text;
+ parent.appendChild(el);
+ return el;
+}
+function showApplicationListInModal(records,title){
+ const body=$('statListBody');
+ body.innerHTML='';
+ $('statListTitle').textContent=title;
+ $('statListCount').textContent='कुल रिकॉर्ड: '+records.length;
+ if(!records.length){
+  const empty=document.createElement('div');
+  empty.className='stat-list-empty';
+  empty.textContent='इस श्रेणी में अभी कोई रिकॉर्ड उपलब्ध नहीं है।';
+  body.appendChild(empty);
+ }else{
+  records.forEach(record=>{
+   const d=record.data||{},payment=record.paymentInfo||{};
+   const card=document.createElement('article');card.className='stat-record-card';
+   const main=document.createElement('div');main.className='stat-record-main';
+   addStatRecordText(main,(d.customerName||'नाम उपलब्ध नहीं')+' • '+(d.service||'सेवा उपलब्ध नहीं'),'stat-record-title');
+   addStatRecordText(main,'मोबाइल: '+(d.mobile||'—')+' | गाँव: '+(d.village||'—'));
+   addStatRecordText(main,'Tracking ID: '+(record.trackingId||'—'));
+   addStatRecordText(main,'आवेदन: '+(d.status||'Pending')+' | भुगतान: '+(payment.paymentStatus||'शुल्क तय नहीं'));
+   const actions=document.createElement('div');actions.className='stat-record-actions';
+   const detail=document.createElement('button');detail.type='button';detail.textContent='पूरी जानकारी';
+   detail.addEventListener('click',()=>{closeStatList();showApplicationDetails(record);});
+   actions.appendChild(detail);card.append(main,actions);body.appendChild(card);
+  });
+ }
+ $('statListModal').classList.remove('hide');
+}
+function showCustomerListInModal(customers,title){
+ const body=$('statListBody');body.innerHTML='';
+ $('statListTitle').textContent=title;
+ $('statListCount').textContent='कुल ग्राहक: '+customers.length;
+ if(!customers.length){
+  const empty=document.createElement('div');empty.className='stat-list-empty';empty.textContent='अभी कोई ग्राहक रिकॉर्ड उपलब्ध नहीं है।';body.appendChild(empty);
+ }else{
+  customers.forEach(customer=>{
+   const card=document.createElement('article');card.className='stat-record-card';
+   const main=document.createElement('div');main.className='stat-record-main';
+   addStatRecordText(main,customer.name||'नाम उपलब्ध नहीं','stat-record-title');
+   addStatRecordText(main,'मोबाइल: '+(customer.mobile||'—')+' | गाँव: '+(customer.village||'—'));
+   addStatRecordText(main,'कुल आवेदन: '+customer.count+' | Customer UID: '+(customer.uid||'पुराना रिकॉर्ड'));
+   const actions=document.createElement('div');actions.className='stat-record-actions';
+   const view=document.createElement('button');view.type='button';view.textContent='आवेदन देखें';
+   view.addEventListener('click',()=>{
+    const related=applicationRecords.filter(r=>(customer.uid&&r.data.ownerUid===customer.uid)||(!customer.uid&&customer.mobile&&r.data.mobile===customer.mobile));
+    showApplicationListInModal(related,(customer.name||'ग्राहक')+' — आवेदन');
+   });
+   actions.appendChild(view);card.append(main,actions);body.appendChild(card);
+  });
+ }
+ $('statListModal').classList.remove('hide');
 }
 function applyDashboardShortcut(type){
- const info=$('statDrilldownInfo');
- $('searchInput').value='';
- $('statusFilter').value='';
- $('paymentFilter').value='';
- if(type==='customers'){
-  info.textContent='कुल ग्राहक: ग्राहकों की पूरी सूची नीचे दिखाई जा रही है।';
-  info.classList.remove('hide');
-  openAdminSection('.section-customers');
-  return;
- }
- if(type==='applications'){
-  info.textContent='कुल आवेदन: सभी आवेदनों की सूची दिखाई जा रही है।';
- }else if(['Pending','Processing','Completed','Rejected'].includes(type)){
-  $('statusFilter').value=type;
-  info.textContent=type+' आवेदन: नीचे केवल इसी स्थिति के आवेदन दिखाए जा रहे हैं।';
+ if(type==='customers'){showCustomerListInModal(customerRecords,'👥 ग्राहक सूची');return;}
+ let filtered=applicationRecords;
+ let title='📋 सभी आवेदन';
+ if(['Pending','Processing','Completed','Rejected'].includes(type)){
+  filtered=applicationRecords.filter(r=>(r.data.status||'Pending')===type);
+  title='📋 '+type+' आवेदन';
  }else if(['Paid','Unpaid'].includes(type)){
-  $('paymentFilter').value=type;
-  info.textContent=type+' भुगतान: नीचे केवल इसी भुगतान स्थिति वाले आवेदन दिखाए जा रहे हैं।';
- }else{return;}
- info.classList.remove('hide');
- renderApplications();
- openAdminSection('.section-applications');
+  filtered=applicationRecords.filter(r=>(r.paymentInfo?.paymentStatus||'शुल्क तय नहीं')===type);
+  title='💳 '+type+' भुगतान';
+ }else if(type!=='applications'){return;}
+ showApplicationListInModal(filtered,title);
 }
 document.querySelectorAll('.admin-stats .stat-card[data-stat]').forEach(card=>{
  card.addEventListener('click',()=>applyDashboardShortcut(card.dataset.stat));
 });
 
 /* FILTERS */
+
 $('searchInput').addEventListener('input',renderApplications);
 $('statusFilter').addEventListener('change',renderApplications);
 $('paymentFilter').addEventListener('change',renderApplications);
