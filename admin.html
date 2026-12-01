@@ -1015,7 +1015,10 @@ $('detailsModal').addEventListener('click',e=>{
 });
 
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape')$('detailsModal').classList.add('hide');
+ if(e.key==='Escape'){
+  $('statListModal').classList.add('hide');
+  $('detailsModal').classList.add('hide');
+ }
 });
 
 /* RENDER APPLICATION TABLE */
