@@ -267,21 +267,62 @@ body{background:#edf5ff;color:#12336c}
  .stat-record-actions button{flex:1}
 }
 
+
+/* Admin top navigation menu */
+.admin-nav-actions{display:flex;align-items:center;gap:10px}
+.admin-menu{position:relative;z-index:50}
+.admin-menu>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;padding:11px 15px;border-radius:10px;background:#fff;color:#0751a4;font-weight:800;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.admin-menu>summary::-webkit-details-marker{display:none}
+.admin-menu[open]>summary{background:#eaf3ff}
+.admin-menu-panel{position:absolute;right:0;top:calc(100% + 9px);width:220px;padding:9px;background:#fff;border:1px solid #d5e4f7;border-radius:13px;box-shadow:0 12px 32px rgba(9,42,89,.2);display:grid;gap:7px}
+.admin-menu-item{width:100%;border:0;border-radius:9px;padding:12px;text-align:left;background:#eaf3ff;color:#0751a4;font-weight:800;font-size:14px;cursor:pointer}
+.admin-menu-item.logout-item{background:#fff0f0;color:#b42318}
+.admin-menu-item:disabled{opacity:.6}
+.admin-footer{margin-top:35px;background:linear-gradient(125deg,#082d66,#0759ae 58%,#087fc2);color:#fff;padding:28px 18px 18px}
+.admin-footer-inner{max-width:1180px;margin:0 auto;text-align:center}
+.admin-footer-brand{display:flex;align-items:center;justify-content:center;gap:12px}
+.footer-logo{width:48px;height:48px;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;font-weight:900;font-size:19px}
+.admin-footer-brand strong,.admin-footer-brand small{display:block;text-align:left}
+.admin-footer-brand strong{font-size:18px}
+.admin-footer-brand small{opacity:.85;margin-top:3px}
+.admin-footer-tagline{margin:13px 0;color:#dcecff}
+.admin-footer-contact{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:17px 0}
+.admin-footer-contact a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);padding:10px 16px;border-radius:10px;font-weight:700}
+.admin-footer-contact a:hover{background:rgba(255,255,255,.2)}
+.admin-footer-secure{font-size:13px;color:#d9eaff;margin:13px 0}
+.admin-footer-bottom{border-top:1px solid rgba(255,255,255,.2);padding-top:15px;margin-top:17px;font-size:13px;color:#e5efff}
+.admin-footer-bottom span{padding:0 7px;color:#ffd65a}
+@media(max-width:600px){
+ .admin-nav-actions{gap:6px}
+ .admin-menu>summary{padding:9px 11px;font-size:13px}
+ .header .nav{gap:8px}
+ .header .brand{min-width:0}
+ .admin-footer{padding:23px 14px 16px}
+ .admin-footer-contact{display:grid;grid-template-columns:1fr;max-width:280px;margin:16px auto}
+ .admin-footer-bottom{line-height:1.7}
+}
+
 </style>
 </head>
 
 <body>
 
-<div class="topline">
- <div class="wrap"><span>☎ 9752039020</span><span>🟢 WhatsApp सहायता</span><span>🔐 सुरक्षित Admin Panel</span></div>
-</div>
 <header class="header">
  <div class="wrap nav">
   <a class="brand" href="index.html">
    <span class="logo">RC</span>
    <span>RAHUL COMPUTER’S<small>Digital Seva • Administration</small></span>
   </a>
-  <a class="btn outline" href="index.html">⌂ वेबसाइट देखें</a>
+  <div class="admin-nav-actions">
+   <a class="btn outline" href="index.html">⌂ वेबसाइट देखें</a>
+   <details class="admin-menu" id="adminMenu">
+    <summary aria-label="Admin Menu">☰ मेन्यू</summary>
+    <div class="admin-menu-panel">
+     <button class="admin-menu-item" id="refreshBtn" type="button">↻ Refresh Dashboard</button>
+     <button class="admin-menu-item logout-item" id="logout" type="button">⇥ Logout</button>
+    </div>
+   </details>
+  </div>
  </div>
 </header>
 <section class="page-hero admin-hero">
@@ -320,10 +361,7 @@ body{background:#edf5ff;color:#12336c}
   <h2>Admin Dashboard</h2>
   <p id="summary">डेटा लोड हो रहा है...</p>
  </div>
- <div class="toolbar">
-  <button class="btn outline" id="refreshBtn" type="button">↻ Refresh</button>
-  <button class="btn outline" id="logout" type="button">Logout</button>
- </div>
+
 </div>
 
 <!-- SUMMARY CARDS -->
@@ -541,6 +579,20 @@ body{background:#edf5ff;color:#12336c}
 
 </div>
 </div>
+<!-- ADMIN FOOTER -->
+<footer class="admin-footer">
+ <div class="admin-footer-inner">
+  <div class="admin-footer-brand"><span class="footer-logo">RC</span><div><strong>RAHUL COMPUTER’S</strong><small>Digital Seva • Administration</small></div></div>
+  <p class="admin-footer-tagline">आपकी डिजिटल सेवाओं का भरोसेमंद साथी</p>
+  <div class="admin-footer-contact">
+   <a href="tel:9752039020">☎ 9752039020</a>
+   <a href="https://wa.me/919752039020" target="_blank" rel="noopener">🟢 WhatsApp सहायता</a>
+  </div>
+  <div class="admin-footer-secure">🔐 सुरक्षित Admin Panel • अधिकृत उपयोग के लिए</div>
+  <div class="admin-footer-bottom">© 2026 RAHUL COMPUTER’S <span>•</span> अमिलिया, मैहर, मध्यप्रदेश</div>
+ </div>
+</footer>
+
 </section>
 
 <script type="module">
@@ -635,9 +687,12 @@ onAuthStateChanged(auth,user=>{
  if(user && user.uid===ADMIN_UID){
   $('loginBox').classList.add('hide');
   $('dashboard').classList.remove('hide');
+  $('adminMenu').classList.remove('hide');
   loadAll();
  }else{
   $('dashboard').classList.add('hide');
+  $('adminMenu').classList.add('hide');
+  $('adminMenu').open=false;
   $('loginBox').classList.remove('hide');
 
   if(user){
@@ -1531,7 +1586,7 @@ $('refreshBtn').addEventListener('click',async()=>{
  $('refreshBtn').textContent='लोड हो रहा है...';
  await loadAll();
  $('refreshBtn').disabled=false;
- $('refreshBtn').textContent='↻ Refresh';
+ $('refreshBtn').textContent='↻ Refresh Dashboard';
 });
 
 /* CSV EXPORT */
