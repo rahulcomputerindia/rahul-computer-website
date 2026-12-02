@@ -1157,7 +1157,7 @@ function showApplicationDetails(record){
   addDetailItem(content,'दस्तावेज़ प्राप्ति निर्देश','ग्राहक को Tracking ID वाले WhatsApp संदेश में आवश्यक दस्तावेज़ स्वयं भेजने हैं। WhatsApp पर प्राप्त फाइलें Admin Panel में अपने-आप अपलोड नहीं होतीं।');
   if(d.mobile){
    const wa=document.createElement('a');
-   const phone=String(d.mobile).replace(/\\D/g,'');
+   const phone=String(d.mobile).replace(/\D/g,'');
    wa.href='https://wa.me/91'+phone;
    wa.target='_blank';
    wa.rel='noopener noreferrer';
