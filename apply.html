@@ -1014,6 +1014,7 @@ result.replaceChildren();
 
 const message=document.createElement("p");
 message.textContent="आवेदन ऑनलाइन सेव नहीं हो पाया। कृपया दोबारा प्रयास करें या WhatsApp से संपर्क करें।";
+message.textContent += " (तकनीकी कोड: " + (error && (error.code || error.name) || "unknown") + ")";
 result.appendChild(message);
 
 const whatsappMessage=
