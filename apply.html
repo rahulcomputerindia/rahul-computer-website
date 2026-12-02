@@ -44,6 +44,38 @@ textarea{min-height:100px;resize:vertical}
 button{width:100%;padding:14px;border:0;border-radius:9px;background:#087ac2;color:white;font-size:16px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6;cursor:not-allowed}
 #result{display:none;margin-top:16px;padding:15px;border-radius:10px;background:#ecfdf5;color:#065f46;line-height:1.8;overflow-wrap:anywhere}
+#result{display:none;margin-top:18px;padding:0;background:transparent;color:#12345b;line-height:1.6;overflow-wrap:anywhere}
+.receipt-card{max-width:720px;margin:0 auto;background:#fff;border:1px solid #c8d9ef;border-radius:18px;overflow:hidden;box-shadow:0 8px 28px #123b7020}
+.receipt-head{background:linear-gradient(120deg,#073b82,#087fc8);color:#fff;padding:22px;text-align:center}
+.receipt-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px}
+.receipt-logo{width:52px;height:52px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:19px;background:#ffffff20}
+.receipt-head h2{font-size:23px;margin:0}
+.receipt-head p{margin:5px 0 0;color:#e0f2fe;font-size:12px;letter-spacing:.5px}
+.receipt-success{display:inline-block;margin-top:14px;padding:7px 13px;border-radius:30px;background:#dcfce7;color:#166534;font-weight:800;font-size:13px}
+.receipt-body{padding:20px}
+.receipt-title{text-align:center;color:#123b70;font-size:20px;font-weight:800;margin:0 0 14px}
+.receipt-id{background:#eff6ff;border:1px dashed #4385ca;border-radius:12px;padding:14px;text-align:center;margin-bottom:14px}
+.receipt-id small{display:block;color:#526987;font-weight:700}
+.receipt-id strong{display:block;color:#0755b8;font-size:clamp(19px,5vw,27px);letter-spacing:1px;overflow-wrap:anywhere;margin-top:4px}
+.receipt-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #e6edf6;font-size:14px}
+.receipt-row span{color:#64748b}
+.receipt-row strong{text-align:right;color:#17345f;overflow-wrap:anywhere}
+.receipt-thanks{margin-top:17px;padding:14px;border-radius:11px;background:#f0fdf4;color:#166534;text-align:center;font-weight:700}
+.receipt-foot{text-align:center;padding:12px;background:#f4f8fd;color:#64748b;font-size:12px}
+.receipt-actions{max-width:720px;margin:14px auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.receipt-actions a,.receipt-actions button{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:13px 10px;font-weight:800;font-size:14px;min-height:48px}
+.receipt-print{background:#0755b8;color:#fff}
+.receipt-whatsapp{background:#16a34a;color:#fff}
+.receipt-copy{grid-column:1/-1;background:#eaf2fb;color:#123b70;border:1px solid #c7d9ef!important}
+.receipt-next{display:block;text-align:center;margin:14px auto 0;color:#0755b8;font-weight:800}
+@media(max-width:520px){.receipt-actions{grid-template-columns:1fr}.receipt-copy{grid-column:auto}.receipt-head{padding:18px 12px}.receipt-body{padding:15px}.receipt-row{font-size:13px}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body.print-receipt *{visibility:hidden!important}
+ body.print-receipt #receiptCard,body.print-receipt #receiptCard *{visibility:visible!important}
+ body.print-receipt #receiptCard{position:absolute;left:0;top:0;width:100%;max-width:none;margin:0;border:1px solid #bbb;box-shadow:none}
+ body.print-receipt #receiptCard .receipt-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 .side{margin-top:15px;background:#fff7ed;padding:14px;border-radius:10px;color:#9a3412;font-size:13px;line-height:1.7}
 footer{text-align:center;padding:20px;background:#073b75;color:white;font-size:13px;margin-top:25px}
 .auth-note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:13px;border-radius:10px;margin:14px 0;font-size:13px;line-height:1.8}
@@ -847,70 +879,133 @@ createdAt:serverTimestamp()
 await batch.commit();
 
 
-/* SUCCESS */
-
+/* SUCCESS: BRANDED RECEIPT + SAME-TRACKING DOCUMENT SUBMISSION */
 result.replaceChildren();
+result.className = "application-success";
 
-const heading=document.createElement("strong");
-heading.textContent="आवेदन सफलतापूर्वक दर्ज हुआ!";
+const receipt = document.createElement("section");
+receipt.id = "receiptCard";
+receipt.className = "receipt-card";
 
-const line=document.createElement("p");
-line.textContent="आपका Tracking ID: "+trackingId;
+const receiptHead = document.createElement("div");
+receiptHead.className = "receipt-head";
+const brand = document.createElement("div");
+brand.className = "receipt-brand";
+const logo = document.createElement("div");
+logo.className = "receipt-logo";
+logo.textContent = "RC";
+const brandCopy = document.createElement("div");
+const brandName = document.createElement("h2");
+brandName.textContent = "RAHUL COMPUTER’S";
+const brandTag = document.createElement("p");
+brandTag.textContent = "DIGITAL SEVA • AAPKE SAATH HAMESHA";
+brandCopy.append(brandName,brandTag);
+brand.append(logo,brandCopy);
+const successBadge = document.createElement("div");
+successBadge.className = "receipt-success";
+successBadge.textContent = "✓ आवेदन सफलतापूर्वक प्राप्त हुआ";
+receiptHead.append(brand,successBadge);
+
+const receiptBody = document.createElement("div");
+receiptBody.className = "receipt-body";
+const receiptTitle = document.createElement("h3");
+receiptTitle.className = "receipt-title";
+receiptTitle.textContent = "आवेदन प्राप्ति रसीद";
+const idBox = document.createElement("div");
+idBox.className = "receipt-id";
+const idLabel = document.createElement("small");
+idLabel.textContent = "आपकी Tracking ID";
+const idValue = document.createElement("strong");
+idValue.textContent = trackingId;
+idBox.append(idLabel,idValue);
+
+const receiptRows = [
+ ["आवेदक का नाम",name],
+ ["मोबाइल नंबर",mobile],
+ ["सेवा",selectedService+" - "+selectedWork],
+ ["गाँव / शहर",village],
+ ["जिला",district||"—"],
+ ["आवेदन दिनांक",new Date().toLocaleString("hi-IN",{dateStyle:"medium",timeStyle:"short"})],
+ ["आवेदन स्थिति","प्राप्त (Pending)"]
+];
+receiptBody.append(receiptTitle,idBox);
+receiptRows.forEach(([label,value])=>{
+ const row=document.createElement("div");
+ row.className="receipt-row";
+ const left=document.createElement("span");
+ left.textContent=label;
+ const right=document.createElement("strong");
+ right.textContent=value||"—";
+ row.append(left,right);
+ receiptBody.appendChild(row);
+});
+const thanks=document.createElement("div");
+thanks.className="receipt-thanks";
+thanks.textContent="धन्यवाद! RAHUL COMPUTER’S पर विश्वास करने के लिए। आपकी सेवा में हम सदैव तत्पर हैं।";
+receiptBody.appendChild(thanks);
+
+const receiptFoot=document.createElement("div");
+receiptFoot.className="receipt-foot";
+receiptFoot.textContent="RAHUL COMPUTER’S • अमिलिया, मैहर, मध्यप्रदेश • सहायता: 9752039020";
+receipt.append(receiptHead,receiptBody,receiptFoot);
+
+const actions=document.createElement("div");
+actions.className="receipt-actions";
+
+const printButton=document.createElement("button");
+printButton.type="button";
+printButton.className="receipt-print";
+printButton.textContent="🧾 रसीद PDF / Print करें";
+printButton.addEventListener("click",()=>{
+ document.body.classList.add("print-receipt");
+ window.addEventListener("afterprint",()=>document.body.classList.remove("print-receipt"),{once:true});
+ window.print();
+});
+
+const waMessage="नमस्ते RAHUL COMPUTER’S, मेरा आवेदन दर्ज हो गया है।\nTracking ID: "+trackingId+"\nसेवा: "+selectedService+" - "+selectedWork+"\nनाम: "+name+"\nमोबाइल: "+mobile+"\nगाँव: "+village+"\nजिला: "+district+"\nकृपया मेरे आवेदन के दस्तावेज़ प्राप्त कर लें।";
+const waButton=document.createElement("a");
+waButton.className="receipt-whatsapp";
+waButton.href="https://wa.me/919752039020?text="+encodeURIComponent(waMessage);
+waButton.target="_blank";
+waButton.rel="noopener noreferrer";
+waButton.textContent="📎 इसी Tracking ID से दस्तावेज़ भेजें";
 
 const copyButton=document.createElement("button");
 copyButton.type="button";
+copyButton.className="receipt-copy";
 copyButton.textContent="Tracking ID कॉपी करें";
-copyButton.style.marginBottom="10px";
-
 copyButton.addEventListener("click",async()=>{
-
-try{
-await navigator.clipboard.writeText(trackingId);
-copyButton.textContent="कॉपी हो गया ✓";
-}catch(error){
-alert("आपकी Tracking ID: "+trackingId);
-}
-
+ try{
+  await navigator.clipboard.writeText(trackingId);
+  copyButton.textContent="✓ Tracking ID कॉपी हो गई";
+ }catch(error){
+  alert("आपकी Tracking ID: "+trackingId);
+ }
 });
 
-const link=document.createElement("a");
-link.href="account.html";
-link.textContent="आवेदन ट्रैक करें →";
-link.style.fontWeight="bold";
-link.style.textDecoration="underline";
+const nextLink=document.createElement("a");
+nextLink.className="receipt-next";
+nextLink.href="account.html";
+nextLink.textContent="अपने आवेदन की स्थिति देखें →";
 
-const accountLink=document.createElement("a");
-accountLink.href="account.html";
-accountLink.textContent="मेरा अकाउंट देखें →";
-accountLink.style.display="block";
-accountLink.style.marginTop="10px";
-accountLink.style.fontWeight="bold";
-accountLink.style.textDecoration="underline";
+const documentNote=document.createElement("p");
+documentNote.style.maxWidth="720px";
+documentNote.style.margin="12px auto";
+documentNote.style.padding="12px";
+documentNote.style.background="#fff7ed";
+documentNote.style.border="1px solid #fed7aa";
+documentNote.style.borderRadius="10px";
+documentNote.style.color="#9a3412";
+documentNote.style.fontSize="13px";
+documentNote.textContent="अगला जरूरी कदम: WhatsApp बटन दबाएँ। WhatsApp खुलने पर आवश्यक दस्तावेज़ों की फोटो/फाइल इसी संदेश के साथ स्वयं Attach करके भेजें। Tracking ID संदेश में पहले से जुड़ी है। दस्तावेज़ WhatsApp पर भेजने के बाद ही हमें प्राप्त होंगे।";
 
-const waNote=document.createElement("p");
-waNote.textContent="अगला जरूरी कदम: नीचे WhatsApp बटन दबाएँ। WhatsApp खुलने पर समग्र ID, आधार कार्ड और (जहाँ लागू हो) अपनी फोटो इस संदेश के साथ स्वयं Attach करके भेजें। Tracking ID संदेश में पहले से जुड़ी होगी।";
-waNote.style.lineHeight="1.7";
-const waMessage="नमस्ते RAHUL COMPUTER’S, मेरा आवेदन दर्ज हो गया है।\nTracking ID: "+trackingId+"\nसेवा: "+selectedService+" - "+selectedWork+"\nनाम: "+name+"\nमोबाइल: "+mobile+"\nगाँव: "+village+"\nजिला: "+district+"\nमैं इस आवेदन के आवश्यक दस्तावेज़ इसी संदेश के साथ भेज रहा/रही हूँ।";
-const waLink=document.createElement("a");
-waLink.href="https://wa.me/919752039020?text="+encodeURIComponent(waMessage);
-waLink.target="_blank";
-waLink.rel="noopener noreferrer";
-waLink.textContent="📎 WhatsApp पर दस्तावेज़ भेजें";
-waLink.style.display="block";
-waLink.style.marginTop="12px";
-waLink.style.padding="13px";
-waLink.style.background="#16a34a";
-waLink.style.color="#ffffff";
-waLink.style.textAlign="center";
-waLink.style.borderRadius="10px";
-waLink.style.fontWeight="bold";
-
-result.append(heading,line,copyButton,waNote,waLink,link,accountLink);
+actions.append(printButton,waButton,copyButton);
+result.append(receipt,documentNote,actions,nextLink);
 result.style.display="block";
+result.scrollIntoView({behavior:"smooth",block:"start"});
 
 form.reset();
 updateService();
-
 }catch(error){
 
 console.error("Application submission error:",error);
