@@ -211,7 +211,7 @@ footer{background:linear-gradient(100deg,#073b82,#064ca7);margin-top:18px;paddin
  <label>अतिरिक्त जानकारी</label>
  <textarea id="details" maxlength="1000" placeholder="अपने काम के बारे में लिखें। OTP, पासवर्ड, UPI PIN या बैंक PIN न लिखें।"></textarea>
  <div class="info"><strong>शुल्क:</strong> संपर्क करके पुष्टि करें।<br>सरकारी शुल्क और हमारी सेवा फीस अलग-अलग हो सकती हैं।</div>
- <label class="check"><input type="checkbox" id="consent" required><span>मैं सहमत हूँ कि मेरी दी गई जानकारी इस आवेदन के लिए उपयोग की जा सकती है और जरूरत पड़ने पर मुझसे संपर्क किया जा सकता है।</span></label>
+ <label class="check"><input type="checkbox" id="consent" required><span>मैं पुष्टि करता/करती हूँ कि दी गई जानकारी सही है। मैं आवश्यक दस्तावेज़ RAHUL COMPUTER’S के WhatsApp नंबर पर स्वयं भेजने और उन्हें केवल इस सेवा-अनुरोध के लिए उपयोग किए जाने की सहमति देता/देती हूँ।</span></label>
  <div class="step-actions"><button type="button" class="secondary" id="prev2">← पिछला चरण</button><button type="button" id="next2">अगला चरण →</button></div>
 </section>
 
@@ -352,7 +352,7 @@ docs:"समग्र ID। OTP यहाँ न लिखें।"
 
 "आय प्रमाण-पत्र":{
 work:["नया आवेदन","सुधार","स्टेटस सहायता"],
-docs:"पहचान, पता और आय संबंधी प्रमाण।"
+docs:"आवश्यक दस्तावेज़ WhatsApp पर भेजें:\n1. आवेदक की समग्र आईडी की फोटो\n2. आवेदक के आधार कार्ड की फोटो\nमोबाइल नंबर आवेदन फॉर्म में भरें।"
 },
 
 "जाति प्रमाण-पत्र":{
@@ -362,7 +362,7 @@ docs:"पहचान, निवास और जाति संबंधी �
 
 "निवास प्रमाण-पत्र":{
 work:["नया आवेदन","सुधार","स्टेटस सहायता"],
-docs:"पहचान और निवास संबंधी प्रमाण।"
+docs:"आवश्यक दस्तावेज़ WhatsApp पर भेजें:\n1. आवेदक की समग्र आईडी की फोटो\n2. आवेदक के आधार कार्ड की फोटो\n3. आवेदक की पासपोर्ट साइज फोटो\nमोबाइल नंबर आवेदन फॉर्म में भरें।"
 },
 
 "जन्म प्रमाण-पत्र":{
@@ -553,6 +553,7 @@ function buildReview(){
   ["गाँव / शहर",document.getElementById("village").value.trim()],
   ["जिला",document.getElementById("district").value.trim()],
   ["आवश्यक दस्तावेज़",services[service.value]?.docs||"—"],
+  ["दस्तावेज़ भेजने का तरीका","आवेदन दर्ज होने के बाद WhatsApp बटन दबाकर सभी दस्तावेज़ इसी Tracking ID के साथ भेजें।"],
   ["अतिरिक्त जानकारी",document.getElementById("details").value.trim()||"कोई अतिरिक्त जानकारी नहीं"]
  ];
  const summary=document.getElementById("reviewSummary");
@@ -796,7 +797,8 @@ const extra=document.getElementById("details").value.trim();
 const details=
 "कार्य: "+selectedWork+
 " | जिला: "+district+
-" | दस्तावेज जानकारी: "+services[selectedService].docs+
+" | आवश्यक दस्तावेज़: "+services[selectedService].docs+
+" | दस्तावेज़ भेजने का माध्यम: WhatsApp (ग्राहक स्वयं Tracking ID के साथ भेजेगा)
 " | अतिरिक्त जानकारी: "+extra;
 
 
@@ -813,7 +815,10 @@ trackingId:trackingId,
 status:"Pending",
 createdAt:serverTimestamp(),
 ownerUid:user.uid,
-customerEmail:user.email||""
+customerEmail:user.email||"",
+documentDeliveryMethod:"WhatsApp",
+requiredDocuments:services[selectedService].docs,
+documentSubmissionStatus:"ग्राहक द्वारा WhatsApp पर भेजना बाकी"
 
 };
 
@@ -882,7 +887,25 @@ accountLink.style.marginTop="10px";
 accountLink.style.fontWeight="bold";
 accountLink.style.textDecoration="underline";
 
-result.append(heading,line,copyButton,link,accountLink);
+const waNote=document.createElement("p");
+waNote.textContent="अगला जरूरी कदम: नीचे WhatsApp बटन दबाएँ। WhatsApp खुलने पर समग्र ID, आधार कार्ड और (जहाँ लागू हो) अपनी फोटो इस संदेश के साथ स्वयं Attach करके भेजें। Tracking ID संदेश में पहले से जुड़ी होगी।";
+waNote.style.lineHeight="1.7";
+const waMessage="नमस्ते RAHUL COMPUTER’S, मेरा आवेदन दर्ज हो गया है।\nTracking ID: "+trackingId+"\nसेवा: "+selectedService+" - "+selectedWork+"\nनाम: "+name+"\nमोबाइल: "+mobile+"\nगाँव: "+village+"\nजिला: "+district+"\nमैं इस आवेदन के आवश्यक दस्तावेज़ इसी संदेश के साथ भेज रहा/रही हूँ।";
+const waLink=document.createElement("a");
+waLink.href="https://wa.me/919752039020?text="+encodeURIComponent(waMessage);
+waLink.target="_blank";
+waLink.rel="noopener noreferrer";
+waLink.textContent="📎 WhatsApp पर दस्तावेज़ भेजें";
+waLink.style.display="block";
+waLink.style.marginTop="12px";
+waLink.style.padding="13px";
+waLink.style.background="#16a34a";
+waLink.style.color="#ffffff";
+waLink.style.textAlign="center";
+waLink.style.borderRadius="10px";
+waLink.style.fontWeight="bold";
+
+result.append(heading,line,copyButton,waNote,waLink,link,accountLink);
 result.style.display="block";
 
 form.reset();
