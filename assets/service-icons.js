@@ -26,7 +26,7 @@ export function createServiceIcon(item={},className="service-icon"){
  box.className=className+" service-icon-art photo-service-icon";
  box.setAttribute("role","img");
  box.setAttribute("aria-label",(item?.name||"डिजिटल सेवा")+" का चित्र");
- box.style.backgroundImage="url('assets/service-photo-grid.jpg?v="+SPRITE+"')";
+ box.style.backgroundImage="url('assets/service-photo-grid.png?v="+SPRITE+"')";
  box.style.backgroundPosition=(col*100/3)+"% "+(row*100/3)+"%";
  return box;
 }
