@@ -47,3 +47,42 @@
 }
 
 .poster-section{width:100%;padding:18px 0 24px;background:#f4f7fb}.poster-slider{width:100%;max-width:1440px;margin:0 auto;position:relative;overflow:hidden;padding:0 18px}.poster-track{display:flex;transition:transform 1s cubic-bezier(.22,.7,.25,1);will-change:transform}.poster-slide{position:relative;overflow:hidden;flex:0 0 100%;min-height:280px;height:clamp(260px,34vw,390px);border-radius:22px;display:flex;align-items:center;padding:clamp(25px,5vw,65px);isolation:isolate}.poster-welcome{background:linear-gradient(115deg,#102b52,#1766b5 58%,#12a3b5);color:#fff}.poster-service{background:linear-gradient(115deg,#12345e,#176bb3 65%,#26a2b5);color:#fff}.poster-theme-1{background:linear-gradient(115deg,#163d56,#168b8b)}.poster-theme-2{background:linear-gradient(115deg,#29245e,#6652b7)}.poster-theme-3{background:linear-gradient(115deg,#154b3c,#4d9563)}.poster-content{position:relative;z-index:2;max-width:760px}.poster-kicker{display:inline-block;font:700 11px Inter,sans-serif;letter-spacing:1.5px;color:#bde8ff;margin-bottom:14px}.poster-content h1{font-size:clamp(30px,5vw,58px);line-height:1.15;margin:0 0 12px;font-weight:800}.poster-content h2{font-size:clamp(17px,2.5vw,27px);line-height:1.35;margin:0 0 12px;color:#e1f4ff;font-weight:600}.poster-content p{font-size:clamp(13px,1.6vw,17px);color:#e2efff;margin:0 0 22px;line-height:1.7}.poster-cta{display:inline-flex;background:#fff;color:#14539a;padding:12px 19px;border-radius:10px;font-weight:800;font-size:14px}.poster-side-mark{position:absolute;right:9%;top:50%;transform:translateY(-50%);width:clamp(125px,20vw,245px);height:clamp(125px,20vw,245px);border:1px solid #ffffff45;border-radius:50%;display:grid;place-items:center;font:900 clamp(45px,8vw,95px) Inter,sans-serif;color:#ffffff25;background:#ffffff0b}.poster-arrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:1px solid #ffffff88;border-radius:50%;background:#102b5277;color:#fff;font-size:30px;cursor:pointer;z-index:5;display:grid;place-items:center}.poster-prev{left:30px}.poster-next{right:30px}.poster-dots{position:absolute;z-index:6;bottom:17px;left:50%;transform:translateX(-50%);display:flex;gap:7px}.poster-dots button{width:8px;height:8px;border:0;border-radius:20px;background:#ffffff80;padding:0;cursor:pointer}.poster-dots button.active{width:23px;background:#fff}@media(max-width:650px){.poster-section{padding:10px 0 18px}.poster-slider{padding:0 10px}.poster-slide{height:270px;min-height:270px;padding:26px 23px;border-radius:16px}.poster-content{max-width:90%}.poster-content h1{font-size:30px}.poster-content h2{font-size:17px}.poster-content p{font-size:12px;max-width:290px}.poster-kicker{font-size:9px}.poster-side-mark{right:-34px;width:130px;height:130px;font-size:45px;opacity:.7}.poster-arrow{width:32px;height:32px;font-size:23px}.poster-prev{left:16px}.poster-next{right:16px}.poster-dots{bottom:12px}}
+
+/* Premium poster artwork refresh */
+.poster-slide{height:clamp(280px,34vw,390px);min-height:280px;padding:clamp(25px,5vw,62px);box-shadow:0 18px 48px rgba(9,35,77,.16)}
+.poster-welcome{background:linear-gradient(118deg,#082b63 0%,#145fc0 48%,#08a6b9 100%)!important}
+.poster-welcome:before{width:420px;height:420px;right:2%;top:-205px;background:linear-gradient(135deg,#ffffff1e,#ffffff05);border:1px solid #ffffff35}
+.poster-welcome:after{width:260px;height:260px;right:24%;bottom:-185px;background:#ffffff12;border:1px solid #ffffff30}
+.poster-service{background:linear-gradient(118deg,#7f1d4b 0%,#c43d69 53%,#ed8a45 100%)!important}
+.poster-theme-1{background:linear-gradient(118deg,#064e3b 0%,#0c837e 55%,#55b78a 100%)!important}
+.poster-theme-2{background:linear-gradient(118deg,#312064 0%,#6941a5 55%,#a66cbd 100%)!important}
+.poster-theme-3{background:linear-gradient(118deg,#713516 0%,#c65b1b 55%,#edaa35 100%)!important}
+.poster-content{width:min(76%,760px);max-width:760px}
+.poster-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.poster-number{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid #ffffff70;border-radius:50%;color:#fff;font:700 12px Inter,sans-serif;background:#ffffff18}
+.poster-service-icon{display:grid;place-items:center;width:48px;height:48px;margin:0 0 10px;border:1px solid #ffffff70;border-radius:15px;background:#ffffff20;box-shadow:0 8px 20px #061b3b20;font-size:27px}
+.poster-content h1{max-width:680px;text-shadow:0 2px 12px #071d3b25;letter-spacing:-.3px}
+.poster-content h2{max-width:640px}
+.poster-content p{max-width:600px}
+.poster-art{position:absolute;z-index:1;right:8%;top:50%;transform:translateY(-50%);width:clamp(150px,22vw,250px);height:clamp(150px,22vw,250px);border:1px solid #ffffff55;border-radius:36% 64% 58% 42% / 43% 38% 62% 57%;background:linear-gradient(145deg,#ffffff28,#ffffff08);box-shadow:inset 0 0 35px #ffffff15,0 20px 50px #071d3b20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transform-origin:center;rotate:-8deg}
+.poster-art:before{content:"";position:absolute;inset:12px;border:1px solid #ffffff50;border-radius:inherit}
+.poster-art-icon{position:relative;color:#fff;font:900 clamp(48px,8vw,86px) Inter,sans-serif;text-shadow:0 8px 22px #071d3b40;rotate:8deg}
+.poster-art-caption{position:relative;color:#ffffffd9;font:700 8px Inter,sans-serif;letter-spacing:1.2px;text-align:center;rotate:8deg}
+.poster-cta{padding:13px 20px;border-radius:12px;letter-spacing:.1px;box-shadow:0 9px 24px #071d3b30;transition:transform .2s,box-shadow .2s}
+.poster-cta:hover{transform:translateY(-2px);box-shadow:0 13px 28px #071d3b40}
+.poster-track{transition:transform 1s cubic-bezier(.22,.7,.25,1)}
+@media(max-width:650px){
+ .poster-slide{height:270px;min-height:270px;padding:24px 22px}
+ .poster-content{width:100%;max-width:100%;padding-right:5px}
+ .poster-content h1{font-size:clamp(25px,7vw,31px);max-width:88%}
+ .poster-content h2{font-size:16px;max-width:88%}
+ .poster-content p{font-size:11px;max-width:82%;line-height:1.5}
+ .poster-topline{margin-bottom:8px}
+ .poster-kicker{font-size:8px;letter-spacing:.8px}
+ .poster-number{width:27px;height:27px;font-size:10px}
+ .poster-service-icon{width:38px;height:38px;font-size:21px;margin-bottom:8px}
+ .poster-art{right:-38px;width:132px;height:132px;opacity:.78}
+ .poster-art-icon{font-size:49px}
+ .poster-art-caption{font-size:6px;letter-spacing:.7px}
+ .poster-cta{font-size:12px;padding:10px 14px}
+}
