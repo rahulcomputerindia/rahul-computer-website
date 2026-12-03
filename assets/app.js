@@ -3,7 +3,7 @@ import { loadActivePublicServices } from "./service-catalogue.js";
 document.getElementById('menu')?.addEventListener('click',()=>document.getElementById('links')?.classList.toggle('open'));
 
 const grid=document.getElementById('serviceGrid');
-const popularGrid=document.getElementById('popularServiceGrid');
+
 const search=document.getElementById('search');
 
 function serviceHref(item){
@@ -76,7 +76,7 @@ function renderDynamicServices(items){
 }
 search?.addEventListener('input',filterCards);
 
-loadActivePublicServices().then(renderDynamicServices).catch(error=>{
+loadActivePublicServices().then(items=>{renderDynamicServices(items);setupPosters(items);}).catch(error=>{
  console.error("Public service catalogue could not be loaded:",error);
  [grid,popularGrid].filter(Boolean).forEach(target=>{
   target.replaceChildren();
@@ -86,3 +86,37 @@ loadActivePublicServices().then(renderDynamicServices).catch(error=>{
   target.appendChild(note);
  });
 });
+
+const posterTrack=document.getElementById("posterTrack"),posterDots=document.getElementById("posterDots"),posterSlider=document.getElementById("posterSlider");
+let posterIndex=0,posterTimer=null,posterSlides=[];
+function showPoster(n){if(!posterSlides.length)return;posterIndex=(n+posterSlides.length)%posterSlides.length;posterTrack.style.transform="translateX(-"+posterIndex*100+"%)";posterDots.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===posterIndex));}
+function restartPosterTimer(){clearInterval(posterTimer);if(posterSlides.length>1)posterTimer=setInterval(()=>showPoster(posterIndex+1),5000);}
+function setupPosters(items){
+ if(!posterTrack||!posterDots)return;
+ const welcome=document.createElement("article");welcome.className="poster-slide poster-welcome";
+ const wc=document.createElement("div");wc.className="poster-content";
+ const wk=document.createElement("span");wk.className="poster-kicker";wk.textContent="RAHUL COMPUTER'S • DIGITAL SEVA";
+ const wh=document.createElement("h1");wh.textContent="आपका हार्दिक स्वागत है!";
+ const wh2=document.createElement("h2");wh2.textContent="आपकी डिजिटल जरूरतों का आसान समाधान";
+ const wp=document.createElement("p");wp.textContent="ऑनलाइन आवेदन • दस्तावेज़ सहायता • आवेदन की स्थिति";
+ const wa=document.createElement("a");wa.className="poster-cta";wa.href="#services";wa.textContent="उपलब्ध सेवाएँ देखें →";
+ wc.append(wk,wh,wh2,wp,wa);const wm=document.createElement("div");wm.className="poster-side-mark";wm.textContent="RC";welcome.append(wc,wm);
+ const serviceSlides=items.filter(x=>x.status!=="Coming Soon").slice(0,7).map((item,i)=>{
+  const s=document.createElement("article");s.className="poster-slide poster-service poster-theme-"+(i%4);
+  const c=document.createElement("div");c.className="poster-content";
+  const k=document.createElement("span");k.className="poster-kicker";k.textContent="RAHUL COMPUTER'S • SERVICE SPOTLIGHT";
+  const h=document.createElement("h1");h.textContent=item.name||"डिजिटल सेवा";
+  const h2=document.createElement("h2");h2.textContent=item.description||"आपकी सुविधा के लिए सेवा सहायता";
+  const p=document.createElement("p");p.textContent="आसान प्रक्रिया • व्यवस्थित आवेदन • स्थानीय सहायता";
+  const a=document.createElement("a");a.className="poster-cta";a.href=serviceHref(item);a.textContent=item.applyEnabled?"इस सेवा के लिए आवेदन करें →":"सेवा की जानकारी लें →";
+  c.append(k,h,h2,p,a);const m=document.createElement("div");m.className="poster-side-mark";m.textContent=item.icon||"RC";s.append(c,m);return s;
+ });
+ posterSlides=[welcome,...serviceSlides];posterTrack.replaceChildren(...posterSlides);posterDots.replaceChildren();
+ posterSlides.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","पोस्टर "+(i+1));b.addEventListener("click",()=>{showPoster(i);restartPosterTimer();});posterDots.appendChild(b);});
+ showPoster(0);restartPosterTimer();
+}
+document.getElementById("posterPrev")?.addEventListener("click",()=>{showPoster(posterIndex-1);restartPosterTimer();});
+document.getElementById("posterNext")?.addEventListener("click",()=>{showPoster(posterIndex+1);restartPosterTimer();});
+posterSlider?.addEventListener("mouseenter",()=>clearInterval(posterTimer));posterSlider?.addEventListener("mouseleave",restartPosterTimer);
+let posterTouchX=0;posterSlider?.addEventListener("touchstart",e=>{posterTouchX=e.changedTouches[0].screenX;},{passive:true});
+posterSlider?.addEventListener("touchend",e=>{const dx=e.changedTouches[0].screenX-posterTouchX;if(Math.abs(dx)>45){showPoster(posterIndex+(dx<0?1:-1));restartPosterTimer();}},{passive:true});
