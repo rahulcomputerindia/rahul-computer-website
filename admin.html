@@ -1218,7 +1218,7 @@ function showApplicationDetails(record){
   try{
    // Diagnostic step 1: update the application document
    await updateDoc(doc(db,'applications',record.id),{
-    status:newStatus,updatedAt:serverTimestamp()
+    status:newStatus
    });
    // Diagnostic step 2: mirror the status to the tracking document
    if(record.trackingId){
