@@ -27,6 +27,7 @@
 <meta name="twitter:description" content="PAN Card, Ayushman Card, Samagra ID और अन्य ऑनलाइन सेवाओं में सहायता।">
 
 <style>
+.icon{width:48px;height:48px;padding:7px;border-radius:14px;display:grid;place-items:center;background:var(--icon-bg,#e0f2fe)!important;color:var(--icon-fg,#075985);box-shadow:inset 0 0 0 1px #ffffffa8,0 3px 9px #183a6410;overflow:hidden}.icon svg{width:100%;height:100%;max-width:34px;max-height:34px}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
 header{background:linear-gradient(120deg,#073b75,#087ac2);color:white;padding:17px 15px}
@@ -117,6 +118,7 @@ footer{background:#073b75;color:white;text-align:center;padding:20px;font-size:1
 
 <script type="module">
 import { loadActivePublicServices } from "./assets/service-catalogue.js";
+import { createServiceIcon } from "./assets/service-icons.js";
 
 const grid=document.getElementById("services");
 let category="all";
@@ -136,10 +138,7 @@ function render(){
  filtered.forEach(s=>{
   const card=document.createElement("article");
   card.className="card";
-  const icon=document.createElement("div");
-  icon.className="icon";
-  icon.style.background="#e0f2fe";
-  icon.textContent=s.icon||"📌";
+  const icon=createServiceIcon(s,"icon");
   const h=document.createElement("h3");
   h.textContent=s.name||"सेवा";
   const p=document.createElement("p");
