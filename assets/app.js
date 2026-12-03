@@ -1,4 +1,5 @@
 import { loadActivePublicServices } from "./service-catalogue.js";
+import { createServiceIcon } from "./service-icons.js";
 
 document.getElementById('menu')?.addEventListener('click',()=>document.getElementById('links')?.classList.toggle('open'));
 
@@ -21,9 +22,7 @@ function makeServiceCard(item){
  const card=document.createElement("article");
  card.className="service-card";
  card.dataset.cat=item.category||"";
- const icon=document.createElement("div");
- icon.className="service-icon";
- icon.textContent=item.icon||"📌";
+ const icon=createServiceIcon(item,"service-icon");
  const title=document.createElement("h3");
  title.textContent=item.name||"सेवा";
  const desc=document.createElement("p");
@@ -88,14 +87,14 @@ function setupPosters(items){
   const top=document.createElement("div");top.className="poster-topline";
   const k=document.createElement("span");k.className="poster-kicker";k.textContent="RAHUL COMPUTER'S  |  DIGITAL SERVICE";
   const num=document.createElement("span");num.className="poster-number";num.textContent="0"+(i+1);top.append(k,num);
-  const icon=document.createElement("div");icon.className="poster-service-icon";icon.textContent=item.icon||"✦";
+  const icon=createServiceIcon(item,"poster-service-icon");
   const h=document.createElement("h1");h.textContent=item.name||"डिजिटल सेवा";
   const h2=document.createElement("h2");h2.textContent=item.description||"आपकी सुविधा के लिए विश्वसनीय सेवा सहायता";
   const p=document.createElement("p");p.textContent="सरल प्रक्रिया  •  स्पष्ट जानकारी  •  स्थानीय सहायता";
   const a=document.createElement("a");a.className="poster-cta";a.href=serviceHref(item);a.textContent=item.applyEnabled?"अभी आवेदन करें  →":"सेवा की जानकारी लें  →";
   c.append(top,icon,h,h2,p,a);
   const art=document.createElement("div");art.className="poster-art";art.setAttribute("aria-hidden","true");
-  const ai=document.createElement("span");ai.className="poster-art-icon";ai.textContent=item.icon||"✦";
+  const ai=createServiceIcon(item,"poster-art-icon");
   const ac=document.createElement("span");ac.className="poster-art-caption";ac.textContent="RAHUL COMPUTER'S";art.append(ai,ac);
   s.append(c,art);return s;
  });
