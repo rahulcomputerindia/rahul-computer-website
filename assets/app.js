@@ -68,26 +68,36 @@ loadActivePublicServices().then(items=>{renderDynamicServices(items);setupPoster
 const posterTrack=document.getElementById("posterTrack"),posterDots=document.getElementById("posterDots"),posterSlider=document.getElementById("posterSlider");
 let posterIndex=0,posterTimer=null,posterSlides=[];
 function showPoster(n){if(!posterSlides.length)return;posterIndex=(n+posterSlides.length)%posterSlides.length;posterTrack.style.transform="translateX(-"+posterIndex*100+"%)";posterDots.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===posterIndex));}
-function restartPosterTimer(){clearInterval(posterTimer);if(posterSlides.length>1)posterTimer=setInterval(()=>showPoster(posterIndex+1),7000);}
+function restartPosterTimer(){clearInterval(posterTimer);if(posterSlides.length>1)posterTimer=setInterval(()=>showPoster(posterIndex+1),5000);}
 function setupPosters(items){
  if(!posterTrack||!posterDots)return;
  const welcome=document.createElement("article");welcome.className="poster-slide poster-welcome";
  const wc=document.createElement("div");wc.className="poster-content";
- const wk=document.createElement("span");wk.className="poster-kicker";wk.textContent="RAHUL COMPUTER'S • DIGITAL SEVA";
- const wh=document.createElement("h1");wh.textContent="आपका हार्दिक स्वागत है!";
- const wh2=document.createElement("h2");wh2.textContent="आपकी डिजिटल जरूरतों का आसान समाधान";
+ const wk=document.createElement("span");wk.className="poster-kicker";wk.textContent="RAHUL COMPUTER'S  |  DIGITAL SEVA";
+ const wh=document.createElement("h1");wh.textContent="डिजिटल सेवाएँ, अब और भी आसान";
+ const wh2=document.createElement("h2");wh2.textContent="आपका स्वागत है RAHUL COMPUTER'S में";
  const wp=document.createElement("p");wp.textContent="ऑनलाइन आवेदन • दस्तावेज़ सहायता • आवेदन की स्थिति";
- const wa=document.createElement("a");wa.className="poster-cta";wa.href="#services";wa.textContent="उपलब्ध सेवाएँ देखें →";
- wc.append(wk,wh,wh2,wp,wa);const wm=document.createElement("div");wm.className="poster-side-mark";wm.textContent="RC";welcome.append(wc,wm);
+ const wa=document.createElement("a");wa.className="poster-cta";wa.href="#services";wa.textContent="सभी सेवाएँ देखें";
+ const wm=document.createElement("div");wm.className="poster-art";wm.setAttribute("aria-hidden","true");
+ const wmi=document.createElement("span");wmi.className="poster-art-icon";wmi.textContent="RC";
+ const wmc=document.createElement("span");wmc.className="poster-art-caption";wmc.textContent="YOUR DIGITAL SERVICE PARTNER";
+ wm.append(wmi,wmc);wc.append(wk,wh,wh2,wp,wa);welcome.append(wc,wm);
  const serviceSlides=items.filter(x=>x.status!=="Coming Soon").slice(0,7).map((item,i)=>{
   const s=document.createElement("article");s.className="poster-slide poster-service poster-theme-"+(i%4);
   const c=document.createElement("div");c.className="poster-content";
-  const k=document.createElement("span");k.className="poster-kicker";k.textContent="RAHUL COMPUTER'S • SERVICE SPOTLIGHT";
+  const top=document.createElement("div");top.className="poster-topline";
+  const k=document.createElement("span");k.className="poster-kicker";k.textContent="RAHUL COMPUTER'S  |  DIGITAL SERVICE";
+  const num=document.createElement("span");num.className="poster-number";num.textContent="0"+(i+1);top.append(k,num);
+  const icon=document.createElement("div");icon.className="poster-service-icon";icon.textContent=item.icon||"✦";
   const h=document.createElement("h1");h.textContent=item.name||"डिजिटल सेवा";
-  const h2=document.createElement("h2");h2.textContent=item.description||"आपकी सुविधा के लिए सेवा सहायता";
-  const p=document.createElement("p");p.textContent="आसान प्रक्रिया • व्यवस्थित आवेदन • स्थानीय सहायता";
-  const a=document.createElement("a");a.className="poster-cta";a.href=serviceHref(item);a.textContent=item.applyEnabled?"इस सेवा के लिए आवेदन करें →":"सेवा की जानकारी लें →";
-  c.append(k,h,h2,p,a);const m=document.createElement("div");m.className="poster-side-mark";m.textContent=item.icon||"RC";s.append(c,m);return s;
+  const h2=document.createElement("h2");h2.textContent=item.description||"आपकी सुविधा के लिए विश्वसनीय सेवा सहायता";
+  const p=document.createElement("p");p.textContent="सरल प्रक्रिया  •  स्पष्ट जानकारी  •  स्थानीय सहायता";
+  const a=document.createElement("a");a.className="poster-cta";a.href=serviceHref(item);a.textContent=item.applyEnabled?"अभी आवेदन करें  →":"सेवा की जानकारी लें  →";
+  c.append(top,icon,h,h2,p,a);
+  const art=document.createElement("div");art.className="poster-art";art.setAttribute("aria-hidden","true");
+  const ai=document.createElement("span");ai.className="poster-art-icon";ai.textContent=item.icon||"✦";
+  const ac=document.createElement("span");ac.className="poster-art-caption";ac.textContent="RAHUL COMPUTER'S";art.append(ai,ac);
+  s.append(c,art);return s;
  });
  posterSlides=[welcome,...serviceSlides];posterTrack.replaceChildren(...posterSlides);posterDots.replaceChildren();
  posterSlides.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","पोस्टर "+(i+1));b.addEventListener("click",()=>{showPoster(i);restartPosterTimer();});posterDots.appendChild(b);});
