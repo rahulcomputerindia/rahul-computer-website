@@ -87,11 +87,10 @@
  .poster-cta{font-size:12px;padding:10px 14px}
 }
 
-/* Unified colourful vector service icons */
-.service-icon-art{display:grid!important;place-items:center;flex:0 0 auto;width:46px;height:46px;padding:7px;border-radius:14px;background:var(--icon-bg,#e0f2fe)!important;color:var(--icon-fg,#075985);box-shadow:inset 0 0 0 1px #ffffffa8,0 3px 9px #183a6410;overflow:hidden}
-.service-icon-art svg{display:block;width:100%;height:100%;max-width:34px;max-height:34px;overflow:visible}
-.service-card .service-icon-art{width:48px;height:48px;margin-bottom:13px;padding:7px}
-.poster-service-icon.service-icon-art{width:50px;height:50px;margin:0 0 10px;padding:7px;border:1px solid #ffffff9c;background:var(--icon-bg)!important;box-shadow:0 8px 20px #061b3b20}
-.poster-art .poster-art-icon.service-icon-art{width:clamp(94px,13vw,142px);height:clamp(94px,13vw,142px);padding:16px;border:2px solid #ffffffa8;background:#ffffffed!important;box-shadow:0 12px 30px #071d3b35;rotate:8deg}
-.poster-art .poster-art-icon svg{max-width:100%;max-height:100%}
-@media(max-width:650px){.service-card .service-icon-art{width:42px;height:42px;padding:6px;margin-bottom:10px}.poster-service-icon.service-icon-art{width:40px;height:40px;padding:5px}.poster-art .poster-art-icon.service-icon-art{width:78px;height:78px;padding:12px}.poster-art{right:-24px;width:118px;height:118px}}
+
+/* Photo-real service artwork sprite */
+.service-icon-art.photo-service-icon{display:block!important;flex:0 0 auto;width:104px;height:82px;padding:0;border-radius:15px;background-color:#eaf3ff!important;background-repeat:no-repeat!important;background-size:400% 400%!important;background-origin:border-box;box-shadow:0 5px 15px #183a6424,inset 0 0 0 1px #ffffffaa;overflow:hidden}
+.service-card .service-icon-art.photo-service-icon{width:112px;height:88px;margin:0 0 13px}
+.poster-service-icon.service-icon-art.photo-service-icon{width:108px;height:86px;margin:0 0 12px;border:2px solid #ffffffb8;border-radius:16px;box-shadow:0 10px 25px #061b3b35}
+.poster-art .poster-art-icon.photo-service-icon{width:clamp(110px,14vw,158px);height:clamp(105px,13vw,145px);padding:0;border:3px solid #ffffffed;border-radius:20px;background-color:#fff!important;box-shadow:0 14px 32px #071d3b45;rotate:8deg}
+@media(max-width:650px){.service-card .service-icon-art.photo-service-icon{width:94px;height:74px;margin-bottom:10px}.poster-service-icon.service-icon-art.photo-service-icon{width:88px;height:70px}.poster-art .poster-art-icon.photo-service-icon{width:86px;height:82px}}
