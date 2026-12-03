@@ -68,7 +68,7 @@ loadActivePublicServices().then(items=>{renderDynamicServices(items);setupPoster
 const posterTrack=document.getElementById("posterTrack"),posterDots=document.getElementById("posterDots"),posterSlider=document.getElementById("posterSlider");
 let posterIndex=0,posterTimer=null,posterSlides=[];
 function showPoster(n){if(!posterSlides.length)return;posterIndex=(n+posterSlides.length)%posterSlides.length;posterTrack.style.transform="translateX(-"+posterIndex*100+"%)";posterDots.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===posterIndex));}
-function restartPosterTimer(){clearInterval(posterTimer);if(posterSlides.length>1)posterTimer=setInterval(()=>showPoster(posterIndex+1),5000);}
+function restartPosterTimer(){clearInterval(posterTimer);if(posterSlides.length>1)posterTimer=setInterval(()=>showPoster(posterIndex+1),8000);}
 function setupPosters(items){
  if(!posterTrack||!posterDots)return;
  const welcome=document.createElement("article");welcome.className="poster-slide poster-welcome";
@@ -93,8 +93,6 @@ function setupPosters(items){
  posterSlides.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","पोस्टर "+(i+1));b.addEventListener("click",()=>{showPoster(i);restartPosterTimer();});posterDots.appendChild(b);});
  showPoster(0);restartPosterTimer();
 }
-document.getElementById("posterPrev")?.addEventListener("click",()=>{showPoster(posterIndex-1);restartPosterTimer();});
-document.getElementById("posterNext")?.addEventListener("click",()=>{showPoster(posterIndex+1);restartPosterTimer();});
 posterSlider?.addEventListener("mouseenter",()=>clearInterval(posterTimer));posterSlider?.addEventListener("mouseleave",restartPosterTimer);
 let posterTouchX=0;posterSlider?.addEventListener("touchstart",e=>{posterTouchX=e.changedTouches[0].screenX;},{passive:true});
 posterSlider?.addEventListener("touchend",e=>{const dx=e.changedTouches[0].screenX-posterTouchX;if(Math.abs(dx)>45){showPoster(posterIndex+(dx<0?1:-1));restartPosterTimer();}},{passive:true});
