@@ -1143,6 +1143,9 @@ function showApplicationDetails(record){
   ['गाँव',d.village],
   ['सेवा का नाम',d.service],
   ['आवेदन स्थिति',d.status||'Pending'],
+  ['दस्तावेज़ भेजने का माध्यम',d.documentDeliveryMethod],
+  ['दस्तावेज़ प्राप्ति स्थिति',d.documentSubmissionStatus],
+  ['आवश्यक दस्तावेज़',d.requiredDocuments],
   ['Customer UID',d.ownerUid],
   ['आवेदन की तारीख',d.createdAt],
   ['अंतिम अपडेट',d.updatedAt]
@@ -1150,9 +1153,30 @@ function showApplicationDetails(record){
 
  basicDetails.forEach(([label,value])=>addDetailItem(content,label,value));
 
+ if(d.documentDeliveryMethod==='WhatsApp'){
+  addDetailItem(content,'दस्तावेज़ प्राप्ति निर्देश','ग्राहक को Tracking ID वाले WhatsApp संदेश में आवश्यक दस्तावेज़ स्वयं भेजने हैं। WhatsApp पर प्राप्त फाइलें Admin Panel में अपने-आप अपलोड नहीं होतीं।');
+  if(d.mobile){
+   const wa=document.createElement('a');
+   const phone=String(d.mobile).replace(/\D/g,'');
+   wa.href='https://wa.me/91'+phone;
+   wa.target='_blank';
+   wa.rel='noopener noreferrer';
+   wa.textContent='ग्राहक की WhatsApp चैट खोलें';
+   wa.style.display='inline-block';
+   wa.style.margin='8px 0 14px';
+   wa.style.padding='10px 14px';
+   wa.style.background='#16a34a';
+   wa.style.color='#fff';
+   wa.style.borderRadius='8px';
+   wa.style.fontWeight='700';
+   content.appendChild(wa);
+  }
+ }
+
  const ignored=[
   'customerName','mobile','village','service','trackingId',
-  'status','ownerUid','createdAt','updatedAt'
+  'status','documentDeliveryMethod','documentSubmissionStatus','requiredDocuments',
+  'ownerUid','createdAt','updatedAt'
  ];
 
  Object.keys(d).forEach(key=>{
