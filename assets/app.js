@@ -50,35 +50,13 @@ function renderDynamicServices(items){
   }else items.forEach(item=>grid.appendChild(makeServiceCard(item)));
   filterCards();
  }
- if(popularGrid){
-  popularGrid.replaceChildren();
-  const popular=items.filter(item=>item.status!=="Coming Soon").slice(0,4);
-  if(!popular.length){
-   const note=document.createElement("div");
-   note.className="quick-loading";
-   note.textContent="लोकप्रिय सेवाएँ जल्द यहाँ दिखाई देंगी।";
-   popularGrid.appendChild(note);
-  }else popular.forEach(item=>{
-   const link=document.createElement("a");
-   link.className="quick";
-   link.href=serviceHref(item);
-   const icon=document.createElement("i");
-   icon.textContent=item.icon||"📌";
-   const label=document.createElement("span");
-   label.append(document.createTextNode(item.name||"सेवा"));
-   const small=document.createElement("small");
-   small.textContent=item.applyEnabled?"ऑनलाइन आवेदन":"सेवा जानकारी";
-   label.appendChild(small);
-   link.append(icon,label);
-   popularGrid.appendChild(link);
-  });
- }
+
 }
 search?.addEventListener('input',filterCards);
 
 loadActivePublicServices().then(items=>{renderDynamicServices(items);setupPosters(items);}).catch(error=>{
  console.error("Public service catalogue could not be loaded:",error);
- [grid,popularGrid].filter(Boolean).forEach(target=>{
+ [grid].filter(Boolean).forEach(target=>{
   target.replaceChildren();
   const note=document.createElement("p");
   note.className=target===grid?"empty-services":"quick-loading";
