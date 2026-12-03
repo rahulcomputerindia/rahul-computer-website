@@ -1216,7 +1216,7 @@ function showApplicationDetails(record){
   statusMsg.textContent='कृपया प्रतीक्षा करें...';
   try{
    await updateDoc(doc(db,'applications',record.id),{
-    status:newStatus,updatedAt:serverTimestamp()
+    status:newStatus
    });
    if(record.trackingId){
     await setDoc(doc(db,'tracking',record.trackingId),{
