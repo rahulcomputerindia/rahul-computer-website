@@ -1337,20 +1337,26 @@ function renderApplications(){
    statusBtn.disabled=true;
    statusBtn.textContent='Saving...';
 
+   let diagnosticStage='applications';
+
    try{
+    // Diagnostic step 1: update the application document
     await updateDoc(doc(db,'applications',id),{status:sel.value});
 
+    // Diagnostic step 2: mirror the status to the tracking document
     if(trackingId){
+     diagnosticStage='tracking';
      await setDoc(doc(db,'tracking',trackingId),{
       trackingId,status:sel.value,service:d.service,updatedAt:serverTimestamp()
      },{merge:true});
     }
 
-    alert('आवेदन की स्थिति अपडेट हो गई।');
+    alert('आवेदन और Tracking की स्थिति सफलतापूर्वक अपडेट हो गई।');
     await loadAll();
 
    }catch(err){
-    alert('Status अपडेट नहीं हुआ: '+err.message);
+    console.error('STATUS DIAGNOSTIC:',diagnosticStage,err);
+    alert('समस्या यहाँ आई: '+diagnosticStage+'\nError: '+err.message);
     statusBtn.disabled=false;
     statusBtn.textContent='Save';
    }
