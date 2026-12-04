@@ -155,7 +155,9 @@ function render(){
   featuredGrid.replaceChildren();
   featured.forEach(s=>featuredGrid.appendChild(makeServiceCard(s,true)));
  }
+ const featuredIds=new Set(featured.map(s=>s.id||s.name));
  const filtered=catalogue.filter(s=>
+  !featuredIds.has(s.id||s.name)&&
   (category==="all"||s.category===category)&&
   [s.icon,s.name,s.category,s.description,s.status].join(" ").toLowerCase().includes(q)
  );
