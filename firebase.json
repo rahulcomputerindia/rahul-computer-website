@@ -1,6 +1,12 @@
 {
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", ".firebaserc", "**/.*", "**/node_modules/**", "README-HI.txt"]
+    "ignore": ["firebase.json", ".firebaserc", "**/.*", "**/node_modules/**", "README-HI.txt"],
+    "rewrites": [
+      {
+        "source": "/",
+        "destination": "/index.html"
+      }
+    ]
   }
 }
