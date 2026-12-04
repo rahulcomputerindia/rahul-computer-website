@@ -1,4 +1,4 @@
-import { loadActivePublicServices } from "./service-catalogue.js";
+import { loadActivePublicServices } from "./service-catalogue.js";\nimport { makeServiceIllustration } from "./service-icons.js";
 
 document.getElementById('menu')?.addEventListener('click',()=>document.getElementById('links')?.classList.toggle('open'));
 
@@ -32,7 +32,7 @@ function renderDynamicServices(items){
   card.dataset.cat=item.category||"";
   const icon=document.createElement("div");
   icon.className="service-icon";
-  icon.textContent=item.icon||"📌";
+  icon.appendChild(makeServiceIllustration(item.name||"सेवा"));
   const title=document.createElement("h3");
   title.textContent=item.name||"सेवा";
   const desc=document.createElement("p");
