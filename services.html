@@ -88,6 +88,10 @@ footer{background:#073b75;color:white;text-align:center;padding:20px;font-size:1
 <main class="wrap">
 <input class="search" id="search" placeholder="🔍 सेवा खोजें..." aria-label="डिजिटल सेवा खोजें">
 
+<section id="featuredServicesSection" class="featured-services-panel" hidden>
+ <div class="featured-services-heading"><div><span>⭐ RAHUL COMPUTER'S</span><h2>हमारी प्रमुख सेवाएँ</h2><p>आपकी सुविधा के लिए चुनी गई खास सेवाएँ</p></div><b>TOP SERVICES</b></div>
+ <div class="grid" id="featuredServiceGrid"></div>
+</section>
 <div class="filters" id="filters">
 <button class="chip active" data-cat="all">सभी सेवाएँ</button>
 <button class="chip" data-cat="पहचान">पहचान</button>
@@ -124,8 +128,33 @@ const grid=document.getElementById("services");
 let category="all";
 let catalogue=[];
 
+function makeServiceCard(s,isFeatured=false){
+ const card=document.createElement("article");
+ card.className=isFeatured?"card featured-service-card":"card";
+ const icon=createServiceIcon(s,"icon");
+ const h=document.createElement("h3");h.textContent=s.name||"सेवा";
+ const p=document.createElement("p");p.textContent=s.description||"सेवा संबंधी सहायता";
+ const fee=document.createElement("div");fee.className="fee";fee.textContent="शुल्क: संपर्क करें";
+ const status=document.createElement("div");status.className="status";
+ status.textContent=s.status==="Coming Soon"?"⏳ Coming Soon":(s.route?"⚙️ Automatic Tool":"ℹ️ उपलब्धता की पुष्टि जरूरी");
+ const a=document.createElement("a");
+ if(s.status==="Coming Soon"){a.textContent="जल्द उपलब्ध होगा";a.href="#";a.className="disabled";}
+ else if(s.route){a.textContent="टूल खोलें →";a.href=s.route;}
+ else if(s.applyEnabled){a.textContent="आवेदन करें →";a.href="apply.html?service="+encodeURIComponent(s.name);}
+ else{a.textContent="WhatsApp पर जानकारी लें";a.href="https://wa.me/919752039020?text="+encodeURIComponent("नमस्ते, मुझे "+s.name+" के बारे में जानकारी चाहिए।");}
+ card.append(icon,h,p,fee,status,a);
+ return card;
+}
 function render(){
  const q=document.getElementById("search").value.trim().toLowerCase();
+ const featured=catalogue.filter(s=>Number(s.featuredOrder)>0).sort((a,b)=>Number(a.featuredOrder)-Number(b.featuredOrder)).slice(0,15);
+ const featuredGrid=document.getElementById("featuredServiceGrid");
+ const featuredSection=document.getElementById("featuredServicesSection");
+ if(featuredGrid&&featuredSection){
+  featuredSection.hidden=!featured.length;
+  featuredGrid.replaceChildren();
+  featured.forEach(s=>featuredGrid.appendChild(makeServiceCard(s,true)));
+ }
  const filtered=catalogue.filter(s=>
   (category==="all"||s.category===category)&&
   [s.icon,s.name,s.category,s.description,s.status].join(" ").toLowerCase().includes(q)
@@ -135,38 +164,7 @@ function render(){
   grid.innerHTML='<div class="empty">कोई सक्रिय सेवा नहीं मिली।</div>';
   return;
  }
- filtered.forEach(s=>{
-  const card=document.createElement("article");
-  card.className="card";
-  const icon=createServiceIcon(s,"icon");
-  const h=document.createElement("h3");
-  h.textContent=s.name||"सेवा";
-  const p=document.createElement("p");
-  p.textContent=s.description||"सेवा संबंधी सहायता";
-  const fee=document.createElement("div");
-  fee.className="fee";
-  fee.textContent="शुल्क: संपर्क करें";
-  const status=document.createElement("div");
-  status.className="status";
-  status.textContent=s.status==="Coming Soon"?"⏳ Coming Soon":(s.route?"⚙️ Automatic Tool":"ℹ️ उपलब्धता की पुष्टि जरूरी");
-  const a=document.createElement("a");
-  if(s.status==="Coming Soon"){
-   a.textContent="जल्द उपलब्ध होगा";
-   a.href="#";
-   a.className="disabled";
-  }else if(s.route){
-   a.textContent="टूल खोलें →";
-   a.href=s.route;
-  }else if(s.applyEnabled){
-   a.textContent="आवेदन करें →";
-   a.href="apply.html?service="+encodeURIComponent(s.name);
-  }else{
-   a.textContent="WhatsApp पर जानकारी लें";
-   a.href="https://wa.me/919752039020?text="+encodeURIComponent("नमस्ते, मुझे "+s.name+" के बारे में जानकारी चाहिए।");
-  }
-  card.append(icon,h,p,fee,status,a);
-  grid.appendChild(card);
- });
+ filtered.forEach(s=>grid.appendChild(makeServiceCard(s)));
 }
 
 document.querySelectorAll(".chip").forEach(b=>{
