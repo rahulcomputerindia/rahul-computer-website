@@ -14,7 +14,7 @@ function serviceHref(item){
 }
 function filterCards(){
  const q=(search?.value||"").trim().toLowerCase();
- document.querySelectorAll('.service-card').forEach(card=>{
+ document.querySelectorAll('#serviceGrid .service-card').forEach(card=>{
   card.style.display=card.innerText.toLowerCase().includes(q)?'':'none';
  });
 }
@@ -38,6 +38,19 @@ function makeServiceCard(item){
  card.append(icon,title,desc,link);
  return card;
 }
+function renderFeaturedServices(items){
+ const target=document.getElementById("featuredServiceGrid");
+ const section=document.getElementById("featuredServicesSection");
+ if(!target||!section)return;
+ const featured=items.filter(item=>Number(item.featuredOrder)>0).sort((a,b)=>Number(a.featuredOrder)-Number(b.featuredOrder)).slice(0,15);
+ target.replaceChildren();
+ section.hidden=!featured.length;
+ featured.forEach(item=>{
+  const card=makeServiceCard(item);
+  card.classList.add("featured-service-card");
+  target.appendChild(card);
+ });
+}
 function renderDynamicServices(items){
  if(grid){
   grid.replaceChildren();
@@ -49,7 +62,7 @@ function renderDynamicServices(items){
   }else items.forEach(item=>grid.appendChild(makeServiceCard(item)));
   filterCards();
  }
-
+ renderFeaturedServices(items);
 }
 search?.addEventListener('input',filterCards);
 
