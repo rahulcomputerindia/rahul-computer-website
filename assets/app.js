@@ -1,9 +1,10 @@
 import { loadActivePublicServices } from "./service-catalogue.js";
-import { makeServiceIllustration } from "./service-icons.js";
+import { createServiceIcon } from "./service-icons.js";
 
 document.getElementById('menu')?.addEventListener('click',()=>document.getElementById('links')?.classList.toggle('open'));
 
 const grid=document.getElementById('serviceGrid');
+
 const search=document.getElementById('search');
 
 function serviceHref(item){
@@ -17,42 +18,90 @@ function filterCards(){
   card.style.display=card.innerText.toLowerCase().includes(q)?'':'none';
  });
 }
-function renderDynamicServices(items){
- if(!grid)return;
- grid.replaceChildren();
- if(!items.length){
-  const note=document.createElement("p");
-  note.className="empty-services";
-  note.textContent="फिलहाल कोई सक्रिय सेवा उपलब्ध नहीं है। कृपया बाद में देखें या हमसे संपर्क करें।";
-  grid.appendChild(note);
-  return;
+function makeServiceCard(item){
+ const card=document.createElement("article");
+ card.className="service-card";
+ card.dataset.cat=item.category||"";
+ const icon=createServiceIcon(item,"service-icon");
+ const title=document.createElement("h3");
+ title.textContent=item.name||"सेवा";
+ const desc=document.createElement("p");
+ desc.textContent=item.description||"सेवा संबंधी सहायता";
+ const link=document.createElement("a");
+ link.href=serviceHref(item);
+ link.textContent=item.status==="Coming Soon"?"जल्द उपलब्ध होगा":(item.route?"टूल खोलें →":(item.applyEnabled?"आवेदन करें →":"जानकारी लें →"));
+ if(item.status==="Coming Soon"){
+  link.href="#";
+  link.classList.add("disabled");
+  link.addEventListener("click",e=>e.preventDefault());
  }
- items.forEach(item=>{
-  const card=document.createElement("article");
-  card.className="service-card";
-  card.dataset.cat=item.category||"";
-  const icon=document.createElement("div");
-  icon.className="service-icon";
-  icon.appendChild(makeServiceIllustration(item.name||"सेवा"));
-  const title=document.createElement("h3");
-  title.textContent=item.name||"सेवा";
-  const desc=document.createElement("p");
-  desc.textContent=item.description||"सेवा संबंधी सहायता";
-  const link=document.createElement("a");
-  link.href=serviceHref(item);
-  link.textContent=item.status==="Coming Soon"?"जल्द उपलब्ध होगा":(item.route?"टूल खोलें →":(item.applyEnabled?"आवेदन करें →":"जानकारी लें →"));
-  if(item.status==="Coming Soon"){
-   link.href="#";
-   link.addEventListener("click",e=>e.preventDefault());
-  }
-  card.append(icon,title,desc,link);
-  grid.appendChild(card);
- });
- filterCards();
+ card.append(icon,title,desc,link);
+ return card;
+}
+function renderDynamicServices(items){
+ if(grid){
+  grid.replaceChildren();
+  if(!items.length){
+   const note=document.createElement("p");
+   note.className="empty-services";
+   note.textContent="फिलहाल कोई सक्रिय सेवा उपलब्ध नहीं है। कृपया बाद में देखें या हमसे संपर्क करें।";
+   grid.appendChild(note);
+  }else items.forEach(item=>grid.appendChild(makeServiceCard(item)));
+  filterCards();
+ }
+
 }
 search?.addEventListener('input',filterCards);
 
-loadActivePublicServices().then(renderDynamicServices).catch(error=>{
- console.warn("Public catalogue unavailable; built-in homepage cards remain visible.",error);
- filterCards();
+loadActivePublicServices().then(items=>{renderDynamicServices(items);setupPosters(items);}).catch(error=>{
+ console.error("Public service catalogue could not be loaded:",error);
+ [grid].filter(Boolean).forEach(target=>{
+  target.replaceChildren();
+  const note=document.createElement("p");
+  note.className=target===grid?"empty-services":"quick-loading";
+  note.textContent="सेवाओं की सूची लोड नहीं हो सकी। कृपया पेज दोबारा खोलें।";
+  target.appendChild(note);
+ });
 });
+
+const posterTrack=document.getElementById("posterTrack"),posterDots=document.getElementById("posterDots"),posterSlider=document.getElementById("posterSlider");
+let posterIndex=0,posterTimer=null,posterSlides=[];
+function showPoster(n){if(!posterSlides.length)return;posterIndex=(n+posterSlides.length)%posterSlides.length;posterTrack.style.transform="translateX(-"+posterIndex*100+"%)";posterDots.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===posterIndex));}
+function restartPosterTimer(){clearInterval(posterTimer);if(posterSlides.length>1)posterTimer=setInterval(()=>showPoster(posterIndex+1),5000);}
+function setupPosters(items){
+ if(!posterTrack||!posterDots)return;
+ const welcome=document.createElement("article");welcome.className="poster-slide poster-welcome";
+ const wc=document.createElement("div");wc.className="poster-content";
+ const wk=document.createElement("span");wk.className="poster-kicker";wk.textContent="RAHUL COMPUTER'S  |  DIGITAL SEVA";
+ const wh=document.createElement("h1");wh.textContent="डिजिटल सेवाएँ, अब और भी आसान";
+ const wh2=document.createElement("h2");wh2.textContent="आपका स्वागत है RAHUL COMPUTER'S में";
+ const wp=document.createElement("p");wp.textContent="ऑनलाइन आवेदन • दस्तावेज़ सहायता • आवेदन की स्थिति";
+ const wa=document.createElement("a");wa.className="poster-cta";wa.href="#services";wa.textContent="सभी सेवाएँ देखें";
+ const wm=document.createElement("div");wm.className="poster-art";wm.setAttribute("aria-hidden","true");
+ const wmi=document.createElement("span");wmi.className="poster-art-icon";wmi.textContent="RC";
+ const wmc=document.createElement("span");wmc.className="poster-art-caption";wmc.textContent="YOUR DIGITAL SERVICE PARTNER";
+ wm.append(wmi,wmc);wc.append(wk,wh,wh2,wp,wa);welcome.append(wc,wm);
+ const serviceSlides=items.filter(x=>x.status!=="Coming Soon").slice(0,7).map((item,i)=>{
+  const s=document.createElement("article");s.className="poster-slide poster-service poster-theme-"+(i%4);
+  const c=document.createElement("div");c.className="poster-content";
+  const top=document.createElement("div");top.className="poster-topline";
+  const k=document.createElement("span");k.className="poster-kicker";k.textContent="RAHUL COMPUTER'S  |  DIGITAL SERVICE";
+  const num=document.createElement("span");num.className="poster-number";num.textContent="0"+(i+1);top.append(k,num);
+  const icon=createServiceIcon(item,"poster-service-icon");
+  const h=document.createElement("h1");h.textContent=item.name||"डिजिटल सेवा";
+  const h2=document.createElement("h2");h2.textContent=item.description||"आपकी सुविधा के लिए विश्वसनीय सेवा सहायता";
+  const p=document.createElement("p");p.textContent="सरल प्रक्रिया  •  स्पष्ट जानकारी  •  स्थानीय सहायता";
+  const a=document.createElement("a");a.className="poster-cta";a.href=serviceHref(item);a.textContent=item.applyEnabled?"अभी आवेदन करें  →":"सेवा की जानकारी लें  →";
+  c.append(top,icon,h,h2,p,a);
+  const art=document.createElement("div");art.className="poster-art";art.setAttribute("aria-hidden","true");
+  const ai=createServiceIcon(item,"poster-art-icon");
+  const ac=document.createElement("span");ac.className="poster-art-caption";ac.textContent="RAHUL COMPUTER'S";art.append(ai,ac);
+  s.append(c,art);return s;
+ });
+ posterSlides=[welcome,...serviceSlides];posterTrack.replaceChildren(...posterSlides);posterDots.replaceChildren();
+ posterSlides.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","पोस्टर "+(i+1));b.addEventListener("click",()=>{showPoster(i);restartPosterTimer();});posterDots.appendChild(b);});
+ showPoster(0);restartPosterTimer();
+}
+posterSlider?.addEventListener("mouseenter",()=>clearInterval(posterTimer));posterSlider?.addEventListener("mouseleave",restartPosterTimer);
+let posterTouchX=0;posterSlider?.addEventListener("touchstart",e=>{posterTouchX=e.changedTouches[0].screenX;},{passive:true});
+posterSlider?.addEventListener("touchend",e=>{const dx=e.changedTouches[0].screenX-posterTouchX;if(Math.abs(dx)>45){showPoster(posterIndex+(dx<0?1:-1));restartPosterTimer();}},{passive:true});
