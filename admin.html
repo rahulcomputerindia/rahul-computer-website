@@ -1214,11 +1214,15 @@ function showApplicationDetails(record){
   statusSave.disabled=true;
   statusSave.textContent='सेव हो रहा है...';
   statusMsg.textContent='कृपया प्रतीक्षा करें...';
+  let diagnosticStage='applications';
   try{
+   // Diagnostic step 1: update the application document
    await updateDoc(doc(db,'applications',record.id),{
     status:newStatus
    });
+   // Diagnostic step 2: mirror the status to the tracking document
    if(record.trackingId){
+    diagnosticStage='tracking';
     await setDoc(doc(db,'tracking',record.trackingId),{
      trackingId:record.trackingId,status:newStatus,service:d.service||'',
      updatedAt:serverTimestamp()
@@ -1231,9 +1235,10 @@ function showApplicationDetails(record){
     $('detailsStatusMsg').textContent='आवेदन की स्थिति सफलतापूर्वक '+newStatus+' कर दी गई।';
    }
   }catch(err){
+   console.error('DETAILS STATUS DIAGNOSTIC:',diagnosticStage,err);
    statusSave.disabled=false;
    statusSave.textContent='दोबारा प्रयास करें';
-   statusMsg.textContent='अपडेट नहीं हुआ: '+err.message;
+   statusMsg.textContent='समस्या यहाँ आई: '+diagnosticStage+' | Error: '+err.message;
   }
  };
 
@@ -1337,20 +1342,26 @@ function renderApplications(){
    statusBtn.disabled=true;
    statusBtn.textContent='Saving...';
 
+   let diagnosticStage='applications';
+
    try{
+    // Diagnostic step 1: update the application document
     await updateDoc(doc(db,'applications',id),{status:sel.value});
 
+    // Diagnostic step 2: mirror the status to the tracking document
     if(trackingId){
+     diagnosticStage='tracking';
      await setDoc(doc(db,'tracking',trackingId),{
       trackingId,status:sel.value,service:d.service,updatedAt:serverTimestamp()
      },{merge:true});
     }
 
-    alert('आवेदन की स्थिति अपडेट हो गई।');
+    alert('आवेदन और Tracking की स्थिति सफलतापूर्वक अपडेट हो गई।');
     await loadAll();
 
    }catch(err){
-    alert('Status अपडेट नहीं हुआ: '+err.message);
+    console.error('STATUS DIAGNOSTIC:',diagnosticStage,err);
+    alert('समस्या यहाँ आई: '+diagnosticStage+'\nError: '+err.message);
     statusBtn.disabled=false;
     statusBtn.textContent='Save';
    }
