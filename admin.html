@@ -506,6 +506,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
   <p class="muted">यह सूची Home, सभी सेवाएँ और आवेदन फॉर्म से जुड़ी है। शुल्क प्रबंधन अलग रहेगा। आवेदन विकल्प केवल पहले से तैयार फॉर्म वाली सेवाओं के लिए सक्रिय करें।</p>
   <button class="btn outline" id="seedDefaultCatalogue" type="button">＋ शुरुआती 47 सेवाएँ जोड़ें</button>
   <p id="catalogueMsg" class="help">पहली बार उपयोग पर शुरुआती सूची जोड़ें। पहले से मौजूद रिकॉर्ड सुरक्षित रहेंगे।</p>
+  <p class="history-note">⭐ किसी सेवा को ग्राहक वेबसाइट पर सबसे ऊपर दिखाने के लिए उसकी पंक्ति में <b>सबसे ऊपर दिखाएँ</b> दबाएँ। Home और सभी सेवाएँ पेज पर क्रम अपने-आप बदल जाएगा।</p>
   <form id="publicServiceForm" class="admin-form" style="margin-top:14px">
    <input id="publicServiceId" type="hidden">
    <div class="field"><label>सेवा का नाम</label><input id="publicServiceName" required maxlength="80" placeholder="जैसे PAN Card"></div>
@@ -889,6 +890,27 @@ async function loadPublicCatalogue(){
   const active=document.createElement('td');active.textContent=item.active?'हाँ':'नहीं';tr.appendChild(active);
   const applyCell=document.createElement('td');applyCell.textContent=item.applyEnabled?'हाँ':'नहीं';tr.appendChild(applyCell);
   const actions=document.createElement('td');
+  const top=document.createElement('button');top.type='button';top.className='small-btn paid-btn';top.textContent=Number(item.sortOrder)===1?'⭐ सबसे ऊपर':'⬆ सबसे ऊपर दिखाएँ';
+  top.disabled=Number(item.sortOrder)===1;
+  top.addEventListener('click',async()=>{
+   if(!item.active){alert('पहले इस सेवा को Active करें, तभी ग्राहक वेबसाइट पर दिखेगी।');return;}
+   top.disabled=true;
+   top.textContent='क्रम बदल रहा है...';
+   try{
+    const reordered=[item,...items.filter(x=>x.id!==item.id)];
+    const batch=writeBatch(db);
+    reordered.forEach((entry,index)=>{
+     batch.update(doc(db,'publicServices',entry.id),{sortOrder:index+1,updatedAt:serverTimestamp()});
+    });
+    await batch.commit();
+    $('catalogueMsg').textContent='⭐ '+(item.name||'सेवा')+' अब ग्राहक वेबसाइट पर सबसे ऊपर दिखाई देगी।';
+    await loadPublicCatalogue();
+   }catch(err){
+    $('catalogueMsg').textContent='क्रम नहीं बदल सका: '+err.message;
+    top.disabled=false;
+    top.textContent='⬆ सबसे ऊपर दिखाएँ';
+   }
+  });
   const edit=document.createElement('button');edit.type='button';edit.className='small-btn neutral-btn';edit.textContent='Edit';
   edit.addEventListener('click',()=>{
    $('publicServiceId').value=item.id;
@@ -913,7 +935,7 @@ async function loadPublicCatalogue(){
     await loadPublicCatalogue();
    }catch(err){alert('सेवा नहीं हट सकी: '+err.message);del.disabled=false;}
   });
-  actions.append(edit,del);tr.appendChild(actions);body.appendChild(tr);
+  actions.append(top,edit,del);tr.appendChild(actions);body.appendChild(tr);
  });
 }
 
