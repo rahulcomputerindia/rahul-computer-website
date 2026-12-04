@@ -52,14 +52,16 @@ function renderFeaturedServices(items){
  });
 }
 function renderDynamicServices(items){
+ const featuredIds=new Set(items.filter(item=>Number(item.featuredOrder)>0).sort((a,b)=>Number(a.featuredOrder)-Number(b.featuredOrder)).slice(0,15).map(item=>item.id||item.name));
+ const regularItems=items.filter(item=>!featuredIds.has(item.id||item.name));
  if(grid){
   grid.replaceChildren();
-  if(!items.length){
+  if(!regularItems.length){
    const note=document.createElement("p");
    note.className="empty-services";
-   note.textContent="फिलहाल कोई सक्रिय सेवा उपलब्ध नहीं है। कृपया बाद में देखें या हमसे संपर्क करें।";
+   note.textContent="अन्य सेवाएँ देखने के लिए सभी सेवाएँ पेज खोलें।";
    grid.appendChild(note);
-  }else items.forEach(item=>grid.appendChild(makeServiceCard(item)));
+  }else regularItems.forEach(item=>grid.appendChild(makeServiceCard(item)));
   filterCards();
  }
  renderFeaturedServices(items);
