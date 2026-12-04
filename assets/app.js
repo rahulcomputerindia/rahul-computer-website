@@ -1,4 +1,5 @@
-import { loadActivePublicServices } from "./service-catalogue.js";\nimport { makeServiceIllustration } from "./service-icons.js";
+import { loadActivePublicServices } from "./service-catalogue.js";
+import { makeServiceIllustration } from "./service-icons.js";
 
 document.getElementById('menu')?.addEventListener('click',()=>document.getElementById('links')?.classList.toggle('open'));
 
