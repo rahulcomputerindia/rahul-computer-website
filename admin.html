@@ -506,7 +506,17 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
   <p class="muted">यह सूची Home, सभी सेवाएँ और आवेदन फॉर्म से जुड़ी है। शुल्क प्रबंधन अलग रहेगा। आवेदन विकल्प केवल पहले से तैयार फॉर्म वाली सेवाओं के लिए सक्रिय करें।</p>
   <button class="btn outline" id="seedDefaultCatalogue" type="button">＋ शुरुआती 47 सेवाएँ जोड़ें</button>
   <p id="catalogueMsg" class="help">पहली बार उपयोग पर शुरुआती सूची जोड़ें। पहले से मौजूद रिकॉर्ड सुरक्षित रहेंगे।</p>
-  <p class="history-note">⭐ किसी सेवा को ग्राहक वेबसाइट पर सबसे ऊपर दिखाने के लिए उसकी पंक्ति में <b>सबसे ऊपर दिखाएँ</b> दबाएँ। Home और सभी सेवाएँ पेज पर क्रम अपने-आप बदल जाएगा।</p>
+  <p class="history-note">⭐ यहाँ से आप ग्राहक वेबसाइट के Home Page पर एक साथ अधिकतम 15 पसंदीदा सेवाएँ चुनकर दिखा सकते हैं। उनका क्रम भी बदल सकते हैं।</p>
+  <div class="admin-box" style="border:2px solid #bfdbfe;background:#f8fbff">
+   <h3 style="margin-top:0">🌟 Home Page की प्रमुख सेवाएँ (अधिकतम 15)</h3>
+   <p class="muted">नीचे से Active सेवा चुनें और जोड़ें। चुनी हुई सेवाएँ Home Page और सभी सेवाएँ पेज पर सबसे ऊपर अलग आकर्षक सेक्शन में दिखेंगी।</p>
+   <div class="toolbar" style="margin:12px 0">
+    <select id="featuredServicePicker" class="filter-select" style="max-width:420px;flex:1;min-width:190px"><option value="">सेवा चुनें...</option></select>
+    <button class="btn" id="addFeaturedService" type="button">＋ प्रमुख सेवाओं में जोड़ें</button>
+   </div>
+   <p id="featuredServiceMsg" class="help" aria-live="polite"></p>
+   <div id="featuredServiceList" style="display:grid;gap:9px"></div>
+  </div>
   <form id="publicServiceForm" class="admin-form" style="margin-top:14px">
    <input id="publicServiceId" type="hidden">
    <div class="field"><label>सेवा का नाम</label><input id="publicServiceName" required maxlength="80" placeholder="जैसे PAN Card"></div>
@@ -714,6 +724,8 @@ let serviceCharges={};
 let applicationRecords=[];
 let customerRecords=[];
 let paymentHistoryRecords=[];
+let publicCatalogueItems=[];
+let featuredServiceIds=[];
 
 function serviceDocId(name){
  return encodeURIComponent(name.trim());
@@ -871,12 +883,77 @@ function resetPublicServiceForm(){
 }
 $('resetPublicService').addEventListener('click',resetPublicServiceForm);
 
+function renderFeaturedServiceManager(){
+ const picker=$('featuredServicePicker');
+ const list=$('featuredServiceList');
+ if(!picker||!list)return;
+ const selected=new Set(featuredServiceIds);
+ picker.replaceChildren();
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='सेवा चुनें...';picker.appendChild(placeholder);
+ publicCatalogueItems.filter(x=>x.active===true&&!selected.has(x.id)).forEach(item=>{
+  const option=document.createElement('option');option.value=item.id;option.textContent=(item.icon||'📌')+' '+(item.name||'सेवा');picker.appendChild(option);
+ });
+ list.replaceChildren();
+ if(!featuredServiceIds.length){
+  const empty=document.createElement('p');empty.className='muted';empty.textContent='अभी कोई प्रमुख सेवा नहीं चुनी गई है। आप अधिकतम 15 सेवाएँ जोड़ सकते हैं।';list.appendChild(empty);return;
+ }
+ featuredServiceIds.forEach((id,index)=>{
+  const item=publicCatalogueItems.find(x=>x.id===id);
+  if(!item)return;
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid #dbeafe;border-radius:11px;background:#fff';
+  const label=document.createElement('strong');label.style.cssText='flex:1;min-width:150px';label.textContent=(index+1)+'. '+(item.icon||'📌')+' '+(item.name||'सेवा');
+  const up=document.createElement('button');up.type='button';up.className='small-btn neutral-btn';up.textContent='↑';up.disabled=index===0;
+  up.addEventListener('click',()=>changeFeaturedOrder(index,-1));
+  const down=document.createElement('button');down.type='button';down.className='small-btn neutral-btn';down.textContent='↓';down.disabled=index===featuredServiceIds.length-1;
+  down.addEventListener('click',()=>changeFeaturedOrder(index,1));
+  const remove=document.createElement('button');remove.type='button';remove.className='small-btn reject-btn';remove.textContent='हटाएँ';
+  remove.addEventListener('click',()=>{const next=featuredServiceIds.filter(x=>x!==id);saveFeaturedServiceOrder(next);});
+  row.append(label,up,down,remove);list.appendChild(row);
+ });
+}
+async function saveFeaturedServiceOrder(nextIds){
+ if(nextIds.length>15){$('featuredServiceMsg').textContent='अधिकतम 15 सेवाएँ ही चुनी जा सकती हैं।';return;}
+ const msg=$('featuredServiceMsg');
+ msg.textContent='प्रमुख सेवाओं का क्रम सेव हो रहा है...';
+ const batch=writeBatch(db);
+ publicCatalogueItems.forEach(item=>{
+  const pos=nextIds.indexOf(item.id);
+  const nextOrder=pos<0?0:pos+1;
+  if(Number(item.featuredOrder||0)!==nextOrder){
+   batch.update(doc(db,'publicServices',item.id),{featuredOrder:nextOrder,updatedAt:serverTimestamp()});
+  }
+ });
+ try{
+  await batch.commit();
+  featuredServiceIds=[...nextIds];
+  publicCatalogueItems=publicCatalogueItems.map(item=>({...item,featuredOrder:featuredServiceIds.indexOf(item.id)+1>0?featuredServiceIds.indexOf(item.id)+1:0}));
+  msg.textContent='✓ प्रमुख सेवाओं की सूची सेव हो गई। ग्राहक वेबसाइट पर बदलाव दिखेगा।';
+  renderFeaturedServiceManager();
+ }catch(err){msg.textContent='सेव नहीं हो सका: '+err.message;}
+}
+function changeFeaturedOrder(index,delta){
+ const next=[...featuredServiceIds];
+ const target=index+delta;
+ if(target<0||target>=next.length)return;
+ [next[index],next[target]]=[next[target],next[index]];
+ saveFeaturedServiceOrder(next);
+}
+$('addFeaturedService')?.addEventListener('click',()=>{
+ const id=$('featuredServicePicker').value;
+ if(!id)return;
+ if(featuredServiceIds.length>=15){$('featuredServiceMsg').textContent='अधिकतम 15 सेवाएँ ही जोड़ सकते हैं।';return;}
+ saveFeaturedServiceOrder([...featuredServiceIds,id]);
+});
 async function loadPublicCatalogue(){
  const body=$('publicServiceRows');
  body.innerHTML='<tr><td colspan="6">लोड हो रहा है...</td></tr>';
  const snap=await getDocs(collection(db,'publicServices'));
  const items=snap.docs.map(d=>({id:d.id,...d.data()}))
   .sort((a,b)=>(Number(a.sortOrder)||9999)-(Number(b.sortOrder)||9999)||String(a.name||'').localeCompare(String(b.name||''),'hi'));
+ publicCatalogueItems=items;
+ featuredServiceIds=items.filter(x=>Number(x.featuredOrder)>0).sort((a,b)=>Number(a.featuredOrder)-Number(b.featuredOrder)).map(x=>x.id);
+ renderFeaturedServiceManager();
  body.innerHTML='';
  if(!items.length){
   body.innerHTML='<tr><td colspan="6">अभी सूची खाली है। ऊपर दिए बटन से शुरुआती सेवाएँ जोड़ें।</td></tr>';
@@ -890,7 +967,7 @@ async function loadPublicCatalogue(){
   const active=document.createElement('td');active.textContent=item.active?'हाँ':'नहीं';tr.appendChild(active);
   const applyCell=document.createElement('td');applyCell.textContent=item.applyEnabled?'हाँ':'नहीं';tr.appendChild(applyCell);
   const actions=document.createElement('td');
-  const top=document.createElement('button');top.type='button';top.className='small-btn paid-btn';top.textContent=Number(item.sortOrder)===1?'⭐ सबसे ऊपर':'⬆ सबसे ऊपर दिखाएँ';
+  const top=document.createElement('button');top.type='button';top.className='small-btn paid-btn';top.textContent=Number(item.sortOrder)===1?'⭐ सामान्य सूची में पहला':'⬆ सामान्य सूची में ऊपर';
   top.disabled=Number(item.sortOrder)===1;
   top.addEventListener('click',async()=>{
    if(!item.active){alert('पहले इस सेवा को Active करें, तभी ग्राहक वेबसाइट पर दिखेगी।');return;}
@@ -908,7 +985,7 @@ async function loadPublicCatalogue(){
    }catch(err){
     $('catalogueMsg').textContent='क्रम नहीं बदल सका: '+err.message;
     top.disabled=false;
-    top.textContent='⬆ सबसे ऊपर दिखाएँ';
+    top.textContent='⬆ सामान्य सूची में ऊपर';
    }
   });
   const edit=document.createElement('button');edit.type='button';edit.className='small-btn neutral-btn';edit.textContent='Edit';
