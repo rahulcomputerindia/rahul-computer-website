@@ -94,3 +94,17 @@
 .poster-service-icon.service-icon-art.photo-service-icon{width:108px;height:86px;margin:0 0 12px;border:2px solid #ffffffb8;border-radius:16px;box-shadow:0 10px 25px #061b3b35}
 .poster-art .poster-art-icon.photo-service-icon{width:clamp(110px,14vw,158px);height:clamp(105px,13vw,145px);padding:0;border:3px solid #ffffffed;border-radius:20px;background-color:#fff!important;box-shadow:0 14px 32px #071d3b45;rotate:8deg}
 @media(max-width:650px){.service-card .service-icon-art.photo-service-icon{width:94px;height:74px;margin-bottom:10px}.poster-service-icon.service-icon-art.photo-service-icon{width:88px;height:70px}.poster-art .poster-art-icon.photo-service-icon{width:86px;height:82px}}
+
+/* Admin-selected featured services */
+.featured-services-panel{margin:0 0 25px;padding:20px;border:1px solid #bfdbfe;border-radius:20px;background:linear-gradient(135deg,#eff6ff,#fff 58%,#f0fdfa);box-shadow:0 10px 28px #123d7010}
+.featured-services-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.featured-services-heading span{font-size:11px;font-weight:800;letter-spacing:1px;color:#1762b5}
+.featured-services-heading h2{margin:4px 0;color:#103d7d;font-size:clamp(21px,3vw,28px)}
+.featured-services-heading p{margin:0;color:#64748b;font-size:13px}
+.featured-services-heading>b{padding:8px 12px;border-radius:30px;background:#dbeafe;color:#1d4ed8;font-size:11px;white-space:nowrap}
+.featured-services-panel .services-grid,.featured-services-panel .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.featured-service-card{position:relative;border:1px solid #bfdbfe!important;box-shadow:0 7px 20px #1d4ed814!important}
+.featured-service-card:before{content:"★ प्रमुख सेवा";position:absolute;right:12px;top:12px;padding:4px 7px;border-radius:20px;background:#fff7d6;color:#956000;font-size:10px;font-weight:800}
+.featured-services-panel .service-card,.featured-services-panel .card{padding-top:34px}
+@media(max-width:760px){.featured-services-panel .services-grid,.featured-services-panel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.featured-services-panel{padding:13px}.featured-services-panel .services-grid,.featured-services-panel .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.featured-services-panel .service-card,.featured-services-panel .card{padding:30px 11px 13px}.featured-service-card:before{right:7px;top:7px;font-size:9px}}
