@@ -26,7 +26,9 @@ function makeServiceCard(item){
  const title=document.createElement("h3");
  title.textContent=item.name||"सेवा";
  const desc=document.createElement("p");
- desc.textContent=item.description||"सेवा संबंधी सहायता";
+ desc.textContent=item.name==="PAN Card"
+  ?"नया PAN आवेदन, PAN Correction और रीप्रिंट सहायता — सभी विकल्प इसी मौजूदा सेवा में।"
+  :(item.description||"सेवा संबंधी सहायता");
  const link=document.createElement("a");
  link.href=serviceHref(item);
  link.textContent=item.status==="Coming Soon"?"जल्द उपलब्ध होगा":(item.route?"टूल खोलें →":(item.applyEnabled?"आवेदन करें →":"जानकारी लें →"));
