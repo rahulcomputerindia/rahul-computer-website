@@ -323,8 +323,8 @@ docs:"आधार संबंधी जानकारी। OTP या पू
 },
 
 "PAN Card":{
-work:["नया PAN","PAN में सुधार","PAN रीप्रिंट","PAN स्टेटस सहायता"],
-docs:"इस मौजूदा PAN Card सेवा में नया PAN आवेदन, PAN में सुधार और रीप्रिंट सहायता के विकल्प हैं। UTIITSL से वर्तमान PSA Authorization और नियमों की लिखित पुष्टि के बाद ही वास्तविक PAN प्रक्रिया होगी। अभी PAN नंबर, Aadhaar नंबर, OTP या दस्तावेज़ यहाँ न लिखें।"
+work:["Apply New PAN","Apply Change"],
+docs:"इस मौजूदा PAN Card सेवा में दो विकल्प उपलब्ध हैं: Apply New PAN (नया PAN आवेदन) और Apply Change (PAN में सुधार)। UTIITSL से वर्तमान PSA Authorization और नियमों की लिखित पुष्टि के बाद ही वास्तविक PAN प्रक्रिया होगी। अभी PAN नंबर, Aadhaar नंबर, OTP या दस्तावेज़ यहाँ न लिखें।"
 },
 
 "Voter ID":{
@@ -680,7 +680,7 @@ workType.appendChild(option);
 });
 
 info.textContent=selected==="PAN Card"
- ? "PAN Card की मौजूदा सेवा: नया PAN, PAN Correction और रीप्रिंट सहायता। वास्तविक PAN प्रक्रिया वर्तमान PSA Authorization की लिखित पुष्टि के बाद ही होगी।"
+ ? "PAN Card की इसी मौजूदा सेवा में दो विकल्प हैं: Apply New PAN और Apply Change। वास्तविक PAN प्रक्रिया वर्तमान PSA Authorization की लिखित पुष्टि के बाद ही होगी।"
  : "सेवा: "+selected+" | शुल्क: संपर्क करके पुष्टि करें।";
 documents.textContent=item.docs;
 
