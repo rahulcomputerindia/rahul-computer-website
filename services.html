@@ -134,7 +134,7 @@ function makeServiceCard(s,isFeatured=false){
  const icon=createServiceIcon(s,"icon");
  const h=document.createElement("h3");h.textContent=s.name||"सेवा";
  const p=document.createElement("p");p.textContent=s.name==="PAN Card"
-  ?"नया PAN आवेदन, PAN Correction और रीप्रिंट सहायता — सभी विकल्प इसी मौजूदा सेवा में।"
+  ?"Apply New PAN और Apply Change — दोनों विकल्प इसी मौजूदा PAN Card सेवा में।"
   :(s.description||"सेवा संबंधी सहायता");
  const fee=document.createElement("div");fee.className="fee";fee.textContent="शुल्क: संपर्क करें";
  const status=document.createElement("div");status.className="status";
