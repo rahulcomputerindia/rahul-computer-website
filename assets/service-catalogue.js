@@ -1,6 +1,3 @@
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
-import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
-
 const firebaseConfig = {
   apiKey: "AIzaSyCkpdMXGe1jIsTglSHGinBvZOOtEFmjoKI",
   authDomain: "rahul-computer-s.firebaseapp.com",
@@ -78,6 +75,12 @@ export const DEFAULT_PUBLIC_SERVICES = rows.map((r, i) => ({
 }));
 
 export async function loadActivePublicServices() {
+  // Load Firebase only after the local homepage has rendered. A failed/slow CDN
+  // must never prevent the default services and poster slider from starting.
+  const [{ initializeApp, getApps, getApp }, { getFirestore, collection, getDocs, query, where }] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js")
+  ]);
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const snap = await getDocs(query(collection(db, "publicServices"), where("active", "==", true)));
