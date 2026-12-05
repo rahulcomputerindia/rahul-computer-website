@@ -53,15 +53,7 @@ function renderDynamicServices(items){
 }
 search?.addEventListener('input',filterCards);
 
-loadActivePublicServices().then(items=>{
- const availableItems=Array.isArray(items)&&items.length?items:DEFAULT_PUBLIC_SERVICES;
- renderDynamicServices(availableItems);
- setupPosters(availableItems);
-}).catch(error=>{
- console.error("Public service catalogue could not be loaded; using default services:",error);
- renderDynamicServices(DEFAULT_PUBLIC_SERVICES);
- setupPosters(DEFAULT_PUBLIC_SERVICES);
-});
+
 
 const posterTrack=document.getElementById("posterTrack"),posterDots=document.getElementById("posterDots"),posterSlider=document.getElementById("posterSlider");
 let posterIndex=0,posterTimer=null,posterSlides=[];
@@ -104,3 +96,18 @@ function setupPosters(items){
 posterSlider?.addEventListener("mouseenter",()=>clearInterval(posterTimer));posterSlider?.addEventListener("mouseleave",restartPosterTimer);
 let posterTouchX=0;posterSlider?.addEventListener("touchstart",e=>{posterTouchX=e.changedTouches[0].screenX;},{passive:true});
 posterSlider?.addEventListener("touchend",e=>{const dx=e.changedTouches[0].screenX-posterTouchX;if(Math.abs(dx)>45){showPoster(posterIndex+(dx<0?1:-1));restartPosterTimer();}},{passive:true});
+
+
+// Render local defaults immediately. Firestore may be slow or unavailable on mobile networks.
+renderDynamicServices(DEFAULT_PUBLIC_SERVICES);
+setupPosters(DEFAULT_PUBLIC_SERVICES);
+
+// Upgrade to the active Firestore catalogue when it responds; never block the homepage.
+loadActivePublicServices().then(items=>{
+ if(Array.isArray(items)&&items.length){
+  renderDynamicServices(items);
+  setupPosters(items);
+ }
+}).catch(error=>{
+ console.error("Public service catalogue unavailable; local default services remain visible:",error);
+});
