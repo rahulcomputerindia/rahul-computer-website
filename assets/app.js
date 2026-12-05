@@ -27,7 +27,7 @@ function makeServiceCard(item){
  title.textContent=item.name||"सेवा";
  const desc=document.createElement("p");
  desc.textContent=item.name==="PAN Card"
-  ?"नया PAN आवेदन, PAN Correction और रीप्रिंट सहायता — सभी विकल्प इसी मौजूदा सेवा में।"
+  ?"Apply New PAN और Apply Change — दोनों विकल्प इसी मौजूदा PAN Card सेवा में।"
   :(item.description||"सेवा संबंधी सहायता");
  const link=document.createElement("a");
  link.href=serviceHref(item);
