@@ -1,4 +1,4 @@
-import { loadActivePublicServices } from "./service-catalogue.js";
+import { loadActivePublicServices, DEFAULT_PUBLIC_SERVICES } from "./service-catalogue.js";
 import { createServiceIcon } from "./service-icons.js";
 
 document.getElementById('menu')?.addEventListener('click',()=>document.getElementById('links')?.classList.toggle('open'));
@@ -53,15 +53,14 @@ function renderDynamicServices(items){
 }
 search?.addEventListener('input',filterCards);
 
-loadActivePublicServices().then(items=>{renderDynamicServices(items);setupPosters(items);}).catch(error=>{
- console.error("Public service catalogue could not be loaded:",error);
- [grid].filter(Boolean).forEach(target=>{
-  target.replaceChildren();
-  const note=document.createElement("p");
-  note.className=target===grid?"empty-services":"quick-loading";
-  note.textContent="सेवाओं की सूची लोड नहीं हो सकी। कृपया पेज दोबारा खोलें।";
-  target.appendChild(note);
- });
+loadActivePublicServices().then(items=>{
+ const availableItems=Array.isArray(items)&&items.length?items:DEFAULT_PUBLIC_SERVICES;
+ renderDynamicServices(availableItems);
+ setupPosters(availableItems);
+}).catch(error=>{
+ console.error("Public service catalogue could not be loaded; using default services:",error);
+ renderDynamicServices(DEFAULT_PUBLIC_SERVICES);
+ setupPosters(DEFAULT_PUBLIC_SERVICES);
 });
 
 const posterTrack=document.getElementById("posterTrack"),posterDots=document.getElementById("posterDots"),posterSlider=document.getElementById("posterSlider");
