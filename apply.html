@@ -813,6 +813,7 @@ function showPanStep(n){
 function togglePanMode(){
  const active=service.value==="PAN Card"&&!!workType.value;
  panMode=active;
+ form.noValidate=active;
  panWizard.hidden=!active;
  document.getElementById("wizardTop").hidden=active;
  wizardSteps.forEach(s=>s.hidden=active?true:s.dataset.step!==String(currentStep));
