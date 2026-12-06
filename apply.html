@@ -329,6 +329,7 @@ footer{background:linear-gradient(100deg,#073b82,#064ca7);margin-top:18px;paddin
     <div>कुल भुगतान: <strong id="panTotalFee">—</strong></div>
     <p id="panPaymentStatus">भुगतान की स्थिति जाँची जा रही है...</p>
    </div>
+   <div id="panPaymentMethods" hidden>
    <img class="pan-qr" src="assets/Screenshot_20261122-095937_PhonePe.jpg" alt="RAHUL COMPUTER'S UPI QR">
    <p style="text-align:center"><strong>UPI ID: 7489098704-2@ybl</strong></p>
    <button type="button" class="secondary" id="panCopyUpi">UPI ID कॉपी करें</button>
@@ -339,6 +340,7 @@ footer{background:linear-gradient(100deg,#073b82,#064ca7);margin-top:18px;paddin
     <button type="button" id="panTransactionSubmit">Transaction ID जमा करें</button>
    </div>
    <button type="button" class="secondary" id="panRefreshPayment" style="margin-top:10px">↻ भुगतान स्थिति Refresh करें</button>
+   </div>
    <button type="button" id="panFinalSubmit" hidden style="margin-top:12px">✓ भुगतान सत्यापित — Final Submit करें</button>
   </div>
   <div id="panReceipt" class="pan-receipt" hidden></div>
@@ -934,25 +936,30 @@ async function refreshPanPayment(){
   const psStatus=panPaymentInfo?.paymentStatus||"";
   const subStatus=panPaymentSubmission?.paymentStatus||"";
   if(psStatus==="Paid"){
+   document.getElementById("panPaymentMethods").hidden=true;
    status.textContent="भुगतान Admin द्वारा सत्यापित ✓";
    document.getElementById("panTransactionForm").hidden=true;
    document.getElementById("panFinalSubmit").hidden=false;
   }else if(subStatus==="Submitted"){
+   document.getElementById("panPaymentMethods").hidden=true;
    status.textContent="Transaction ID जमा है। Admin सत्यापन की प्रतीक्षा करें।";
    document.getElementById("panTransactionForm").hidden=true;
    document.getElementById("panFinalSubmit").hidden=true;
   }else if(amount>0){
+   document.getElementById("panPaymentMethods").hidden=false;
    status.textContent="शुल्क निर्धारित है। QR / UPI से भुगतान करके Transaction ID जमा करें।";
    document.getElementById("panTransactionForm").hidden=false;
    document.getElementById("panFinalSubmit").hidden=true;
    const link=document.getElementById("panUpiLink");
    link.href="upi://pay?pa="+encodeURIComponent("7489098704-2@ybl")+"&pn="+encodeURIComponent("RAHUL SEN")+"&am="+encodeURIComponent(amount.toFixed(2))+"&cu=INR&tn="+encodeURIComponent("PAN "+panTrackingId);
   }else{
+   document.getElementById("panPaymentMethods").hidden=true;
    status.textContent="Admin आपके आवेदन का सरकारी शुल्क और Website Service Charge निर्धारित कर रहे हैं। कुछ समय बाद Refresh करें।";
    document.getElementById("panTransactionForm").hidden=true;
    document.getElementById("panFinalSubmit").hidden=true;
   }
   if(psStatus==="Rejected"){
+   document.getElementById("panPaymentMethods").hidden=false;
    status.textContent="पिछला भुगतान अस्वीकृत हुआ। सही Transaction ID दोबारा जमा करें।";
    document.getElementById("panTransactionForm").hidden=false;
    document.getElementById("panTransactionSubmit").disabled=false;
