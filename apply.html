@@ -171,6 +171,27 @@ footer{background:linear-gradient(100deg,#073b82,#064ca7);margin-top:18px;paddin
  .wizard-top{margin-left:12px;margin-right:12px}
 }
 
+
+.pan-wizard{margin:0 20px 20px}
+.pan-step{padding:0 16px 18px;border:1px solid #b8d5f5;border-radius:15px;background:#fff;box-shadow:0 3px 12px #153b7014;overflow:hidden}
+.pan-step[hidden]{display:none}
+.pan-step h3{margin:0 -16px 14px;padding:14px 16px;color:#fff;background:linear-gradient(100deg,#075bd5,#087fc8);font-size:19px}
+.pan-progress{display:flex;gap:6px;margin:12px 0}
+.pan-progress span{height:8px;flex:1;border-radius:20px;background:#dce6f4}
+.pan-progress span.active{background:linear-gradient(90deg,#075bd5,#08a5e0)}
+.pan-actions{display:flex;gap:10px;margin-top:20px}
+.pan-actions button{flex:1;min-width:0}
+.pan-note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:12px;border-radius:10px;font-size:13px;line-height:1.65;margin:12px 0}
+.pan-docs{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.pan-docs label{display:flex;align-items:flex-start;gap:8px;font-weight:500}
+.pan-docs input{width:auto;margin-top:3px}
+.pan-fee{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px;margin:12px 0}
+.pan-fee strong{font-size:19px;color:#0755b8}
+.pan-qr{display:block;width:190px;max-width:100%;margin:12px auto;border-radius:10px;border:1px solid #dbeafe}
+.pan-receipt{background:#fff;border:1px solid #bfd3eb;border-radius:14px;padding:18px;margin-top:14px;line-height:1.8}
+.pan-receipt h3{text-align:center;color:#0755b8;margin:0 0 12px}
+@media(max-width:600px){.pan-wizard{margin-left:12px;margin-right:12px}.pan-step{padding:0 13px 14px}.pan-step h3{margin-left:-13px;margin-right:-13px}.pan-docs{grid-template-columns:1fr}.pan-actions{gap:8px}.pan-actions button{font-size:14px;padding:12px 8px}}
+
 </style>
 </head>
 
@@ -207,9 +228,121 @@ footer{background:linear-gradient(100deg,#073b82,#064ca7);margin-top:18px;paddin
 </div>
 
 <form id="applyForm" style="display:none">
-<div class="wizard-top">
+<div class="wizard-top" id="wizardTop">
  <div class="wizard-caption"><strong id="stepLabel">चरण 1: सेवा चुनें</strong><span id="stepCount">1 / 4</span></div>
  <div class="wizard-track" id="wizardTrack"><span class="active"></span><span></span><span></span><span></span></div>
+</div>
+
+
+<div id="panWizard" class="pan-wizard" hidden>
+ <div class="wizard-top">
+  <div class="wizard-caption"><strong id="panStepLabel">चरण 1: Personal Information</strong><span id="panStepCount">1 / 5</span></div>
+  <div class="pan-progress" id="panProgress"><span class="active"></span><span></span><span></span><span></span><span></span></div>
+ </div>
+ <section class="pan-step" data-pan-step="0">
+  <h3>1. Personal Information</h3>
+  <p class="step-subtitle">आवेदक की जानकारी PAN दस्तावेज़ के अनुसार भरें। आवेदन प्रकार: <strong id="panTypeLabel"></strong></p>
+  <div class="grid">
+   <div><label>Applicant Category *</label><select id="panCategory" required><option value="">चुनें</option><option>Individual</option><option>HUF</option><option>Company</option><option>Firm / LLP</option><option>Trust</option><option>Association of Persons</option></select></div>
+   <div><label>Title *</label><select id="panTitle" required><option value="">चुनें</option><option>Shri</option><option>Smt</option><option>Kumari</option><option>M/s</option></select></div>
+   <div><label>First Name *</label><input id="panFirstName" required maxlength="50"></div>
+   <div><label>Middle Name</label><input id="panMiddleName" maxlength="50"></div>
+   <div><label>Last Name / Surname *</label><input id="panLastName" required maxlength="50"></div>
+   <div><label>Date of Birth / Incorporation *</label><input id="panDob" type="date" required></div>
+   <div><label>Gender *</label><select id="panGender" required><option value="">चुनें</option><option>Male</option><option>Female</option><option>Other</option><option>Not Applicable</option></select></div>
+   <div><label>PAN Card पर छपने वाला नाम *</label><input id="panPrintedName" required maxlength="85"></div>
+   <div id="panExistingWrap" hidden><label>Existing PAN Number *</label><input id="panExistingNumber" maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" placeholder="ABCDE1234F"></div>
+   <div id="panChangeWrap" hidden><label>Change का मुख्य कारण *</label><select id="panChangeReason"><option value="">चुनें</option><option>Name Correction</option><option>Date of Birth Correction</option><option>Father Name Correction</option><option>Photo / Signature Change</option><option>Other Correction</option></select></div>
+  </div>
+  <div class="pan-actions"><button type="button" class="secondary" id="panBackService">← सेवा बदलें</button><button type="button" id="panNext1">अगला चरण →</button></div>
+ </section>
+ <section class="pan-step" data-pan-step="1" hidden>
+  <h3>2. Document</h3>
+  <p class="step-subtitle">उपलब्ध प्रमाण चुनें। अभी वेबसाइट पर कोई दस्तावेज़ अपलोड नहीं होगा; भुगतान और सत्यापन के बाद रसीद में WhatsApp निर्देश मिलेगा।</p>
+  <div id="panNewDocs">
+   <label>Identity Proof *</label><select id="panIdentityProof"><option value="">चुनें</option><option>Aadhaar Card</option><option>Voter ID</option><option>Passport</option><option>Driving Licence</option><option>Other Government ID</option></select>
+   <label>Date of Birth Proof *</label><select id="panDobProof"><option value="">चुनें</option><option>Aadhaar Card</option><option>Birth Certificate</option><option>10th Marksheet</option><option>Passport</option><option>Driving Licence</option><option>Other valid proof</option></select>
+   <label>Address Proof *</label><select id="panAddressProof"><option value="">चुनें</option><option>Aadhaar Card</option><option>Voter ID</option><option>Passport</option><option>Driving Licence</option><option>Bank Statement</option><option>Other valid proof</option></select>
+  </div>
+  <div id="panChangeDocs" hidden>
+   <label>Existing PAN उपलब्ध है? *</label><select id="panExistingAvailable"><option value="">चुनें</option><option>Yes</option><option>No</option></select>
+   <label>Existing PAN पर वर्तमान नाम</label><input id="panCurrentName" maxlength="85">
+   <label>Correction के समर्थन में Proof *</label><select id="panChangeProof"><option value="">चुनें</option><option>Aadhaar Card</option><option>Birth Certificate</option><option>10th Marksheet</option><option>Gazette / Marriage Certificate</option><option>Other valid proof</option></select>
+  </div>
+  <label>आपके पास उपलब्ध दस्तावेज़ चुनें (कम-से-कम एक) *</label>
+  <div class="pan-docs">
+   <label><input type="checkbox" name="panDoc" value="Aadhaar Card"> Aadhaar Card</label>
+   <label><input type="checkbox" name="panDoc" value="Voter ID"> Voter ID</label>
+   <label><input type="checkbox" name="panDoc" value="Passport"> Passport</label>
+   <label><input type="checkbox" name="panDoc" value="Driving Licence"> Driving Licence</label>
+   <label><input type="checkbox" name="panDoc" value="Birth Certificate"> Birth Certificate</label>
+   <label><input type="checkbox" name="panDoc" value="10th Marksheet"> 10th Marksheet</label>
+   <label><input type="checkbox" name="panDoc" value="Photo"> Recent Photo</label>
+   <label><input type="checkbox" name="panDoc" value="Signature"> Signature</label>
+  </div>
+  <div class="pan-note">सभी दस्तावेज़ों की मूल/सही जानकारी ग्राहक द्वारा उपलब्ध कराई जाएगी। OTP, पासवर्ड, UPI PIN या बैंक PIN कभी साझा न करें।</div>
+  <div class="pan-actions"><button type="button" class="secondary" id="panPrev2">← पिछला चरण</button><button type="button" id="panNext2">अगला चरण →</button></div>
+ </section>
+ <section class="pan-step" data-pan-step="2" hidden>
+  <h3>3. Contact & Parent Details</h3>
+  <p class="step-subtitle">संपर्क विवरण और माता-पिता/प्रतिनिधि की जानकारी भरें।</p>
+  <div class="grid">
+   <div><label>Mobile Number *</label><input id="panMobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required></div>
+   <div><label>Email Address</label><input id="panEmail" type="email" maxlength="100"></div>
+   <div><label>Alternate Mobile</label><input id="panAltMobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}"></div>
+   <div><label>Applicant is Minor? *</label><select id="panMinor" required><option value="">चुनें</option><option value="No">No</option><option value="Yes">Yes</option></select></div>
+   <div><label>Father's Full Name</label><input id="panFather" maxlength="100"></div>
+   <div><label>Mother's Full Name</label><input id="panMother" maxlength="100"></div>
+   <div id="panRepresentativeWrap" class="full" hidden><label>Parent / Representative Name *</label><input id="panRepresentative" maxlength="100"></div>
+  </div>
+  <div class="pan-actions"><button type="button" class="secondary" id="panPrev3">← पिछला चरण</button><button type="button" id="panNext3">अगला चरण →</button></div>
+ </section>
+ <section class="pan-step" data-pan-step="3" hidden>
+  <h3>4. Address Details</h3>
+  <p class="step-subtitle">पूरा पता PIN Code सहित भरें।</p>
+  <div class="grid">
+   <div><label>Country *</label><input id="panCountry" value="India" required></div>
+   <div><label>State / UT *</label><input id="panState" value="Madhya Pradesh" required></div>
+   <div><label>District *</label><input id="panDistrict" value="Maihar" required></div>
+   <div><label>Tehsil / Taluka *</label><input id="panTehsil" required></div>
+   <div><label>Post Office *</label><input id="panPostOffice" required></div>
+   <div><label>Village / Town / City *</label><input id="panCity" required></div>
+   <div><label>House / Flat / Building *</label><input id="panHouse" required></div>
+   <div><label>Street / Locality</label><input id="panStreet"></div>
+   <div><label>Landmark</label><input id="panLandmark"></div>
+   <div><label>PIN Code *</label><input id="panPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required></div>
+  </div>
+  <label class="check"><input id="panSameAddress" type="checkbox" checked><span>Communication Address भी यही है।</span></label>
+  <div class="pan-actions"><button type="button" class="secondary" id="panPrev4">← पिछला चरण</button><button type="button" id="panNext4">Payment & Other Details →</button></div>
+ </section>
+ <section class="pan-step" data-pan-step="4" hidden>
+  <h3>5. Payment & Other Details</h3>
+  <p class="step-subtitle">पूरी जानकारी जाँचें। आवेदन सुरक्षित होने के बाद Admin शुल्क निर्धारित करेगा। भुगतान सत्यापित होने पर ही Final Submit उपलब्ध होगा।</p>
+  <div class="review-card" id="panReview"></div>
+  <div class="pan-note">PAN Application Fee और RAHUL COMPUTER’S Website Service Charge अलग-अलग रखे जाते हैं। कुल राशि Admin द्वारा मौजूदा Payment System में तय की जाएगी।</div>
+  <button type="button" id="panSaveDraft">आवेदन सुरक्षित करें और शुल्क प्राप्त करें</button>
+  <div id="panPaymentArea" hidden>
+   <div class="pan-fee">
+    <div>सरकारी PAN Application Fee: <strong id="panGovtFee">Admin द्वारा निर्धारित</strong></div>
+    <div>Website Service Charge: <strong id="panServiceFee">Admin द्वारा निर्धारित</strong></div>
+    <div>कुल भुगतान: <strong id="panTotalFee">—</strong></div>
+    <p id="panPaymentStatus">भुगतान की स्थिति जाँची जा रही है...</p>
+   </div>
+   <img class="pan-qr" src="assets/Screenshot_20261122-095937_PhonePe.jpg" alt="RAHUL COMPUTER'S UPI QR">
+   <p style="text-align:center"><strong>UPI ID: 7489098704-2@ybl</strong></p>
+   <button type="button" class="secondary" id="panCopyUpi">UPI ID कॉपी करें</button>
+   <a id="panUpiLink" class="login-link" href="#" style="display:block;text-align:center">UPI App से भुगतान करें</a>
+   <form id="panTransactionForm">
+    <label>भुगतान के बाद Transaction ID *</label>
+    <input id="panTransactionId" required minlength="8" maxlength="35" pattern="[A-Za-z0-9]{8,35}" placeholder="Transaction ID">
+    <button type="submit" id="panTransactionSubmit">Transaction ID जमा करें</button>
+   </form>
+   <button type="button" class="secondary" id="panRefreshPayment" style="margin-top:10px">↻ भुगतान स्थिति Refresh करें</button>
+   <button type="button" id="panFinalSubmit" hidden style="margin-top:12px">✓ भुगतान सत्यापित — Final Submit करें</button>
+  </div>
+  <div id="panReceipt" class="pan-receipt" hidden></div>
+  <div class="pan-actions"><button type="button" class="secondary" id="panPrev5">← पिछला चरण</button></div>
+ </section>
 </div>
 
 <section class="wizard-step" data-step="0">
@@ -286,7 +419,7 @@ from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
 import { loadActivePublicServices } from "./assets/service-catalogue.js";
 
 import {
-getFirestore,collection,doc,writeBatch,serverTimestamp
+getFirestore,collection,doc,writeBatch,serverTimestamp,getDoc,getDocs,query,where,setDoc,updateDoc
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 import {
@@ -657,6 +790,249 @@ async function loadApplicationServices(){
 }
 
 
+
+/* PAN CARD FIVE-STEP WORKFLOW — existing PAN Card service */
+const panWizard=document.getElementById("panWizard");
+const panSections=[...panWizard.querySelectorAll(".pan-step")];
+const panNames=["Personal Information","Document","Contact & Parent Details","Address Details","Payment & Other Details"];
+let panMode=false,panStep=0,panSaved=false,panTrackingId="",panCurrentUser=null,panPaymentInfo=null,panPaymentSubmission=null;
+const panVal=id=>(document.getElementById(id)?.value||"").trim();
+const panSet=(id,value)=>{const x=document.getElementById(id);if(x)x.value=value||"";};
+function showPanStep(n){
+ panStep=Math.max(0,Math.min(4,n));
+ panSections.forEach((s,i)=>s.hidden=i!==panStep);
+ document.getElementById("panStepLabel").textContent="चरण "+(panStep+1)+": "+panNames[panStep];
+ document.getElementById("panStepCount").textContent=(panStep+1)+" / 5";
+ [...document.querySelectorAll("#panProgress span")].forEach((x,i)=>x.classList.toggle("active",i<=panStep));
+ if(panStep===4)buildPanReview();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function togglePanMode(){
+ const active=service.value==="PAN Card"&&!!workType.value;
+ panMode=active;
+ panWizard.hidden=!active;
+ document.getElementById("wizardTop").hidden=active;
+ wizardSteps.forEach(s=>s.hidden=active?true:s.dataset.step!==String(currentStep));
+ if(active){
+  document.getElementById("panTypeLabel").textContent=workType.value;
+  const change=workType.value==="Apply Change";
+  document.getElementById("panExistingWrap").hidden=!change;
+  document.getElementById("panChangeWrap").hidden=!change;
+  document.getElementById("panNewDocs").hidden=change;
+  document.getElementById("panChangeDocs").hidden=!change;
+  showPanStep(panSaved?4:0);
+ }
+}
+function validatePanStep(n){
+ const ids=[
+  ["panCategory","panTitle","panFirstName","panLastName","panDob","panGender","panPrintedName"],
+  [],
+  ["panMobile","panMinor"],
+  ["panCountry","panState","panDistrict","panTehsil","panPostOffice","panCity","panHouse","panPin"],
+  []
+ ][n];
+ for(const id of ids){const el=document.getElementById(id);if(!el.checkValidity()){el.reportValidity();el.focus();return false;}}
+ if(n===0&&workType.value==="Apply Change"){
+  for(const id of ["panExistingNumber","panChangeReason"]){const el=document.getElementById(id);if(!el.checkValidity()){el.reportValidity();el.focus();return false;}}
+  if(!/^[A-Za-z]{5}[0-9]{4}[A-Za-z]$/.test(panVal("panExistingNumber"))){alert("Existing PAN Number सही लिखें।");return false;}
+ }
+ if(n===1){
+  const change=workType.value==="Apply Change";
+  const proofIds=change?["panExistingAvailable","panChangeProof"]:["panIdentityProof","panDobProof","panAddressProof"];
+  for(const id of proofIds){const el=document.getElementById(id);if(!el.value){el.focus();alert("कृपया सभी आवश्यक Document Proof चुनें।");return false;}}
+  if(!document.querySelector('input[name="panDoc"]:checked')){alert("कम-से-कम एक उपलब्ध दस्तावेज़ चुनें।");return false;}
+ }
+ if(n===2){
+  if(!/^[6-9][0-9]{9}$/.test(panVal("panMobile"))){alert("सही 10 अंकों का मोबाइल नंबर भरें।");return false;}
+  if(panVal("panAltMobile")&&!/^[6-9][0-9]{9}$/.test(panVal("panAltMobile"))){alert("Alternate Mobile नंबर सही भरें।");return false;}
+  if(panVal("panMinor")==="Yes"&&!panVal("panRepresentative")){alert("Minor आवेदक के Parent / Representative का नाम भरें।");return false;}
+ }
+ if(n===3&&!/^[0-9]{6}$/.test(panVal("panPin"))){alert("सही 6 अंकों का PIN Code भरें।");return false;}
+ return true;
+}
+function collectPanData(){
+ return {
+  applicationType:workType.value,category:panVal("panCategory"),title:panVal("panTitle"),
+  firstName:panVal("panFirstName"),middleName:panVal("panMiddleName"),lastName:panVal("panLastName"),
+  dob:panVal("panDob"),gender:panVal("panGender"),printedName:panVal("panPrintedName"),
+  existingPan:panVal("panExistingNumber"),changeReason:panVal("panChangeReason"),
+  identityProof:panVal("panIdentityProof"),dobProof:panVal("panDobProof"),addressProof:panVal("panAddressProof"),
+  existingAvailable:panVal("panExistingAvailable"),currentPanName:panVal("panCurrentName"),changeProof:panVal("panChangeProof"),
+  documents:[...document.querySelectorAll('input[name="panDoc"]:checked')].map(x=>x.value),
+  mobile:panVal("panMobile"),email:panVal("panEmail"),alternateMobile:panVal("panAltMobile"),
+  minor:panVal("panMinor"),father:panVal("panFather"),mother:panVal("panMother"),representative:panVal("panRepresentative"),
+  country:panVal("panCountry"),state:panVal("panState"),district:panVal("panDistrict"),tehsil:panVal("panTehsil"),
+  postOffice:panVal("panPostOffice"),city:panVal("panCity"),house:panVal("panHouse"),street:panVal("panStreet"),
+  landmark:panVal("panLandmark"),pin:panVal("panPin"),sameAddress:document.getElementById("panSameAddress").checked
+ };
+}
+function buildPanReview(){
+ const d=collectPanData(),box=document.getElementById("panReview");box.replaceChildren();
+ const rows=[
+  ["Application Type",d.applicationType],["Applicant",d.title+" "+[d.firstName,d.middleName,d.lastName].filter(Boolean).join(" ")],
+  ["DOB",d.dob],["Gender",d.gender],["PAN Printed Name",d.printedName],
+  ["Change Reason",d.changeReason||" लागू नहीं"],["Documents",d.documents.join(", ")],
+  ["Mobile",d.mobile],["Email",d.email||"—"],["Parent / Representative",d.representative||d.father||d.mother||"—"],
+  ["Address",[d.house,d.street,d.city,d.tehsil,d.district,d.state,d.pin].filter(Boolean).join(", ")]
+ ];
+ rows.forEach(([k,v])=>{const row=document.createElement("div");row.className="review-row";const sm=document.createElement("small");sm.textContent=k;const st=document.createElement("strong");st.textContent=v||"—";row.append(sm,st);box.append(row);});
+}
+function panMakeTrackingId(){
+ const bytes=crypto.getRandomValues(new Uint8Array(12));
+ return Array.from(bytes).map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();
+}
+async function savePanDraft(){
+ if(panSaved){await refreshPanPayment();return;}
+ if(!panCurrentUser){alert("कृपया Login करें।");return;}
+ for(let i=0;i<4;i++){if(!validatePanStep(i)){showPanStep(i);return;}}
+ const d=collectPanData();
+ const name=[d.firstName,d.middleName,d.lastName].filter(Boolean).join(" ");
+ const detailText="PAN Card | "+d.applicationType+" | "+name+" | DOB: "+d.dob+" | Mobile: "+d.mobile+" | Address: "+[d.house,d.street,d.city,d.tehsil,d.district,d.state,d.pin].filter(Boolean).join(", ")+" | Documents: "+d.documents.join(", ");
+ const packed="PAN_FORM_V1:"+JSON.stringify(d);
+ const id=panMakeTrackingId();
+ const data={
+  customerName:name,mobile:d.mobile,village:d.city,service:"PAN Card",
+  details:detailText,trackingId:id,status:"Pending",createdAt:serverTimestamp(),
+  ownerUid:panCurrentUser.uid,customerEmail:panCurrentUser.email||d.email||"",
+  documentDeliveryMethod:"WhatsApp",requiredDocuments:packed,
+  documentSubmissionStatus:"भुगतान सत्यापन और रसीद के बाद WhatsApp दस्तावेज़ प्रतीक्षित"
+ };
+ const batch=writeBatch(db);
+ batch.set(doc(collection(db,"applications")),data);
+ batch.set(doc(db,"tracking",id),{trackingId:id,status:"Pending",service:"PAN Card",createdAt:serverTimestamp()});
+ batch.set(doc(db,"trackingOwners",id),{ownerUid:panCurrentUser.uid,createdAt:serverTimestamp()});
+ const btn=document.getElementById("panSaveDraft");btn.disabled=true;btn.textContent="आवेदन सुरक्षित हो रहा है...";
+ try{
+  await batch.commit();panTrackingId=id;panSaved=true;
+  const url=new URL(location.href);url.searchParams.set("service","PAN Card");url.searchParams.set("panTracking",id);history.replaceState({}, "",url);
+  document.getElementById("panPaymentArea").hidden=false;
+  btn.textContent="आवेदन सुरक्षित हो गया ✓";
+  btn.disabled=true;
+  await refreshPanPayment();
+ }catch(e){
+  console.error("PAN draft save:",e);alert("आवेदन सुरक्षित नहीं हुआ: "+e.message);
+  btn.disabled=false;btn.textContent="दोबारा प्रयास करें";
+ }
+}
+async function refreshPanPayment(){
+ if(!panTrackingId)return;
+ const status=document.getElementById("panPaymentStatus");
+ status.textContent="भुगतान की जानकारी लोड हो रही है...";
+ try{
+  const [pi,ps]=await Promise.all([getDoc(doc(db,"paymentInfo",panTrackingId)),getDoc(doc(db,"paymentSubmissions",panTrackingId))]);
+  panPaymentInfo=pi.exists()?pi.data():null;panPaymentSubmission=ps.exists()?ps.data():null;
+  const amount=Number(panPaymentInfo?.amount)||0;
+  const govt=Number(panPaymentInfo?.governmentFee)||0,serviceFee=Number(panPaymentInfo?.serviceFee)||0;
+  document.getElementById("panGovtFee").textContent=panPaymentInfo?("₹"+govt.toFixed(2)):"Admin द्वारा निर्धारित";
+  document.getElementById("panServiceFee").textContent=panPaymentInfo?("₹"+serviceFee.toFixed(2)):"Admin द्वारा निर्धारित";
+  document.getElementById("panTotalFee").textContent=amount>0?("₹"+amount.toFixed(2)):"अभी तय नहीं";
+  const psStatus=panPaymentInfo?.paymentStatus||"";
+  const subStatus=panPaymentSubmission?.paymentStatus||"";
+  if(psStatus==="Paid"){
+   status.textContent="भुगतान Admin द्वारा सत्यापित ✓";
+   document.getElementById("panTransactionForm").hidden=true;
+   document.getElementById("panFinalSubmit").hidden=false;
+  }else if(subStatus==="Submitted"){
+   status.textContent="Transaction ID जमा है। Admin सत्यापन की प्रतीक्षा करें।";
+   document.getElementById("panTransactionForm").hidden=true;
+   document.getElementById("panFinalSubmit").hidden=true;
+  }else if(amount>0){
+   status.textContent="शुल्क निर्धारित है। QR / UPI से भुगतान करके Transaction ID जमा करें।";
+   document.getElementById("panTransactionForm").hidden=false;
+   document.getElementById("panFinalSubmit").hidden=true;
+   const link=document.getElementById("panUpiLink");
+   link.href="upi://pay?pa="+encodeURIComponent("7489098704-2@ybl")+"&pn="+encodeURIComponent("RAHUL SEN")+"&am="+encodeURIComponent(amount.toFixed(2))+"&cu=INR&tn="+encodeURIComponent("PAN "+panTrackingId);
+  }else{
+   status.textContent="Admin आपके आवेदन का सरकारी शुल्क और Website Service Charge निर्धारित कर रहे हैं। कुछ समय बाद Refresh करें।";
+   document.getElementById("panTransactionForm").hidden=true;
+   document.getElementById("panFinalSubmit").hidden=true;
+  }
+  if(psStatus==="Rejected"){
+   status.textContent="पिछला भुगतान अस्वीकृत हुआ। सही Transaction ID दोबारा जमा करें।";
+   document.getElementById("panTransactionForm").hidden=false;
+  }
+ }catch(e){status.textContent="भुगतान जानकारी नहीं मिली: "+e.message;}
+}
+document.getElementById("panTransactionForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const tx=panVal("panTransactionId");
+ if(!/^[A-Za-z0-9]{8,35}$/.test(tx)){alert("Transaction ID 8 से 35 अक्षरों/अंकों की होनी चाहिए।");return;}
+ if(!panPaymentInfo||Number(panPaymentInfo.amount)<=0){alert("Admin द्वारा शुल्क तय होने की प्रतीक्षा करें।");return;}
+ const btn=document.getElementById("panTransactionSubmit");btn.disabled=true;btn.textContent="जमा हो रहा है...";
+ try{
+  const ref=doc(db,"paymentSubmissions",panTrackingId);
+  if(panPaymentSubmission?.paymentStatus==="Rejected"){
+   await updateDoc(ref,{transactionId:tx,submittedAt:serverTimestamp(),paymentStatus:"Submitted"});
+  }else if(!panPaymentSubmission){
+   await setDoc(ref,{transactionId:tx,submittedAt:serverTimestamp()});
+  }else{throw new Error("Transaction ID पहले ही जमा है।");}
+  alert("Transaction ID जमा हो गई। Admin सत्यापन के बाद Final Submit खुलेगा।");
+  await refreshPanPayment();
+ }catch(err){alert("Transaction ID जमा नहीं हुई: "+err.message);btn.disabled=false;btn.textContent="Transaction ID जमा करें";}
+});
+async function finalPanSubmit(){
+ if(panPaymentInfo?.paymentStatus!=="Paid"){alert("Final Submit से पहले Admin द्वारा भुगतान सत्यापित होना जरूरी है।");return;}
+ const d=collectPanData(),receipt=document.getElementById("panReceipt");
+ receipt.replaceChildren();
+ const h=document.createElement("h3");h.textContent="RAHUL COMPUTER’S – Payment Receipt";receipt.append(h);
+ const items=[
+  ["Receipt Number","RC-PAN-"+panTrackingId.slice(-8)],
+  ["Customer Name",[d.firstName,d.middleName,d.lastName].filter(Boolean).join(" ")],
+  ["Service","PAN Card – "+d.applicationType],
+  ["Payment Status","Payment Received (Admin Verified)"],
+  ["Amount","₹"+(Number(panPaymentInfo.amount)||0).toFixed(2)],
+  ["Date",new Date().toLocaleString("hi-IN")]
+ ];
+ items.forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+v;receipt.append(p);});
+ const notice=document.createElement("p");notice.className="pan-note";notice.textContent="धन्यवाद! RAHUL COMPUTER’S को चुनने के लिए आपका आभार। कृपया Step 2 में चुने गए सभी आवश्यक दस्तावेज़ इसी Tracking ID के साथ WhatsApp पर भेजें। दस्तावेज़ प्राप्त एवं सत्यापित होने के बाद ही आगे की प्रक्रिया शुरू की जाएगी। यह RAHUL COMPUTER’S द्वारा जारी भुगतान रसीद है, UTIITSL की सरकारी रसीद नहीं।";receipt.append(notice);
+ const wa=document.createElement("a");wa.className="login-link";wa.target="_blank";wa.rel="noopener noreferrer";
+ wa.href="https://wa.me/919752039020?text="+encodeURIComponent("नमस्ते RAHUL COMPUTER’S, मेरा PAN आवेदन भुगतान सत्यापित है। Tracking ID: "+panTrackingId+" | Application: "+d.applicationType+" | Documents: "+d.documents.join(", ")+"। मैं आवश्यक दस्तावेज़ भेज रहा/रही हूँ।");
+ wa.textContent="📎 चुने गए दस्तावेज़ WhatsApp पर भेजें";
+ const copy=document.createElement("button");copy.type="button";copy.className="secondary";copy.style.marginTop="10px";copy.textContent="Tracking ID कॉपी करें";copy.onclick=async()=>{try{await navigator.clipboard.writeText(panTrackingId);copy.textContent="कॉपी हो गया ✓";}catch(e){alert(panTrackingId);}};
+ receipt.append(wa,copy);
+ receipt.hidden=false;receipt.scrollIntoView({behavior:"smooth",block:"start"});
+ document.getElementById("panFinalSubmit").hidden=true;
+}
+document.getElementById("panCopyUpi").addEventListener("click",async()=>{try{await navigator.clipboard.writeText("7489098704-2@ybl");alert("UPI ID कॉपी हो गई।");}catch(e){alert("UPI ID: 7489098704-2@ybl");}});
+document.getElementById("panRefreshPayment").addEventListener("click",refreshPanPayment);
+document.getElementById("panSaveDraft").addEventListener("click",savePanDraft);
+document.getElementById("panFinalSubmit").addEventListener("click",finalPanSubmit);
+document.getElementById("panNext1").addEventListener("click",()=>{if(validatePanStep(0))showPanStep(1);});
+document.getElementById("panNext2").addEventListener("click",()=>{if(validatePanStep(1))showPanStep(2);});
+document.getElementById("panNext3").addEventListener("click",()=>{if(validatePanStep(2))showPanStep(3);});
+document.getElementById("panNext4").addEventListener("click",()=>{if(validatePanStep(3)){showPanStep(4);buildPanReview();}});
+document.getElementById("panPrev2").addEventListener("click",()=>showPanStep(0));
+document.getElementById("panPrev3").addEventListener("click",()=>showPanStep(1));
+document.getElementById("panPrev4").addEventListener("click",()=>showPanStep(2));
+document.getElementById("panPrev5").addEventListener("click",()=>{if(!panSaved)showPanStep(3);});
+document.getElementById("panBackService").addEventListener("click",()=>{panMode=false;workType.value="";togglePanMode();});
+document.getElementById("panMinor").addEventListener("change",()=>{document.getElementById("panRepresentativeWrap").hidden=panVal("panMinor")!=="Yes";});
+document.getElementById("panExistingAvailable").required=false;
+document.getElementById("panChangeProof").required=false;
+document.getElementById("panIdentityProof").required=false;
+document.getElementById("panDobProof").required=false;
+document.getElementById("panAddressProof").required=false;
+async function resumePanApplication(user){
+ const id=new URLSearchParams(location.search).get("panTracking");if(!id)return;
+ try{
+  const q=query(collection(db,"applications"),where("trackingId","==",id),where("ownerUid","==",user.uid));
+  const snap=await getDocs(q);if(snap.empty)return;
+  const appData=snap.docs[0].data(),packed=String(appData.requiredDocuments||"");
+  if(!packed.startsWith("PAN_FORM_V1:"))return;
+  const d=JSON.parse(packed.slice(12));
+  panCurrentUser=user;panTrackingId=id;panSaved=true;
+  service.value="PAN Card";updateService();workType.value=d.applicationType;togglePanMode();
+  const map={panCategory:"category",panTitle:"title",panFirstName:"firstName",panMiddleName:"middleName",panLastName:"lastName",panDob:"dob",panGender:"gender",panPrintedName:"printedName",panExistingNumber:"existingPan",panChangeReason:"changeReason",panIdentityProof:"identityProof",panDobProof:"dobProof",panAddressProof:"addressProof",panExistingAvailable:"existingAvailable",panCurrentName:"currentPanName",panChangeProof:"changeProof",panMobile:"mobile",panEmail:"email",panAltMobile:"alternateMobile",panMinor:"minor",panFather:"father",panMother:"mother",panRepresentative:"representative",panCountry:"country",panState:"state",panDistrict:"district",panTehsil:"tehsil",panPostOffice:"postOffice",panCity:"city",panHouse:"house",panStreet:"street",panLandmark:"landmark",panPin:"pin"};
+  Object.entries(map).forEach(([id,key])=>panSet(id,d[key]));
+  document.getElementById("panSameAddress").checked=!!d.sameAddress;
+  document.querySelectorAll('input[name="panDoc"]').forEach(x=>x.checked=(d.documents||[]).includes(x.value));
+  document.getElementById("panRepresentativeWrap").hidden=d.minor!=="Yes";
+  document.getElementById("panSaveDraft").disabled=true;document.getElementById("panSaveDraft").textContent="आवेदन सुरक्षित हो गया ✓";
+  document.getElementById("panPaymentArea").hidden=false;showPanStep(4);await refreshPanPayment();
+ }catch(e){console.error("PAN resume:",e);}
+}
+
+
 /* SERVICE CHANGE */
 
 function updateService(){
@@ -683,10 +1059,12 @@ info.textContent=selected==="PAN Card"
  ? "PAN Card की इसी मौजूदा सेवा में दो विकल्प हैं: Apply New PAN और Apply Change। वास्तविक PAN प्रक्रिया वर्तमान PSA Authorization की लिखित पुष्टि के बाद ही होगी।"
  : "सेवा: "+selected+" | शुल्क: संपर्क करके पुष्टि करें।";
 documents.textContent=item.docs;
+togglePanMode();
 
 }
 
 service.addEventListener("change",updateService);
+workType.addEventListener("change",togglePanMode);
 loadApplicationServices();
 
 
@@ -714,6 +1092,7 @@ authMessage.style.display="block";
 }
 
 function showApplicationForm(user){
+panCurrentUser=user;
 
 authMessage.replaceChildren();
 authMessage.textContent="Login सफल है। अब आप अपना आवेदन भर सकते हैं।";
@@ -722,6 +1101,7 @@ authMessage.style.color="#065f46";
 authMessage.style.borderColor="#a7f3d0";
 
 form.style.display="block";
+resumePanApplication(user);
 
 const nameField=document.getElementById("name");
 if(!nameField.value.trim()&&user.displayName){
@@ -763,6 +1143,7 @@ form.style.display="none";
 form.addEventListener("submit",async event=>{
 
 event.preventDefault();
+if(panMode){return;}
 
 const user=auth.currentUser;
 
