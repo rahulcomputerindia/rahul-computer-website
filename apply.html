@@ -998,7 +998,8 @@ async function finalPanSubmit(){
  wa.href="https://wa.me/919752039020?text="+encodeURIComponent("नमस्ते RAHUL COMPUTER’S, मेरा PAN आवेदन भुगतान सत्यापित है। Tracking ID: "+panTrackingId+" | Application: "+d.applicationType+" | Documents: "+d.documents.join(", ")+"। मैं आवश्यक दस्तावेज़ भेज रहा/रही हूँ।");
  wa.textContent="📎 चुने गए दस्तावेज़ WhatsApp पर भेजें";
  const copy=document.createElement("button");copy.type="button";copy.className="secondary";copy.style.marginTop="10px";copy.textContent="Tracking ID कॉपी करें";copy.onclick=async()=>{try{await navigator.clipboard.writeText(panTrackingId);copy.textContent="कॉपी हो गया ✓";}catch(e){alert(panTrackingId);}};
- receipt.append(wa,copy);
+ const print=document.createElement("button");print.type="button";print.className="secondary";print.style.marginTop="10px";print.textContent="🧾 रसीद Print / PDF करें";print.onclick=()=>window.print();
+ receipt.append(wa,copy,print);
  receipt.hidden=false;receipt.scrollIntoView({behavior:"smooth",block:"start"});
  document.getElementById("panFinalSubmit").hidden=true;
 }
