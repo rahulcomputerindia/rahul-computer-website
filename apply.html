@@ -172,7 +172,7 @@ footer{background:linear-gradient(100deg,#073b82,#064ca7);margin-top:18px;paddin
 }
 
 
-.pan-wizard{margin:0 20px 20px}
+.pan-type-picker{margin:0 20px 14px;padding:14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px}.pan-type-picker label{margin-top:0}.pan-wizard{margin:0 20px 20px}
 .pan-step{padding:0 16px 18px;border:1px solid #b8d5f5;border-radius:15px;background:#fff;box-shadow:0 3px 12px #153b7014;overflow:hidden}
 .pan-step[hidden]{display:none}
 .pan-step h3{margin:0 -16px 14px;padding:14px 16px;color:#fff;background:linear-gradient(100deg,#075bd5,#087fc8);font-size:19px}
@@ -235,6 +235,7 @@ footer{background:linear-gradient(100deg,#073b82,#064ca7);margin-top:18px;paddin
 
 
 <div id="panWizard" class="pan-wizard" hidden>
+ <div class="pan-type-picker"><label for="panApplicationType">PAN आवेदन का प्रकार चुनें *</label><select id="panApplicationType"><option value="Apply New PAN">Apply New PAN — नया PAN कार्ड</option><option value="Apply Change">Apply Change — PAN में सुधार</option></select></div>
  <div class="wizard-top">
   <div class="wizard-caption"><strong id="panStepLabel">चरण 1: Personal Information</strong><span id="panStepCount">1 / 5</span></div>
   <div class="pan-progress" id="panProgress"><span class="active"></span><span></span><span></span><span></span><span></span></div>
@@ -811,7 +812,13 @@ function showPanStep(n){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function togglePanMode(){
- const active=service.value==="PAN Card"&&!!workType.value;
+ const active=service.value==="PAN Card";
+ if(active){
+  const typePicker=document.getElementById("panApplicationType");
+  if(!workType.value)workType.value="Apply New PAN";
+  if(typePicker)typePicker.value=workType.value;
+  if(typePicker)typePicker.disabled=panSaved;
+ }
  panMode=active;
  form.noValidate=active;
  panWizard.hidden=!active;
@@ -1087,12 +1094,17 @@ info.textContent=selected==="PAN Card"
  ? "PAN Card की इसी मौजूदा सेवा में दो विकल्प हैं: Apply New PAN और Apply Change। वास्तविक PAN प्रक्रिया वर्तमान PSA Authorization की लिखित पुष्टि के बाद ही होगी।"
  : "सेवा: "+selected+" | शुल्क: संपर्क करके पुष्टि करें।";
 documents.textContent=item.docs;
+if(selected==="PAN Card")workType.value="Apply New PAN";
 togglePanMode();
 
 }
 
 service.addEventListener("change",updateService);
 workType.addEventListener("change",togglePanMode);
+document.getElementById("panApplicationType").addEventListener("change",event=>{
+ workType.value=event.target.value;
+ togglePanMode();
+});
 loadApplicationServices();
 
 
