@@ -950,12 +950,15 @@ async function refreshPanPayment(){
   if(psStatus==="Rejected"){
    status.textContent="पिछला भुगतान अस्वीकृत हुआ। सही Transaction ID दोबारा जमा करें।";
    document.getElementById("panTransactionForm").hidden=false;
+   document.getElementById("panTransactionSubmit").disabled=false;
+   document.getElementById("panTransactionSubmit").textContent="नई Transaction ID जमा करें";
   }
  }catch(e){status.textContent="भुगतान जानकारी नहीं मिली: "+e.message;}
 }
 document.getElementById("panTransactionForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const tx=panVal("panTransactionId");
+ if(!confirm("क्या आपने निर्धारित कुल राशि का भुगतान वास्तव में कर दिया है और Transaction ID सही है?"))return;
  if(!/^[A-Za-z0-9]{8,35}$/.test(tx)){alert("Transaction ID 8 से 35 अक्षरों/अंकों की होनी चाहिए।");return;}
  if(!panPaymentInfo||Number(panPaymentInfo.amount)<=0){alert("Admin द्वारा शुल्क तय होने की प्रतीक्षा करें।");return;}
  const btn=document.getElementById("panTransactionSubmit");btn.disabled=true;btn.textContent="जमा हो रहा है...";
@@ -980,7 +983,11 @@ async function finalPanSubmit(){
   ["Customer Name",[d.firstName,d.middleName,d.lastName].filter(Boolean).join(" ")],
   ["Service","PAN Card – "+d.applicationType],
   ["Payment Status","Payment Received (Admin Verified)"],
-  ["Amount","₹"+(Number(panPaymentInfo.amount)||0).toFixed(2)],
+  ["Government Fee","₹"+(Number(panPaymentInfo.governmentFee)||0).toFixed(2)],
+  ["Website Service Charge","₹"+(Number(panPaymentInfo.serviceFee)||0).toFixed(2)],
+  ["Total Amount","₹"+(Number(panPaymentInfo.amount)||0).toFixed(2)],
+  ["Transaction ID",panPaymentSubmission?.transactionId||"—"],
+  ["Tracking ID",panTrackingId],
   ["Date",new Date().toLocaleString("hi-IN")]
  ];
  items.forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+v;receipt.append(p);});
@@ -1015,9 +1022,9 @@ document.getElementById("panAddressProof").required=false;
 async function resumePanApplication(user){
  const id=new URLSearchParams(location.search).get("panTracking");if(!id)return;
  try{
-  const q=query(collection(db,"applications"),where("trackingId","==",id),where("ownerUid","==",user.uid));
-  const snap=await getDocs(q);if(snap.empty)return;
-  const appData=snap.docs[0].data(),packed=String(appData.requiredDocuments||"");
+  const q=query(collection(db,"applications"),where("ownerUid","==",user.uid));
+  const snap=await getDocs(q);const found=snap.docs.find(x=>x.data().trackingId===id);if(!found)return;
+  const appData=found.data(),packed=String(appData.requiredDocuments||"");
   if(!packed.startsWith("PAN_FORM_V1:"))return;
   const d=JSON.parse(packed.slice(12));
   panCurrentUser=user;panTrackingId=id;panSaved=true;
