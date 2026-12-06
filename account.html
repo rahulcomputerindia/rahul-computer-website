@@ -317,10 +317,14 @@ function renderPaymentCard(data,paymentInfo,submission){
  }
 
  const box=el("div","payment-box");
+ box.appendChild(el("h5",null,"भुगतान विवरण"));
+ if(paymentInfo.governmentFee!==undefined){
+  box.append(
+   el("p","muted","सरकारी शुल्क: "+money(paymentInfo.governmentFee)),
+   el("p","muted","RAHUL COMPUTER'S सर्विस चार्ज: "+money(paymentInfo.serviceFee))
+  );
+ }
  box.append(
-  el("h5",null,"भुगतान विवरण"),
-  el("p","muted","सरकारी शुल्क: "+money(paymentInfo.governmentFee)),
-  el("p","muted","RAHUL COMPUTER'S सर्विस चार्ज: "+money(paymentInfo.serviceFee)),
   el("div","payment-amount",money(amount)),
   el("p","muted","कुल भुगतान राशि")
  );
