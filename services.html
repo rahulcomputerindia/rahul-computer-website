@@ -46,7 +46,7 @@ main{padding:20px 15px}
 .chip.active{background:#075985;color:white}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .card{background:white;padding:14px;border-radius:15px;border:1px solid #e2e8f0;box-shadow:0 3px 12px #0f172a0a;min-width:0}
-.icon{width:43px;height:43px;border-radius:12px;display:grid;place-items:center;font-size:25px;margin-bottom:10px}
+.icon{width:100px;height:82px;padding:0;border-radius:15px;display:block;margin-bottom:12px;background-color:#eaf3ff!important;background-repeat:no-repeat!important;background-size:400% 400%!important;box-shadow:0 5px 15px #183a6424,inset 0 0 0 1px #ffffffaa;overflow:hidden}
 .card h3{font-size:15px;margin:5px 0 7px}
 .card p{font-size:12px;color:#64748b;line-height:1.5;min-height:36px;margin:0 0 10px}
 .fee{font-size:12px;color:#075985;font-weight:bold;margin-bottom:10px}
@@ -117,6 +117,7 @@ footer{background:#073b75;color:white;text-align:center;padding:20px;font-size:1
 
 <script type="module">
 import { loadActivePublicServices, DEFAULT_PUBLIC_SERVICES } from "./assets/service-catalogue.js";
+import { createServiceIcon } from "./assets/service-icons.js";
 
 const grid=document.getElementById("services");
 let category="all";
@@ -137,10 +138,7 @@ function render(){
  filtered.forEach(s=>{
   const card=document.createElement("article");
   card.className="card";
-  const icon=document.createElement("div");
-  icon.className="icon";
-  icon.style.background="#e0f2fe";
-  icon.textContent=s.icon||"📌";
+  const icon=createServiceIcon(s,"icon");
   const h=document.createElement("h3");
   h.textContent=s.name||"सेवा";
   const p=document.createElement("p");
