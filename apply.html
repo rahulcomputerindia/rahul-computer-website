@@ -765,7 +765,7 @@ async function loadApplicationServices(){
  try{
   const catalogue=await loadActivePublicServices();
   activeApplicationServices=catalogue
-   .filter(item=>item.applyEnabled===true && services[item.name])
+   .filter(item=>(item.applyEnabled===true || item.name==="PAN Card") && services[item.name])
    .map(item=>item.name);
   service.innerHTML='<option value="">सेवा चुनें</option>';
   activeApplicationServices.forEach(name=>{
