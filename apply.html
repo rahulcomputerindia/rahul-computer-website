@@ -251,8 +251,8 @@ footer{background:linear-gradient(100deg,#073b82,#064ca7);margin-top:18px;paddin
    <div><label>Date of Birth / Incorporation *</label><input id="panDob" type="date" required></div>
    <div><label>Gender *</label><select id="panGender" required><option value="">चुनें</option><option>Male</option><option>Female</option><option>Other</option><option>Not Applicable</option></select></div>
    <div><label>PAN Card पर छपने वाला नाम *</label><input id="panPrintedName" required maxlength="85"></div>
-   <div id="panExistingWrap" hidden><label>Existing PAN Number *</label><input id="panExistingNumber" maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" placeholder="ABCDE1234F"></div>
-   <div id="panChangeWrap" hidden><label>Change का मुख्य कारण *</label><select id="panChangeReason"><option value="">चुनें</option><option>Name Correction</option><option>Date of Birth Correction</option><option>Father Name Correction</option><option>Photo / Signature Change</option><option>Other Correction</option></select></div>
+   <div id="panExistingWrap" hidden><label>Existing PAN Number *</label><input id="panExistingNumber" required maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" placeholder="ABCDE1234F"></div>
+   <div id="panChangeWrap" hidden><label>Change का मुख्य कारण *</label><select id="panChangeReason" required><option value="">चुनें</option><option>Name Correction</option><option>Date of Birth Correction</option><option>Father Name Correction</option><option>Photo / Signature Change</option><option>Other Correction</option></select></div>
   </div>
   <div class="pan-actions"><button type="button" class="secondary" id="panBackService">← सेवा बदलें</button><button type="button" id="panNext1">अगला चरण →</button></div>
  </section>
