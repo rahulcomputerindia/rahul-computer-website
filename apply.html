@@ -927,8 +927,9 @@ async function refreshPanPayment(){
   panPaymentInfo=pi.exists()?pi.data():null;panPaymentSubmission=ps.exists()?ps.data():null;
   const amount=Number(panPaymentInfo?.amount)||0;
   const govt=Number(panPaymentInfo?.governmentFee)||0,serviceFee=Number(panPaymentInfo?.serviceFee)||0;
-  document.getElementById("panGovtFee").textContent=panPaymentInfo?("₹"+govt.toFixed(2)):"Admin द्वारा निर्धारित";
-  document.getElementById("panServiceFee").textContent=panPaymentInfo?("₹"+serviceFee.toFixed(2)):"Admin द्वारा निर्धारित";
+  const hasBreakdown=panPaymentInfo&&(panPaymentInfo.governmentFee!==undefined||panPaymentInfo.serviceFee!==undefined);
+  document.getElementById("panGovtFee").textContent=hasBreakdown?("₹"+govt.toFixed(2)):(panPaymentInfo?"विवरण उपलब्ध नहीं":"Admin द्वारा निर्धारित");
+  document.getElementById("panServiceFee").textContent=hasBreakdown?("₹"+serviceFee.toFixed(2)):(panPaymentInfo?"विवरण उपलब्ध नहीं":"Admin द्वारा निर्धारित");
   document.getElementById("panTotalFee").textContent=amount>0?("₹"+amount.toFixed(2)):"अभी तय नहीं";
   const psStatus=panPaymentInfo?.paymentStatus||"";
   const subStatus=panPaymentSubmission?.paymentStatus||"";
@@ -961,8 +962,8 @@ async function refreshPanPayment(){
 }
 document.getElementById("panTransactionSubmit").addEventListener("click",async()=>{
  const tx=panVal("panTransactionId");
- if(!confirm("क्या आपने निर्धारित कुल राशि का भुगतान वास्तव में कर दिया है और Transaction ID सही है?"))return;
  if(!/^[A-Za-z0-9]{8,35}$/.test(tx)){alert("Transaction ID 8 से 35 अक्षरों/अंकों की होनी चाहिए।");return;}
+ if(!confirm("क्या आपने निर्धारित कुल राशि का भुगतान वास्तव में कर दिया है और Transaction ID सही है?"))return;
  if(!panPaymentInfo||Number(panPaymentInfo.amount)<=0){alert("Admin द्वारा शुल्क तय होने की प्रतीक्षा करें।");return;}
  const btn=document.getElementById("panTransactionSubmit");btn.disabled=true;btn.textContent="जमा हो रहा है...";
  try{
