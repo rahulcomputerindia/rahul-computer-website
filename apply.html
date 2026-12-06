@@ -333,11 +333,11 @@ footer{background:linear-gradient(100deg,#073b82,#064ca7);margin-top:18px;paddin
    <p style="text-align:center"><strong>UPI ID: 7489098704-2@ybl</strong></p>
    <button type="button" class="secondary" id="panCopyUpi">UPI ID कॉपी करें</button>
    <a id="panUpiLink" class="login-link" href="#" style="display:block;text-align:center">UPI App से भुगतान करें</a>
-   <form id="panTransactionForm">
+   <div id="panTransactionForm">
     <label>भुगतान के बाद Transaction ID *</label>
     <input id="panTransactionId" required minlength="8" maxlength="35" pattern="[A-Za-z0-9]{8,35}" placeholder="Transaction ID">
-    <button type="submit" id="panTransactionSubmit">Transaction ID जमा करें</button>
-   </form>
+    <button type="button" id="panTransactionSubmit">Transaction ID जमा करें</button>
+   </div>
    <button type="button" class="secondary" id="panRefreshPayment" style="margin-top:10px">↻ भुगतान स्थिति Refresh करें</button>
    <button type="button" id="panFinalSubmit" hidden style="margin-top:12px">✓ भुगतान सत्यापित — Final Submit करें</button>
   </div>
@@ -958,8 +958,7 @@ async function refreshPanPayment(){
   }
  }catch(e){status.textContent="भुगतान जानकारी नहीं मिली: "+e.message;}
 }
-document.getElementById("panTransactionForm").addEventListener("submit",async e=>{
- e.preventDefault();
+document.getElementById("panTransactionSubmit").addEventListener("click",async()=>{
  const tx=panVal("panTransactionId");
  if(!confirm("क्या आपने निर्धारित कुल राशि का भुगतान वास्तव में कर दिया है और Transaction ID सही है?"))return;
  if(!/^[A-Za-z0-9]{8,35}$/.test(tx)){alert("Transaction ID 8 से 35 अक्षरों/अंकों की होनी चाहिए।");return;}
