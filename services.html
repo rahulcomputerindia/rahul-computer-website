@@ -116,11 +116,12 @@ footer{background:#073b75;color:white;text-align:center;padding:20px;font-size:1
 </footer>
 
 <script type="module">
-import { loadActivePublicServices } from "./assets/service-catalogue.js";
+import { loadActivePublicServices, DEFAULT_PUBLIC_SERVICES } from "./assets/service-catalogue.js";
 
 const grid=document.getElementById("services");
 let category="all";
-let catalogue=[];
+// Show the built-in catalogue immediately; Firestore data is an optional refresh.
+let catalogue=DEFAULT_PUBLIC_SERVICES;
 
 function render(){
  const q=document.getElementById("search").value.trim().toLowerCase();
@@ -180,12 +181,17 @@ document.querySelectorAll(".chip").forEach(b=>{
 });
 document.getElementById("search").addEventListener("input",render);
 
+render();
 try{
- catalogue=await loadActivePublicServices();
+ const liveCatalogue=await loadActivePublicServices();
+ if(Array.isArray(liveCatalogue)&&liveCatalogue.length){
+  catalogue=liveCatalogue;
+ }
  render();
 }catch(error){
- grid.innerHTML='<div class="empty">सेवाएँ लोड नहीं हो सकीं। इंटरनेट कनेक्शन जाँचकर दोबारा प्रयास करें।</div>';
- console.error("Public services load error:",error);
+ // Keep the complete built-in service list visible if Firebase is unavailable.
+ console.error("Public services refresh unavailable; showing built-in catalogue:",error);
+ render();
 }
 </script>
 </body>
