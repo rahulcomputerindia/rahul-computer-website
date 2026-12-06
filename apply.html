@@ -1026,6 +1026,7 @@ document.getElementById("panAddressProof").required=false;
 async function resumePanApplication(user){
  const id=new URLSearchParams(location.search).get("panTracking");if(!id)return;
  try{
+  await loadApplicationServices();
   const q=query(collection(db,"applications"),where("ownerUid","==",user.uid));
   const snap=await getDocs(q);const found=snap.docs.find(x=>x.data().trackingId===id);if(!found)return;
   const appData=found.data(),packed=String(appData.requiredDocuments||"");
