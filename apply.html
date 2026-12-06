@@ -815,6 +815,7 @@ function togglePanMode(){
  document.getElementById("wizardTop").hidden=active;
  wizardSteps.forEach(s=>s.hidden=active?true:s.dataset.step!==String(currentStep));
  if(active){
+  document.getElementById("panBackService").disabled=panSaved;
   document.getElementById("panTypeLabel").textContent=workType.value;
   const change=workType.value==="Apply Change";
   document.getElementById("panExistingWrap").hidden=!change;
@@ -1015,7 +1016,7 @@ document.getElementById("panPrev2").addEventListener("click",()=>showPanStep(0))
 document.getElementById("panPrev3").addEventListener("click",()=>showPanStep(1));
 document.getElementById("panPrev4").addEventListener("click",()=>showPanStep(2));
 document.getElementById("panPrev5").addEventListener("click",()=>{if(!panSaved)showPanStep(3);});
-document.getElementById("panBackService").addEventListener("click",()=>{panMode=false;workType.value="";togglePanMode();});
+document.getElementById("panBackService").addEventListener("click",()=>{if(panSaved)return;panMode=false;workType.value="";togglePanMode();});
 document.getElementById("panMinor").addEventListener("change",()=>{document.getElementById("panRepresentativeWrap").hidden=panVal("panMinor")!=="Yes";});
 document.getElementById("panSameAddress").addEventListener("change",()=>{document.getElementById("panCommAddressWrap").hidden=document.getElementById("panSameAddress").checked;});
 document.getElementById("panExistingAvailable").required=false;
