@@ -877,9 +877,13 @@ function buildPanReview(){
  const rows=[
   ["Application Type",d.applicationType],["Applicant",d.title+" "+[d.firstName,d.middleName,d.lastName].filter(Boolean).join(" ")],
   ["DOB",d.dob],["Gender",d.gender],["PAN Printed Name",d.printedName],
-  ["Change Reason",d.changeReason||" लागू नहीं"],["Documents",d.documents.join(", ")],
-  ["Mobile",d.mobile],["Email",d.email||"—"],["Parent / Representative",d.representative||d.father||d.mother||"—"],
-  ["Address",[d.house,d.street,d.city,d.tehsil,d.district,d.state,d.pin].filter(Boolean).join(", ")]
+  ["Existing PAN",d.existingPan?("******"+d.existingPan.slice(-4)):"नया PAN"],
+  ["Change Reason",d.changeReason||"लागू नहीं"],
+  ["Proof Types",[d.identityProof,d.dobProof,d.addressProof,d.changeProof].filter(Boolean).join(", ")||"—"],["Documents",d.documents.join(", ")],
+  ["Mobile",d.mobile],["Email",d.email||"—"],["Father / Mother", [d.father,d.mother].filter(Boolean).join(" / ")||"—"],
+  ["Parent / Representative",d.representative||"—"],
+  ["Address",[d.house,d.street,d.city,d.tehsil,d.district,d.state,d.pin].filter(Boolean).join(", ")],
+  ["Communication Address",d.sameAddress?"Same as above":d.communicationAddress]
  ];
  rows.forEach(([k,v])=>{const row=document.createElement("div");row.className="review-row";const sm=document.createElement("small");sm.textContent=k;const st=document.createElement("strong");st.textContent=v||"—";row.append(sm,st);box.append(row);});
 }
@@ -1049,7 +1053,7 @@ async function resumePanApplication(user){
   document.getElementById("panCommAddressWrap").hidden=!!d.sameAddress;panSet("panCommAddress",d.communicationAddress);
   document.querySelectorAll('input[name="panDoc"]').forEach(x=>x.checked=(d.documents||[]).includes(x.value));
   document.getElementById("panRepresentativeWrap").hidden=d.minor!=="Yes";
-  document.getElementById("panSaveDraft").disabled=true;document.getElementById("panSaveDraft").textContent="आवेदन सुरक्षित हो गया ✓";
+  document.getElementById("panSaveDraft").disabled=true;document.getElementById("panSaveDraft").textContent="आवेदन सुरक्षित हो गया ✓";document.getElementById("panPrev5").hidden=true;
   document.getElementById("panPaymentArea").hidden=false;showPanStep(4);await refreshPanPayment();
  }catch(e){console.error("PAN resume:",e);}
 }
