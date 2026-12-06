@@ -251,8 +251,8 @@ footer{background:linear-gradient(100deg,#073b82,#064ca7);margin-top:18px;paddin
    <div><label>Date of Birth / Incorporation *</label><input id="panDob" type="date" required></div>
    <div><label>Gender *</label><select id="panGender" required><option value="">चुनें</option><option>Male</option><option>Female</option><option>Other</option><option>Not Applicable</option></select></div>
    <div><label>PAN Card पर छपने वाला नाम *</label><input id="panPrintedName" required maxlength="85"></div>
-   <div id="panExistingWrap" hidden><label>Existing PAN Number *</label><input id="panExistingNumber" required maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" placeholder="ABCDE1234F"></div>
-   <div id="panChangeWrap" hidden><label>Change का मुख्य कारण *</label><select id="panChangeReason" required><option value="">चुनें</option><option>Name Correction</option><option>Date of Birth Correction</option><option>Father Name Correction</option><option>Photo / Signature Change</option><option>Other Correction</option></select></div>
+   <div id="panExistingWrap" hidden><label>Existing PAN Number *</label><input id="panExistingNumber" maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" placeholder="ABCDE1234F"></div>
+   <div id="panChangeWrap" hidden><label>Change का मुख्य कारण *</label><select id="panChangeReason"><option value="">चुनें</option><option>Name Correction</option><option>Date of Birth Correction</option><option>Father Name Correction</option><option>Photo / Signature Change</option><option>Other Correction</option></select></div>
   </div>
   <div class="pan-actions"><button type="button" class="secondary" id="panBackService">← सेवा बदलें</button><button type="button" id="panNext1">अगला चरण →</button></div>
  </section>
@@ -313,6 +313,7 @@ footer{background:linear-gradient(100deg,#073b82,#064ca7);margin-top:18px;paddin
    <div><label>PIN Code *</label><input id="panPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required></div>
   </div>
   <label class="check"><input id="panSameAddress" type="checkbox" checked><span>Communication Address भी यही है।</span></label>
+  <div id="panCommAddressWrap" hidden><label>Communication Address *</label><textarea id="panCommAddress" maxlength="500" placeholder="पत्राचार का पूरा पता"></textarea></div>
   <div class="pan-actions"><button type="button" class="secondary" id="panPrev4">← पिछला चरण</button><button type="button" id="panNext4">Payment & Other Details →</button></div>
  </section>
  <section class="pan-step" data-pan-step="4" hidden>
@@ -835,6 +836,7 @@ function validatePanStep(n){
  if(n===0&&workType.value==="Apply Change"){
   for(const id of ["panExistingNumber","panChangeReason"]){const el=document.getElementById(id);if(!el.checkValidity()){el.reportValidity();el.focus();return false;}}
   if(!/^[A-Za-z]{5}[0-9]{4}[A-Za-z]$/.test(panVal("panExistingNumber"))){alert("Existing PAN Number सही लिखें।");return false;}
+  if(!panVal("panChangeReason")){alert("PAN में सुधार का कारण चुनें।");return false;}
  }
  if(n===1){
   const change=workType.value==="Apply Change";
@@ -848,6 +850,7 @@ function validatePanStep(n){
   if(panVal("panMinor")==="Yes"&&!panVal("panRepresentative")){alert("Minor आवेदक के Parent / Representative का नाम भरें।");return false;}
  }
  if(n===3&&!/^[0-9]{6}$/.test(panVal("panPin"))){alert("सही 6 अंकों का PIN Code भरें।");return false;}
+ if(n===3&&!document.getElementById("panSameAddress").checked&&!panVal("panCommAddress")){alert("Communication Address भरें।");document.getElementById("panCommAddress").focus();return false;}
  return true;
 }
 function collectPanData(){
@@ -863,7 +866,7 @@ function collectPanData(){
   minor:panVal("panMinor"),father:panVal("panFather"),mother:panVal("panMother"),representative:panVal("panRepresentative"),
   country:panVal("panCountry"),state:panVal("panState"),district:panVal("panDistrict"),tehsil:panVal("panTehsil"),
   postOffice:panVal("panPostOffice"),city:panVal("panCity"),house:panVal("panHouse"),street:panVal("panStreet"),
-  landmark:panVal("panLandmark"),pin:panVal("panPin"),sameAddress:document.getElementById("panSameAddress").checked
+  landmark:panVal("panLandmark"),pin:panVal("panPin"),sameAddress:document.getElementById("panSameAddress").checked,communicationAddress:panVal("panCommAddress")
  };
 }
 function buildPanReview(){
@@ -1014,6 +1017,7 @@ document.getElementById("panPrev4").addEventListener("click",()=>showPanStep(2))
 document.getElementById("panPrev5").addEventListener("click",()=>{if(!panSaved)showPanStep(3);});
 document.getElementById("panBackService").addEventListener("click",()=>{panMode=false;workType.value="";togglePanMode();});
 document.getElementById("panMinor").addEventListener("change",()=>{document.getElementById("panRepresentativeWrap").hidden=panVal("panMinor")!=="Yes";});
+document.getElementById("panSameAddress").addEventListener("change",()=>{document.getElementById("panCommAddressWrap").hidden=document.getElementById("panSameAddress").checked;});
 document.getElementById("panExistingAvailable").required=false;
 document.getElementById("panChangeProof").required=false;
 document.getElementById("panIdentityProof").required=false;
@@ -1032,6 +1036,7 @@ async function resumePanApplication(user){
   const map={panCategory:"category",panTitle:"title",panFirstName:"firstName",panMiddleName:"middleName",panLastName:"lastName",panDob:"dob",panGender:"gender",panPrintedName:"printedName",panExistingNumber:"existingPan",panChangeReason:"changeReason",panIdentityProof:"identityProof",panDobProof:"dobProof",panAddressProof:"addressProof",panExistingAvailable:"existingAvailable",panCurrentName:"currentPanName",panChangeProof:"changeProof",panMobile:"mobile",panEmail:"email",panAltMobile:"alternateMobile",panMinor:"minor",panFather:"father",panMother:"mother",panRepresentative:"representative",panCountry:"country",panState:"state",panDistrict:"district",panTehsil:"tehsil",panPostOffice:"postOffice",panCity:"city",panHouse:"house",panStreet:"street",panLandmark:"landmark",panPin:"pin"};
   Object.entries(map).forEach(([id,key])=>panSet(id,d[key]));
   document.getElementById("panSameAddress").checked=!!d.sameAddress;
+  document.getElementById("panCommAddressWrap").hidden=!!d.sameAddress;panSet("panCommAddress",d.communicationAddress);
   document.querySelectorAll('input[name="panDoc"]').forEach(x=>x.checked=(d.documents||[]).includes(x.value));
   document.getElementById("panRepresentativeWrap").hidden=d.minor!=="Yes";
   document.getElementById("panSaveDraft").disabled=true;document.getElementById("panSaveDraft").textContent="आवेदन सुरक्षित हो गया ✓";
