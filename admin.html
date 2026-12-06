@@ -1560,7 +1560,7 @@ function renderApplications(){
 
    try{
     await setDoc(doc(db,'paymentInfo',trackingId),{
-     amount,paymentStatus:'Unpaid',updatedAt:serverTimestamp()
+     amount,governmentFee:govt,serviceFee:service,paymentStatus:'Unpaid',updatedAt:serverTimestamp()
     });
 
     alert('कुल '+money(amount)+' शुल्क आवेदन पर लागू हो गया।');
