@@ -1213,6 +1213,12 @@ function formatDetailValue(value){
 }
 
 function addDetailItem(container,label,value){
+ if(label==='आवश्यक दस्तावेज़'&&typeof value==='string'&&value.startsWith('PAN_FORM_V1:')){
+  try{
+   const pan=JSON.parse(value.slice(12));
+   value=Object.entries(pan).map(([k,v])=>k+': '+(Array.isArray(v)?v.join(', '):String(v??''))).join('\n');
+  }catch(e){}
+ }
  const item=document.createElement('div');
  item.className='detail-item';
 
@@ -1221,6 +1227,7 @@ function addDetailItem(container,label,value){
 
  const strong=document.createElement('strong');
  strong.textContent=formatDetailValue(value);
+ strong.style.whiteSpace='pre-wrap';
 
  item.append(small,strong);
  container.appendChild(item);
