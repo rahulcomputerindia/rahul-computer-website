@@ -61,20 +61,21 @@
 <div><label>Identity Proof *</label><select id="identity" required><option value="">चुनें</option><option>Aadhaar Card</option><option>Voter ID</option><option>Passport</option><option>Driving Licence</option><option>Other valid proof</option></select></div>
 <div><label>Date of Birth Proof *</label><select id="dobProof" required><option value="">चुनें</option><option>Birth Certificate</option><option>10th Marksheet</option><option>Passport</option><option>Driving Licence</option><option>Central Government Health Card</option><option>Other valid proof</option></select></div>
 <div class="full"><label>Address Proof *</label><select id="addressProof" required><option value="">चुनें</option><option>Aadhaar Card</option><option>Voter ID</option><option>Passport</option><option>Driving Licence</option><option>Other valid proof</option></select></div>
-<div class="full"><label>आपके द्वारा चुने गए दस्तावेज़</label><div id="selectedDocs" class="hint">ऊपर के तीनों विकल्पों में दस्तावेज़ चुनने पर उनके नाम यहाँ अपने आप दिखाई देंगे।</div></div>
+<div class="full"><label>आपके द्वारा चुने गए दस्तावेज़</label><div id="selectedDocs" class="hint">एक ही दस्तावेज़ एक से अधिक प्रमाण के लिए चुना गया हो, तो उसे केवल एक बार अपलोड करना होगा।</div></div>
 </div>
+<div class="doc-upload"><label for="panCopy">मौजूदा PAN Card की कॉपी * (अनिवार्य)</label><input id="panCopy" type="file" accept=".pdf,.jpg,.jpeg,.png" required><div class="file-note">PDF / JPG / PNG, अधिकतम 10 MB</div></div>
 <div class="doc-upload"><label for="photo">नई Photo <span id="photoRequiredMark"></span></label><input id="photo" type="file" accept="image/jpeg,image/png"><div class="file-note">JPG / PNG, अधिकतम 10 MB</div></div>
 <div class="doc-upload"><label for="signature">नया Signature <span id="signatureRequiredMark"></span></label><input id="signature" type="file" accept="image/jpeg,image/png"><div class="file-note">JPG / PNG, अधिकतम 10 MB</div></div>
 <div class="alert"><b>जरूरी नियम:</b> नाम, माता / पिता के नाम या जन्मतिथि में से कोई सुधार चुना गया है, तो नई Photo और Signature दोनों अपलोड करना अनिवार्य है।</div>
-<p class="hint">पहले पेज पर चुने गए Identity Proof, Date of Birth Proof और Address Proof की फाइलें Application ID बनने के बाद यहीं अपलोड होंगी।</p>
+<p class="hint">PAN Card की कॉपी और चुने गए सभी अलग-अलग प्रमाण-पत्र Application ID बनने के बाद यहाँ अपलोड होंगे। एक ही दस्तावेज़ दो या अधिक प्रमाणों के लिए चुना गया हो, तो एक ही फाइल अपलोड करें।</p>
 <hr>
 <h3>Application Save & Document Upload</h3>
 <div class="actions"><button class="back" type="button" onclick="showPage(0)">← पिछला</button></div>
 <div id="review" class="hint">पहले पेज में भरी गई जानकारी यहाँ दिखाई देगी।</div>
 <div class="alert">यह आवेदन केवल Testing Preview के इस Browser Session में Demo के रूप में रहेगा। कोई डेटा Firebase या Live वेबसाइट पर नहीं जाएगा।</div>
 <div id="saveResult" class="hint" aria-live="polite"></div>
+<div class="actions" id="createIdActions"><button type="button" id="saveDemoBtn" onclick="saveDemoApplication()">आवेदन सेव करें और ID पाएँ</button></div>
 <div id="uploadArea" hidden><div id="uploadFields"></div><div id="uploadStatus" class="hint" aria-live="polite"></div><div class="actions"><button type="button" id="documentsNext" onclick="confirmDemoDocuments()">दस्तावेज़ पूरे करें और भुगतान पर जाएँ →</button></div></div>
-<div class="actions"><button type="button" id="saveDemoBtn" onclick="saveDemoApplication()">आवेदन सेव करें और ID पाएँ</button></div>
 <hr>
 <section id="paymentStep" hidden>
 <h3>Payment & Receipt</h3>
@@ -134,8 +135,8 @@ async function loadTehsils(){
  catch(e){resetTehsil('तहसील सूची लोड नहीं हुई')}
 }
 $('state').addEventListener('change',loadDistricts);$('district').addEventListener('change',loadTehsils);loadStates();
-function selectedDocumentNames(){return [['Identity Proof',v('identity')],['Date of Birth Proof',v('dobProof')],['Address Proof',v('addressProof')]].filter(x=>x[1])}
-function updateSelectedDocs(){const x=selectedDocumentNames();$('selectedDocs').textContent=x.length?x.map(a=>a[0]+': '+a[1]).join(' • '):'दस्तावेज़ चुनने पर उनके नाम यहाँ अपने आप दिखाई देंगे।'}
+function selectedDocumentNames(){const roles=[['Identity Proof',v('identity')],['Date of Birth Proof',v('dobProof')],['Address Proof',v('addressProof')]];const unique={};roles.forEach(x=>{if(x[1]){if(!unique[x[1]])unique[x[1]]=[];unique[x[1]].push(x[0])}});return Object.keys(unique).map(name=>({name:name,usedFor:unique[name]}))}
+function updateSelectedDocs(){const x=selectedDocumentNames();$('selectedDocs').textContent=x.length?x.map(a=>a.name+' ('+a.usedFor.join(' + ')+')').join(' • '):'दस्तावेज़ चुनने पर अलग-अलग दस्तावेज़ों के नाम यहाँ दिखाई देंगे।'}
 ['identity','dobProof','addressProof'].forEach(id=>$(id).addEventListener('change',updateSelectedDocs));
 function goNext(){
  const c=chosen();
@@ -155,12 +156,13 @@ function goNext(){
 function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function saveDemoApplication(){
  if(demoApplicationId){alert('इस Demo Session में Application ID पहले से बनी है।');return}
- const docs=selectedDocumentNames();if(docs.length!==3){alert('कृपया Identity Proof, Date of Birth Proof और Address Proof तीनों चुनें।');return}
+ if(!v('identity')||!v('dobProof')||!v('addressProof')){alert('Identity Proof, Date of Birth Proof और Address Proof तीनों चुनें।');return}
+ const docs=selectedDocumentNames();
  demoApplicationId='RC-CHG-DEMO-'+Date.now().toString(36).toUpperCase();
  $('saveResult').innerHTML='<div class="result"><b>Demo Application ID:</b> '+escapeHtml(demoApplicationId)+'<p>यह केवल इसी Preview Session की Demo ID है।</p></div>';
  $('uploadFields').innerHTML='';
- docs.forEach(([key,name],i)=>{const box=document.createElement('div');box.className='doc-upload';const label=document.createElement('label');label.textContent=key+' — '+name+' की फाइल *';const input=document.createElement('input');input.type='file';input.accept='.pdf,.jpg,.jpeg,.png';input.dataset.doc=key;input.required=true;box.append(label,input);$('uploadFields').append(box)});
- $('uploadArea').hidden=false;$('saveDemoBtn').disabled=true;$('saveDemoBtn').textContent='Application ID बन गई';
+ docs.forEach(doc=>{const box=document.createElement('div');box.className='doc-upload';const label=document.createElement('label');label.textContent=doc.name+' की फाइल *';const note=document.createElement('div');note.className='file-note';note.textContent='यह फाइल '+doc.usedFor.join(' और ')+' के प्रमाण के रूप में इस्तेमाल होगी। इसे केवल एक बार अपलोड करें।';const input=document.createElement('input');input.type='file';input.accept='.pdf,.jpg,.jpeg,.png';input.dataset.doc=doc.name;input.required=true;box.append(label,note,input);$('uploadFields').append(box)});
+ $('uploadArea').hidden=false;$('createIdActions').hidden=true;
 }
 function validFile(input,label,required,types,maxBytes=10*1024*1024){
  const f=input.files[0];if(!f){if(required){alert(label+' अपलोड करना अनिवार्य है।');input.focus();return false}return true}
@@ -172,12 +174,14 @@ function validFile(input,label,required,types,maxBytes=10*1024*1024){
 function confirmDemoDocuments(){
  const c=chosen(),photoRequired=c.some(x=>['name','parent','dob'].includes(x));
  const selected=[...document.querySelectorAll('#uploadFields input[type=file]')];
- if(selected.length!==3){alert('पहले Application ID बनाएं और तीनों प्रमाण-पत्र चुनें।');return}
+ if(!demoApplicationId){alert('पहले Application ID बनाएं।');return}
+ if(!validFile($('panCopy'),'मौजूदा PAN Card की कॉपी',true,['pdf','image']))return;
+ if(!selected.length){alert('तीनों प्रमाणों में दस्तावेज़ चुनें।');return}
  for(const input of selected)if(!validFile(input,input.dataset.doc+' की फाइल',true,['pdf','image']))return;
  if(!validFile($('photo'),'नई Photo',photoRequired,['image']))return;
  if(!validFile($('signature'),'नया Signature',photoRequired,['image']))return;
- demoDocumentsReady=true;$('uploadStatus').textContent='तीनों चुने गए प्रमाण-पत्र'+(photoRequired?', Photo और Signature':'')+' Demo में चयनित हैं। कोई फाइल सर्वर पर अपलोड या सेव नहीं हुई।';
- $('paymentApplication').textContent='Application ID: '+demoApplicationId+' | दस्तावेज़: '+(selected.length+(photoRequired?2:0))+' फाइलें चयनित (केवल Demo)';
+ demoDocumentsReady=true;$('uploadStatus').textContent='PAN Card की कॉपी और '+selected.length+' अलग-अलग प्रमाण-पत्र Demo में चयनित हैं। एक ही दस्तावेज़ केवल एक बार अपलोड होगा। कोई फाइल सर्वर पर अपलोड या सेव नहीं हुई।';
+ $('paymentApplication').textContent='Application ID: '+demoApplicationId+' | कुल '+(selected.length+1+(photoRequired?2:0))+' फाइलें चयनित (केवल Demo)';
  $('paymentStep').hidden=false;$('paymentStep').scrollIntoView({behavior:'smooth'});
 }
 function submitDemoPayment(){
