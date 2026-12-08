@@ -176,7 +176,7 @@ function confirmDemoDocuments(){
  for(const input of selected)if(!validFile(input,input.dataset.doc+' की फाइल',true,['pdf','image']))return;
  if(!validFile($('photo'),'नई Photo',photoRequired,['image']))return;
  if(!validFile($('signature'),'नया Signature',photoRequired,['image']))return;
- demoDocumentsReady=true;$('uploadStatus').textContent='तीनों चुने गए प्रमाण-पत्र'+(photoRequired+', Photo और Signature':'')+' Demo में चयनित हैं। कोई फाइल सर्वर पर अपलोड या सेव नहीं हुई।';
+ demoDocumentsReady=true;$('uploadStatus').textContent='तीनों चुने गए प्रमाण-पत्र'+(photoRequired?', Photo और Signature':'')+' Demo में चयनित हैं। कोई फाइल सर्वर पर अपलोड या सेव नहीं हुई।';
  $('paymentApplication').textContent='Application ID: '+demoApplicationId+' | दस्तावेज़: '+(selected.length+(photoRequired?2:0))+' फाइलें चयनित (केवल Demo)';
  $('paymentStep').hidden=false;$('paymentStep').scrollIntoView({behavior:'smooth'});
 }
