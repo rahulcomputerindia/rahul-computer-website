@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apply Change PAN — Testing Preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf5ff;color:#12305f;font-family:Arial,sans-serif}header{background:linear-gradient(110deg,#073b82,#087fc8);color:white;padding:18px}.wrap{max-width:850px;margin:auto;padding:14px}header strong{font-size:21px}.alert{padding:13px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:10px;line-height:1.6;margin:12px 0}.card{background:white;border:1px solid #bfd5f0;border-radius:13px;padding:16px;margin:12px 0}h2{margin:0 0 12px}h3{margin:0 0 12px;padding:0 0 10px;color:#075bd5;border:0;border-bottom:2px solid #cfe0f4;font-size:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.full{grid-column:1/-1}label{display:block;font-weight:bold;font-size:14px;margin:12px 0 6px}input,select{width:100%;padding:12px;border:1px solid #c6d4e7;border-radius:9px;background:#fff;font-size:15px}.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.checks label{display:flex;gap:8px;align-items:center;font-weight:500}.checks input{width:auto}.hint{font-size:13px;color:#64748b;line-height:1.6}.actions{display:flex;gap:9px;margin-top:18px}.actions button{flex:1;padding:13px;border:0;border-radius:9px;background:#087ac2;color:white;font-weight:bold}.actions .back{background:#eaf2fb;color:#123b70}.error{color:#b91c1c;font-size:13px}.steps{display:flex;gap:6px}.steps i{height:7px;background:#dce6f4;border-radius:9px;flex:1}.steps i.on{background:#087ac2}.step[hidden],.page-shell[hidden],[hidden]{display:none!important}.step{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0 0 22px}.step hr{border:0;border-top:1px solid #dbe7f5;margin:18px 0}.doc-upload{padding:12px;border:1px solid #c6d4e7;border-radius:9px;margin:10px 0;background:#f8fbff}.doc-upload label{margin-top:0}.file-note{font-size:12px;color:#64748b;margin-top:5px}.result{padding:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;margin-top:12px}.receipt-line{border-bottom:1px dashed #cbd5e1;padding:9px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}@media(max-width:560px){.grid,.checks{grid-template-columns:1fr}.full{grid-column:auto}.wrap{padding:11px}.card{padding:13px}.actions button{font-size:14px;padding:12px 7px}}
+/* Same two-page joined-card layout as Apply New PAN */
+.wrap>.card.progress-card{margin-bottom:0!important;border-bottom:0!important;border-radius:13px 13px 0 0!important}
+form{margin:0!important;padding:0!important}
+.page-shell{margin:0 0 12px!important;border-top:0!important;border-radius:0 0 13px 13px!important}
+</style>
+</head>
+<body>
+<header><div class="wrap"><strong>RAHUL COMPUTER’S</strong><div>Apply Change PAN — Testing Preview</div></div></header>
+<main class="wrap">
+<div class="alert"><b>केवल Testing Preview:</b> यह अलग डेमो फॉर्म है। यह Firebase, सरकारी PAN पोर्टल, ग्राहक अकाउंट, UPI या Production डेटा से जुड़ा नहीं है। यहाँ दी गई जानकारी सर्वर पर सेव नहीं होगी और कोई वास्तविक आवेदन जमा नहीं होगा।</div>
+<div class="card progress-card"><h2>PAN Card में सुधार</h2><div class="steps" id="progress"><i class="on"></i><i></i></div><p class="hint" id="stepLabel">Step 1 of 2</p></div>
+<form id="changeForm" novalidate>
+<div class="card page-shell" data-page="0">
+<section class="step" data-page-step="0">
+<h3>Correction Details</h3>
+<div class="grid">
+<div class="full"><label>PAN Number *</label><input id="pan" maxlength="10" placeholder="उदाहरण: ABCDE1234F" required style="text-transform:uppercase"><p class="hint">अपना मौजूदा 10 अंकों का PAN नंबर दर्ज करें।</p></div>
+<div class="full"><label>कौन-सा सुधार करना है? *</label><div class="checks" id="correctionOptions">
+<label><input type="checkbox" name="correction" value="name"> नाम में सुधार</label>
+<label><input type="checkbox" name="correction" value="parent"> माता / पिता के नाम में सुधार</label>
+<label><input type="checkbox" name="correction" value="dob"> जन्मतिथि में सुधार</label>
+</div><p class="hint">एक या एक से अधिक सुधार चुन सकते हैं।</p></div>
+<div class="full" id="nameBox" hidden><label>सही नाम (PAN पर जैसा चाहिए) *</label><div class="grid"><div><label>First Name *</label><input id="newFirst"></div><div><label>Middle Name</label><input id="newMiddle"></div><div class="full"><label>Last Name / Surname *</label><input id="newLast"></div></div></div>
+<div class="full" id="parentBox" hidden><label>किसका नाम सुधारना है? *</label><select id="parentType"><option value="">चुनें</option><option>Father</option><option>Mother</option></select><label>माता / पिता का सही पूरा नाम *</label><input id="newParent" placeholder="सही नाम दर्ज करें"></div>
+<div class="full" id="dobBox" hidden><label>सही Date of Birth *</label><input id="newDob" type="date"></div>
+</div>
+<hr>
+<h3>Applicant Details</h3>
+<div class="grid">
+<div><label>आवेदक का पूरा नाम *</label><input id="applicant" required></div>
+<div><label>मोबाइल नंबर *</label><input id="mobile" maxlength="10" inputmode="numeric" required></div>
+<div class="full"><label>Email ID</label><input id="email" type="email"><p class="hint">यदि उपलब्ध हो तो सही Email ID दर्ज करें।</p></div>
+</div>
+<div class="actions"><button type="button" onclick="goNext()">अगला चरण →</button></div>
+</section>
+</div>
+<div class="card page-shell" data-page="1" hidden>
+<section class="step" data-page-step="1" hidden>
+<h3>Photo, Signature & Supporting Documents</h3>
+<div class="alert"><b>जरूरी नियम:</b> नाम, माता / पिता का नाम या जन्मतिथि में से कोई भी सुधार चुना गया है, तो नई Photo और Signature दोनों अपलोड करना अनिवार्य है।</div>
+<div id="selectedSummary" class="hint"></div>
+<div class="doc-upload"><label for="photo">नई Photo *</label><input id="photo" type="file" accept="image/jpeg,image/png"><div class="file-note">JPG / PNG, अधिकतम 10 MB</div></div>
+<div class="doc-upload"><label for="signature">नया Signature *</label><input id="signature" type="file" accept="image/jpeg,image/png"><div class="file-note">JPG / PNG, अधिकतम 10 MB</div></div>
+<div class="doc-upload"><label for="proof">सुधार के समर्थन में प्रमाण-पत्र *</label><input id="proof" type="file" accept="application/pdf,image/jpeg,image/png"><div class="file-note">PDF / JPG / PNG, अधिकतम 10 MB — ऐसा प्रमाण चुनें जिसमें सही जानकारी दिखाई देती हो।</div></div>
+<p class="hint">फाइलें केवल आपके इस ब्राउज़र में जाँची जाएँगी; किसी सर्वर पर अपलोड नहीं होंगी।</p>
+<hr>
+<h3>Review & Demo Application ID</h3>
+<div id="review" class="hint">पहले चरण में भरी गई जानकारी यहाँ दिखाई देगी।</div>
+<div id="saveStatus" aria-live="polite"></div>
+<div class="actions"><button class="back" type="button" onclick="showPage(0)">← पिछला</button><button type="button" id="saveBtn" onclick="saveDemo()">Demo Application ID बनाएँ</button></div>
+</section>
+</div>
+</form>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value.trim();
+function chosen(){return [...document.querySelectorAll('input[name="correction"]:checked')].map(x=>x.value)}
+function updateCorrections(){
+ const c=chosen();
+ $('nameBox').hidden=!c.includes('name');
+ $('parentBox').hidden=!c.includes('parent');
+ $('dobBox').hidden=!c.includes('dob');
+ $('newFirst').required=c.includes('name');
+ $('newLast').required=c.includes('name');
+ $('parentType').required=c.includes('parent');
+ $('newParent').required=c.includes('parent');
+ $('newDob').required=c.includes('dob');
+ $('selectedSummary').textContent=c.length?'चुने गए सुधार: '+c.map(x=>({name:'नाम में सुधार',parent:'माता / पिता के नाम में सुधार',dob:'जन्मतिथि में सुधार'}[x])).join(' • '):'कोई सुधार चयनित नहीं है।';
+}
+document.querySelectorAll('input[name="correction"]').forEach(x=>x.addEventListener('change',updateCorrections));
+$('pan').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase());
+function showPage(n){
+ document.querySelectorAll('.page-shell').forEach(x=>x.hidden=Number(x.dataset.page)!==n);
+ document.querySelectorAll('.step').forEach(x=>x.hidden=Number(x.dataset.pageStep)!==n);
+ document.querySelectorAll('#progress i').forEach((x,i)=>x.classList.toggle('on',i<=n));
+ $('stepLabel').textContent='Step '+(n+1)+' of 2';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function goNext(){
+ const c=chosen();
+ if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(val('pan').toUpperCase())){alert('कृपया सही 10 अंकों का PAN नंबर दर्ज करें।');$('pan').focus();return}
+ if(!c.length){alert('कम-से-कम एक सुधार चुनें।');return}
+ for(const id of ['applicant','mobile']){if(!$(id).checkValidity()){$(id).reportValidity();return}}
+ if(!/^[6-9][0-9]{9}$/.test(val('mobile'))){alert('सही 10 अंकों का मोबाइल नंबर दर्ज करें।');return}
+ if(val('email')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))){alert('सही Email ID दर्ज करें।');return}
+ for(const [key,id] of [['name','newFirst'],['name','newLast'],['parent','parentType'],['parent','newParent'],['dob','newDob']]){
+  if(c.includes(key)&&!val(id)){alert('कृपया चुने गए सुधार की सभी जरूरी जानकारी भरें।');$(id).focus();return}
+ }
+ const names=c.map(x=>({name:'नाम में सुधार',parent:'माता / पिता के नाम में सुधार',dob:'जन्मतिथि में सुधार'}[x])).join(' • ');
+ $('review').textContent='PAN: '+val('pan').toUpperCase()+' | आवेदक: '+val('applicant')+' | सुधार: '+names+' | मोबाइल: '+val('mobile');
+ showPage(1);
+}
+function checkFile(id,label,types){
+ const f=$(id).files[0];
+ if(!f){alert(label+' अपलोड करना अनिवार्य है।');$(id).focus();return false}
+ if(!types.includes(f.type)){alert(label+' का फॉर्मेट सही नहीं है।');return false}
+ if(f.size>10*1024*1024){alert(label+' 10 MB से बड़ी नहीं होनी चाहिए।');return false}
+ return true;
+}
+function saveDemo(){
+ const c=chosen();
+ // Photo and signature are required for every available correction type.
+ if(!c.length){alert('पहले सुधार चुनें।');showPage(0);return}
+ if(!checkFile('photo','नई Photo',['image/jpeg','image/png']))return;
+ if(!checkFile('signature','नया Signature',['image/jpeg','image/png']))return;
+ if(!checkFile('proof','सुधार का प्रमाण-पत्र',['application/pdf','image/jpeg','image/png']))return;
+ const id='DEMO-CHG-'+Date.now().toString(36).toUpperCase();
+ const names=c.map(x=>({name:'नाम में सुधार',parent:'माता / पिता के नाम में सुधार',dob:'जन्मतिथि में सुधार'}[x])).join(', ');
+ $('saveStatus').className='result';
+ $('saveStatus').innerHTML='<h3>Demo Application तैयार</h3><div class="receipt-line"><span>Demo Application ID</span><strong>'+id+'</strong></div><div class="receipt-line"><span>PAN Number</span><strong>'+val('pan').toUpperCase()+'</strong></div><div class="receipt-line"><span>सुधार</span><strong>'+names+'</strong></div><div class="receipt-line"><span>Photo</span><strong>चयनित ✓</strong></div><div class="receipt-line"><span>Signature</span><strong>चयनित ✓</strong></div><p class="hint">यह केवल Testing Preview की Demo ID है। कोई वास्तविक आवेदन जमा या सेव नहीं हुआ और कोई भुगतान नहीं हुआ।</p><button type="button" onclick="window.print()">रसीद Print / PDF</button>';
+ $('saveBtn').disabled=true;
+ $('saveBtn').textContent='Demo ID बन गई';
+ $('saveStatus').scrollIntoView({behavior:'smooth',block:'start'});
+}
+showPage(0);
+updateCorrections();
+</script>
+</body>
+</html>
