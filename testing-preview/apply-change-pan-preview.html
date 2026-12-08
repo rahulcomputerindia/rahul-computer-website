@@ -144,6 +144,7 @@ function goNext(){
  if(!/^[6-9][0-9]{9}$/.test(v('mobile'))){alert('सही 10 अंकों का मोबाइल नंबर दर्ज करें।');$('mobile').focus();return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))){alert('कृपया सही Email ID दर्ज करें।');$('email').focus();return}
  for(const id of ['currentFirst','currentLast','currentDob','currentFatherFirst','currentFatherLast','currentMotherFirst','currentMotherLast'])if(!v(id)){alert('कृपया वर्तमान PAN जानकारी पूरी भरें।');$(id).focus();return}
+ if(v('currentDob')>localToday()||(c.includes('dob')&&v('newDob')>localToday())){alert('जन्मतिथि आज की तारीख या उससे पहले की होनी चाहिए।');return}
  for(const [key,id] of [['name','newFirst'],['name','newLast'],['father','newFatherFirst'],['father','newFatherLast'],['mother','newMotherFirst'],['mother','newMotherLast'],['dob','newDob']])if(c.includes(key)&&!v(id)){alert('कृपया चुने गए सुधार की सभी जरूरी जानकारी भरें।');$(id).focus();return}
  for(const id of ['country','state','district','tehsil','post','village','house','pin'])if(!$(id).checkValidity()){$(id).reportValidity();return}
  if(!/^[0-9]{6}$/.test(v('pin'))){alert('सही 6 अंकों का PIN Code भरें।');$('pin').focus();return}
