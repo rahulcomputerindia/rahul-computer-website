@@ -188,7 +188,7 @@ function whatsappFallback(){const box=$('whatsappShareStatus');box.textContent='
  if(!navigator.share||!navigator.canShare){box.textContent='यह ब्राउज़र फाइल शेयरिंग सपोर्ट नहीं करता। कोई फाइल नहीं भेजी गई। Android Chrome में खोलें।';return}
  if(!navigator.canShare({files})){box.textContent='यह फोन/ब्राउज़र सभी चुनी हुई फाइलों को एक साथ शेयर नहीं कर पा रहा है। कोई फाइल नहीं भेजी गई।';return}
  try{
-  await navigator.share({title:'RAHUL COMPUTER’S - Change PAN',text:'Change PAN आवेदन के दस्तावेज़',files});
+  await navigator.share({files});
   box.textContent='सभी '+files.length+' फाइलें एक ही शेयर में शेयर शीट को भेजी गई हैं। WhatsApp चुनकर अटैचमेंट जाँचें और Send दबाएँ।';
  }catch(e){
   box.textContent=e&&e.name==='AbortError'?'शेयर रद्द किया गया। कोई फाइल नहीं भेजी गई।':'सभी फाइलें एक साथ शेयर नहीं हो सकीं। कोई फाइल अलग-अलग नहीं भेजी गई। Android Chrome में फिर प्रयास करें।';
