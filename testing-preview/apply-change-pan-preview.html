@@ -181,14 +181,14 @@ function whatsappFallback(){const box=$('whatsappShareStatus');box.textContent='
  const files=inputs.filter(x=>x.files&&x.files.length).map(x=>x.files[0]);
  if(!files.length){box.textContent='शेयर करने के लिए कोई फाइल नहीं मिली।';return}
  if(!navigator.share||!navigator.canShare){box.textContent='यह ब्राउज़र फाइल शेयरिंग सपोर्ट नहीं करता। Android Chrome में खोलें।';return}
+ const shareText='RAHUL COMPUTER’S - Apply Change PAN Demo Application ID: '+demoApplicationId+' | कृपया संलग्न दस्तावेज़, Photo और Signature प्राप्त करें।';
+ if(!navigator.canShare({files})){box.textContent='यह ब्राउज़र सभी चुनी हुई फाइलें एक साथ शेयर नहीं कर सकता। Android Chrome में खोलें।';return}
  try{
-  const shareText='RAHUL COMPUTER’S - Apply Change PAN Demo Application ID: '+demoApplicationId+' | कृपया संलग्न दस्तावेज़, Photo और Signature प्राप्त करें।';if(navigator.canShare({files})){await navigator.share({files});box.textContent='फाइलें शेयर शीट में भेजी गई हैं। WhatsApp में सभी अटैचमेंट दिखने पर Send दबाएँ।';return}
-  let sent=0;for(const file of files){if(!navigator.canShare({files:[file]})){box.textContent=file.name+' फाइल इस ब्राउज़र से शेयर नहीं हो सकती।';return}await navigator.share({files:[file]});sent++}
-  box.textContent='एक-एक करके '+sent+' फाइलों की शेयर शीट खोली गई। हर फाइल के लिए WhatsApp चुनकर Send करें।';
+  await navigator.share({files,text:shareText});
+  box.textContent='फाइलें और Application ID वाला Message एक ही शेयर में भेजने के लिए WhatsApp चुनें। WhatsApp में Message और सभी अटैचमेंट दिखने पर Send दबाएँ।';
  }catch(e){
-  if(e&&e.name==='AbortError'){box.textContent='शेयर रद्द किया गया। बाकी फाइलें नहीं भेजी गईं।';return}
-  try{let sent=0;for(const file of files){if(!navigator.canShare({files:[file]}))continue;await navigator.share({files:[file]});sent++}box.textContent=sent?'एक-एक करके '+sent+' फाइलों की शेयर शीट खोली गई। हर फाइल के लिए WhatsApp चुनकर Send करें।':'Android Chrome इस फाइल को शेयर नहीं कर पाया।'}
-  catch(err){box.textContent=err&&err.name==='AbortError'?'शेयर रद्द किया गया। बाकी फाइलें नहीं भेजी गईं।':'फाइल शेयर नहीं हो सकी। Android Chrome में फिर प्रयास करें।'}
+  if(e&&e.name==='AbortError'){box.textContent='शेयर रद्द किया गया। कोई फाइल या Message नहीं भेजा गया।';return}
+  box.textContent='फाइलें और Message एक साथ शेयर नहीं हो सके। कृपया Android Chrome में दोबारा प्रयास करें।';
  }
 }
 function confirmDemoDocuments(){
