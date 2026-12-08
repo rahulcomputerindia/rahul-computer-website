@@ -17,20 +17,18 @@
 <form id="changeForm" novalidate>
 <div class="card page-shell" data-page="0">
 <section class="step" data-page-step="0">
-<h3>Correction Details</h3>
-<div class="grid">
-<div class="full"><label>PAN Number *</label><input id="pan" maxlength="10" placeholder="उदाहरण: ABCDE1234F" required style="text-transform:uppercase"><p class="hint">अपना मौजूदा 10 अंकों का PAN नंबर दर्ज करें।</p></div>
-<div class="full"><label>कौन-सा सुधार करवाना है? *</label><div class="checks">
-<label><input type="checkbox" name="correction" value="name"> नाम में सुधार</label>
-<label><input type="checkbox" name="correction" value="parent"> माता / पिता के नाम में सुधार</label>
-<label><input type="checkbox" name="correction" value="dob"> जन्मतिथि में सुधार</label>
-<label><input type="checkbox" name="correction" value="address"> पते में सुधार</label>
-</div><p class="hint">अपनी जरूरत के अनुसार एक या एक से अधिक सुधार चुनें। सुधार के विवरण वाले फ़ील्ड केवल चयन करने पर खुलेंगे।</p></div>
-<div class="full" id="nameBox" hidden><label>सही नाम (PAN पर जैसा चाहिए)</label><div class="grid"><div><label>First Name *</label><input id="newFirst"></div><div><label>Middle Name</label><input id="newMiddle"></div><div class="full"><label>Last Name / Surname *</label><input id="newLast"></div></div></div>
-<div class="full" id="parentBox" hidden><label>किसके नाम में सुधार करना है?</label><select id="parentType"><option value="">चुनें</option><option value="Father">Father</option><option value="Mother">Mother</option></select><div class="grid"><div><label>First Name *</label><input id="parentFirst"></div><div><label>Middle Name</label><input id="parentMiddle"></div><div class="full"><label>Last Name / Surname *</label><input id="parentLast"></div></div></div>
-<div class="full" id="dobBox" hidden><label>सही Date of Birth</label><input id="newDob" type="date"></div>
-<div class="full" id="addressCorrectionNote" hidden><p class="hint">पते में सुधार चुना गया है। नीचे Address Details में अपना सही/नया पता भरें।</p></div>
-</div>
+<h3>Personal Information — वर्तमान PAN जानकारी</h3><div class="grid">
+<div class="full"><label>PAN Number *</label><input id="pan" maxlength="10" placeholder="उदाहरण: ABCDE1234F" required style="text-transform:uppercase"><p class="hint">मौजूदा PAN कार्ड के अनुसार PAN नंबर दर्ज करें।</p></div>
+<div><label>वर्तमान First Name *</label><input id="currentFirst" required></div><div><label>वर्तमान Middle Name</label><input id="currentMiddle"></div><div class="full"><label>वर्तमान Last Name / Surname *</label><input id="currentLast" required></div>
+<div><label>वर्तमान Date of Birth *</label><input id="currentDob" type="date" required></div>
+<div><label>वर्तमान Father’s First Name *</label><input id="currentFatherFirst" required></div><div><label>Father’s Middle Name</label><input id="currentFatherMiddle"></div><div><label>Father’s Last Name *</label><input id="currentFatherLast" required></div>
+<div><label>वर्तमान Mother’s First Name *</label><input id="currentMotherFirst" required></div><div><label>Mother’s Middle Name</label><input id="currentMotherMiddle"></div><div><label>Mother’s Last Name *</label><input id="currentMotherLast" required></div></div>
+<hr><h3>Correction Details — क्या सुधार करवाना है?</h3><div class="grid"><div class="full"><div class="checks">
+<label><input type="checkbox" name="correction" value="name"> नाम में सुधार</label><label><input type="checkbox" name="correction" value="father"> पिता के नाम में सुधार</label><label><input type="checkbox" name="correction" value="mother"> माता के नाम में सुधार</label><label><input type="checkbox" name="correction" value="dob"> जन्मतिथि में सुधार</label><label><input type="checkbox" name="correction" value="address"> पते में सुधार</label></div><p class="hint">केवल जरूरी सुधार चुनें। चुने गए सुधार की नई जानकारी नीचे भरें।</p></div>
+<div class="full" id="nameBox" hidden><label>नया सही नाम</label><div class="grid"><div><label>First Name *</label><input id="newFirst"></div><div><label>Middle Name</label><input id="newMiddle"></div><div class="full"><label>Last Name / Surname *</label><input id="newLast"></div></div></div>
+<div class="full" id="fatherBox" hidden><label>नया सही पिता का नाम</label><div class="grid"><div><label>First Name *</label><input id="newFatherFirst"></div><div><label>Middle Name</label><input id="newFatherMiddle"></div><div class="full"><label>Last Name / Surname *</label><input id="newFatherLast"></div></div></div>
+<div class="full" id="motherBox" hidden><label>नया सही माता का नाम</label><div class="grid"><div><label>First Name *</label><input id="newMotherFirst"></div><div><label>Middle Name</label><input id="newMotherMiddle"></div><div class="full"><label>Last Name / Surname *</label><input id="newMotherLast"></div></div></div>
+<div class="full" id="dobBox" hidden><label>नई सही Date of Birth *</label><input id="newDob" type="date"></div><div class="full" id="addressCorrectionNote" hidden><p class="hint">पते में सुधार चुना गया है। नीचे Address Details में सही/नया पता भरें।</p></div></div>
 <hr>
 <h3>Contact Details</h3>
 <div class="grid">
@@ -98,11 +96,12 @@ let stateRows=[],districtRows=[],demoApplicationId='',demoPaymentSubmitted=false
 function chosen(){return [...document.querySelectorAll('input[name="correction"]:checked')].map(x=>x.value)}
 function updateCorrections(){
  const c=chosen();
- $('nameBox').hidden=!c.includes('name');$('parentBox').hidden=!c.includes('parent');$('dobBox').hidden=!c.includes('dob');$('addressCorrectionNote').hidden=!c.includes('address');
+ $('nameBox').hidden=!c.includes('name');$('fatherBox').hidden=!c.includes('father');$('motherBox').hidden=!c.includes('mother');$('dobBox').hidden=!c.includes('dob');$('addressCorrectionNote').hidden=!c.includes('address');
  $('newFirst').required=c.includes('name');$('newLast').required=c.includes('name');
- $('parentType').required=c.includes('parent');$('parentFirst').required=c.includes('parent');$('parentLast').required=c.includes('parent');
+ $('newFatherFirst').required=c.includes('father');$('newFatherLast').required=c.includes('father');
+ $('newMotherFirst').required=c.includes('mother');$('newMotherLast').required=c.includes('mother');
  $('newDob').required=c.includes('dob');
- const photoRequired=c.some(x=>['name','parent','dob'].includes(x));
+ const photoRequired=c.some(x=>['name','father','mother','dob'].includes(x));
  $('photo').required=photoRequired;$('signature').required=photoRequired;
  $('photoRequiredMark').textContent=photoRequired?'* (अनिवार्य)':'(वैकल्पिक)';
  $('signatureRequiredMark').textContent=photoRequired?'* (अनिवार्य)':'(वैकल्पिक)';
@@ -143,12 +142,12 @@ function goNext(){
  if(!c.length){alert('कम-से-कम एक सुधार चुनें।');return}
  if(!/^[6-9][0-9]{9}$/.test(v('mobile'))){alert('सही 10 अंकों का मोबाइल नंबर दर्ज करें।');$('mobile').focus();return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))){alert('कृपया सही Email ID दर्ज करें।');$('email').focus();return}
- for(const [key,id] of [['name','newFirst'],['name','newLast'],['parent','parentType'],['parent','parentFirst'],['parent','parentLast'],['dob','newDob']])if(c.includes(key)&&!v(id)){alert('कृपया चुने गए सुधार की सभी जरूरी जानकारी भरें।');$(id).focus();return}
+ for(const id of ['currentFirst','currentLast','currentDob','currentFatherFirst','currentFatherLast','currentMotherFirst','currentMotherLast'])if(!v(id)){alert('कृपया वर्तमान PAN जानकारी पूरी भरें।');$(id).focus();return}
+ for(const [key,id] of [['name','newFirst'],['name','newLast'],['father','newFatherFirst'],['father','newFatherLast'],['mother','newMotherFirst'],['mother','newMotherLast'],['dob','newDob']])if(c.includes(key)&&!v(id)){alert('कृपया चुने गए सुधार की सभी जरूरी जानकारी भरें।');$(id).focus();return}
  for(const id of ['country','state','district','tehsil','post','village','house','pin'])if(!$(id).checkValidity()){$(id).reportValidity();return}
  if(!/^[0-9]{6}$/.test(v('pin'))){alert('सही 6 अंकों का PIN Code भरें।');$('pin').focus();return}
- const correctionLabels={name:'नाम में सुधार',parent:'माता / पिता के नाम में सुधार',dob:'जन्मतिथि में सुधार',address:'पते में सुधार'};
- const parentName=c.includes('parent')?[v('parentType'),v('parentFirst'),v('parentMiddle'),v('parentLast')].filter(Boolean).join(' '):'';
- const rows=[['PAN Number',v('pan').toUpperCase()],['सुधार',c.map(x=>correctionLabels[x]).join(', ')],['सही नाम',c.includes('name')?[v('newFirst'),v('newMiddle'),v('newLast')].filter(Boolean).join(' '):'—'],['माता / पिता का नाम',parentName||'—'],['नई जन्मतिथि',c.includes('dob')?v('newDob'):'—'],['मोबाइल',v('mobile')],['Email ID',v('email')],['पता',[v('house'),v('village'),v('post'),v('tehsil'),v('district'),v('state'),v('pin')].join(', ')]];
+ const correctionLabels={name:'नाम में सुधार',father:'पिता के नाम में सुधार',mother:'माता के नाम में सुधार',dob:'जन्मतिथि में सुधार',address:'पते में सुधार'};
+ const rows=[['PAN Number',v('pan').toUpperCase()],['वर्तमान नाम',[v('currentFirst'),v('currentMiddle'),v('currentLast')].filter(Boolean).join(' ')],['वर्तमान जन्मतिथि',v('currentDob')],['वर्तमान पिता का नाम',[v('currentFatherFirst'),v('currentFatherMiddle'),v('currentFatherLast')].filter(Boolean).join(' ')],['वर्तमान माता का नाम',[v('currentMotherFirst'),v('currentMotherMiddle'),v('currentMotherLast')].filter(Boolean).join(' ')],['चुने गए सुधार',c.map(x=>correctionLabels[x]).join(', ')],['नया नाम',c.includes('name')?[v('newFirst'),v('newMiddle'),v('newLast')].filter(Boolean).join(' '):'—'],['नया पिता का नाम',c.includes('father')?[v('newFatherFirst'),v('newFatherMiddle'),v('newFatherLast')].filter(Boolean).join(' '):'—'],['नया माता का नाम',c.includes('mother')?[v('newMotherFirst'),v('newMotherMiddle'),v('newMotherLast')].filter(Boolean).join(' '):'—'],['नई जन्मतिथि',c.includes('dob')?v('newDob'):'—'],['मोबाइल',v('mobile')],['Email ID',v('email')],['दिया गया पता',[v('house'),v('village'),v('post'),v('tehsil'),v('district'),v('state'),v('pin')].join(', ')]];
  $('review').innerHTML=rows.map(x=>'<div class="receipt-line"><b>'+escapeHtml(x[0])+'</b><span>'+escapeHtml(x[1])+'</span></div>').join('');
  showPage(1);
 }
@@ -171,8 +170,8 @@ function validFile(input,label,required,types,maxBytes=10*1024*1024){
  if(!extOK||!mimeOK){alert(label+' का फॉर्मेट सही नहीं है।');input.value='';input.focus();return false}
  if(f.size>maxBytes){alert(label+' अधिकतम 10 MB की होनी चाहिए।');input.focus();return false}return true;
 }
-function whatsappFallback(message){const box=$('whatsappShareStatus');const url='https://wa.me/919752039020?text='+encodeURIComponent(message);box.innerHTML='इस फोन/ब्राउज़र में फाइल शेयरिंग उपलब्ध नहीं है। <a href="'+url+'" target="_blank" rel="noopener">WhatsApp खोलें</a>। चैट खुलने पर PAN कॉपी, चुने गए प्रमाण-पत्र, Photo और Signature में से जो फाइलें चुनी हैं, उन्हें Attach करके Send करें।';}async function shareDocumentsToWhatsApp(){const box=$('whatsappShareStatus'),c=chosen(),photoRequired=c.some(x=>['name','parent','dob'].includes(x)),selected=[...document.querySelectorAll('#uploadFields input[type=file]')];if(!demoApplicationId){alert('पहले Application ID बनाएं।');return}if(!validFile($('panCopy'),'मौजूदा PAN Card की कॉपी',true,['pdf','image']))return;if(!selected.length){alert('तीनों प्रमाणों में दस्तावेज़ चुनें।');return}for(const input of selected)if(!validFile(input,input.dataset.doc+' की फाइल',true,['pdf','image']))return;if(!validFile($('photo'),'नई Photo',photoRequired,['image']))return;if(!validFile($('signature'),'नया Signature',photoRequired,['image']))return;const inputs=[$('panCopy'),...selected,$('photo'),$('signature')].filter(x=>x&&x.files&&x.files.length),files=inputs.map(x=>x.files[0]);if(!files.length){alert('शेयर करने के लिए कोई फाइल नहीं मिली।');return}const message='RAHUL COMPUTER’S — Change PAN Application\nApplication ID: '+demoApplicationId+'\nकृपया संलग्न दस्तावेज़ प्राप्त करें।';try{if(navigator.share&&navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:'RAHUL COMPUTER’S — Change PAN Documents',text:message});box.textContent='शेयर विकल्प पूरा हुआ। WhatsApp में सही चैट चुनकर Send दबाना जरूरी है। वेबसाइट यह पुष्टि नहीं कर सकती कि संदेश भेजा गया या नहीं।';return}}catch(e){if(e&&e.name==='AbortError'){box.textContent='शेयर रद्द किया गया। कोई फाइल नहीं भेजी गई।';return}}whatsappFallback(message);}function confirmDemoDocuments(){
- const c=chosen(),photoRequired=c.some(x=>['name','parent','dob'].includes(x));
+function whatsappFallback(message){const box=$('whatsappShareStatus');const url='https://wa.me/919752039020?text='+encodeURIComponent(message);box.innerHTML='इस फोन/ब्राउज़र में फाइल शेयरिंग उपलब्ध नहीं है। <a href="'+url+'" target="_blank" rel="noopener">WhatsApp खोलें</a>। चैट खुलने पर PAN कॉपी, चुने गए प्रमाण-पत्र, Photo और Signature में से जो फाइलें चुनी हैं, उन्हें Attach करके Send करें।';}async function shareDocumentsToWhatsApp(){const box=$('whatsappShareStatus'),c=chosen(),photoRequired=c.some(x=>['name','father','mother','dob'].includes(x)),selected=[...document.querySelectorAll('#uploadFields input[type=file]')];if(!demoApplicationId){alert('पहले Application ID बनाएं।');return}if(!validFile($('panCopy'),'मौजूदा PAN Card की कॉपी',true,['pdf','image']))return;if(!selected.length){alert('तीनों प्रमाणों में दस्तावेज़ चुनें।');return}for(const input of selected)if(!validFile(input,input.dataset.doc+' की फाइल',true,['pdf','image']))return;if(!validFile($('photo'),'नई Photo',photoRequired,['image']))return;if(!validFile($('signature'),'नया Signature',photoRequired,['image']))return;const inputs=[$('panCopy'),...selected,$('photo'),$('signature')].filter(x=>x&&x.files&&x.files.length),files=inputs.map(x=>x.files[0]);if(!files.length){alert('शेयर करने के लिए कोई फाइल नहीं मिली।');return}const message='RAHUL COMPUTER’S — Change PAN Application\nApplication ID: '+demoApplicationId+'\nकृपया संलग्न दस्तावेज़ प्राप्त करें।';try{if(navigator.share&&navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:'RAHUL COMPUTER’S — Change PAN Documents',text:message});box.textContent='शेयर विकल्प पूरा हुआ। WhatsApp में सही चैट चुनकर Send दबाना जरूरी है। वेबसाइट यह पुष्टि नहीं कर सकती कि संदेश भेजा गया या नहीं।';return}}catch(e){if(e&&e.name==='AbortError'){box.textContent='शेयर रद्द किया गया। कोई फाइल नहीं भेजी गई।';return}}whatsappFallback(message);}function confirmDemoDocuments(){
+ const c=chosen(),photoRequired=c.some(x=>['name','father','mother','dob'].includes(x));
  const selected=[...document.querySelectorAll('#uploadFields input[type=file]')];
  if(!demoApplicationId){alert('पहले Application ID बनाएं।');return}
  if(!validFile($('panCopy'),'मौजूदा PAN Card की कॉपी',true,['pdf','image']))return;
@@ -193,7 +192,7 @@ function verifyDemoPayment(){
  if(!demoPaymentSubmitted){alert('पहले Demo Payment Submit करें।');return}
  $('paymentStatus').textContent='Payment Status: Admin Verified (Demo)';
  const receipt=$('receipt');receipt.hidden=false;
- const corrections=chosen().map(x=>({name:'नाम में सुधार',parent:'माता / पिता के नाम में सुधार',dob:'जन्मतिथि में सुधार',address:'पते में सुधार'}[x])).join(', ');
+ const corrections=chosen().map(x=>({name:'नाम में सुधार',father:'पिता के नाम में सुधार',mother:'माता के नाम में सुधार',dob:'जन्मतिथि में सुधार',address:'पते में सुधार'}[x])).join(', ');
  receipt.innerHTML='<div class="receipt-banner"><h2>RAHUL COMPUTER’S</h2><div>आपका भरोसेमंद डिजिटल सेवा केंद्र</div><div style="margin-top:8px;font-size:13px">PAYMENT RECEIPT • TESTING DEMO</div></div><div class="receipt-line"><b>Receipt No.</b><span>RC-DEMO-'+escapeHtml(demoApplicationId.slice(-8))+'</span></div><div class="receipt-line"><b>Application ID</b><span>'+escapeHtml(demoApplicationId)+'</span></div><div class="receipt-line"><b>PAN Number</b><span>'+escapeHtml(v('pan').toUpperCase())+'</span></div><div class="receipt-line"><b>Correction</b><span>'+escapeHtml(corrections)+'</span></div><div class="receipt-line"><b>कुल भुगतान राशि</b><span>राशि निर्धारित होना बाकी</span></div><div class="receipt-line"><b>Demo Transaction ID</b><span>'+escapeHtml(v('demoTxn'))+'</span></div><div class="receipt-line"><b>Payment Status</b><span>Admin Verified (Demo)</span></div><div class="receipt-line"><b>Date & Time</b><span>'+escapeHtml(new Date().toLocaleString('en-IN'))+'</span></div><p class="hint">यह केवल Testing Preview की नमूना रसीद है। यह वास्तविक भुगतान रसीद या सरकारी PAN रसीद नहीं है। Demo verification बैंक/UPI भुगतान की पुष्टि नहीं करता।</p><button class="receipt-print" type="button" onclick="window.print()">Print / Save PDF</button>';
  $('adminVerifyBox').hidden=true;const submit=document.querySelector('#paymentStep button[onclick="submitDemoPayment()"]');if(submit)submit.hidden=true;
 }
