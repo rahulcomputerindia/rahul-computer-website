@@ -63,7 +63,6 @@
 <div class="full"><label>Address Proof *</label><select id="addressProof" required><option value="">चुनें</option><option>Aadhaar Card</option><option>Voter ID</option><option>Passport</option><option>Driving Licence</option><option>Other valid proof</option></select></div>
 <div class="full"><label>आपके द्वारा चुने गए दस्तावेज़</label><div id="selectedDocs" class="hint">एक ही दस्तावेज़ एक से अधिक प्रमाण के लिए चुना गया हो, तो उसे केवल एक बार अपलोड करना होगा।</div></div>
 </div>
-<div class="doc-upload"><label for="panCopy">मौजूदा PAN Card की कॉपी * (अनिवार्य)</label><input id="panCopy" type="file" accept=".pdf,.jpg,.jpeg,.png" required><div class="file-note">PDF / JPG / PNG, अधिकतम 10 MB</div></div>
 <div class="doc-upload"><label for="photo">नई Photo <span id="photoRequiredMark"></span></label><input id="photo" type="file" accept="image/jpeg,image/png"><div class="file-note">JPG / PNG, अधिकतम 10 MB</div></div>
 <div class="doc-upload"><label for="signature">नया Signature <span id="signatureRequiredMark"></span></label><input id="signature" type="file" accept="image/jpeg,image/png"><div class="file-note">JPG / PNG, अधिकतम 10 MB</div></div>
 <div class="alert"><b>जरूरी नियम:</b> नाम, माता / पिता के नाम या जन्मतिथि में से कोई सुधार चुना गया है, तो नई Photo और Signature दोनों अपलोड करना अनिवार्य है।</div>
@@ -161,6 +160,7 @@ function saveDemoApplication(){
  demoApplicationId='RC-CHG-DEMO-'+Date.now().toString(36).toUpperCase();
  $('saveResult').innerHTML='<div class="result"><b>Demo Application ID:</b> '+escapeHtml(demoApplicationId)+'<p>यह केवल इसी Preview Session की Demo ID है।</p></div>';
  $('uploadFields').innerHTML='';
+ const panBox=document.createElement('div');panBox.className='doc-upload';const panLabel=document.createElement('label');panLabel.textContent='मौजूदा PAN Card की कॉपी * (अनिवार्य)';const panNote=document.createElement('div');panNote.className='file-note';panNote.textContent='PDF / JPG / PNG, अधिकतम 10 MB';const panInput=document.createElement('input');panInput.id='panCopy';panInput.type='file';panInput.accept='.pdf,.jpg,.jpeg,.png';panInput.required=true;panBox.append(panLabel,panNote,panInput);$('uploadFields').append(panBox);
  docs.forEach(doc=>{const box=document.createElement('div');box.className='doc-upload';const label=document.createElement('label');label.textContent=doc.name+' की फाइल *';const note=document.createElement('div');note.className='file-note';note.textContent='यह फाइल '+doc.usedFor.join(' और ')+' के प्रमाण के रूप में इस्तेमाल होगी। इसे केवल एक बार अपलोड करें।';const input=document.createElement('input');input.type='file';input.accept='.pdf,.jpg,.jpeg,.png';input.dataset.doc=doc.name;input.required=true;box.append(label,note,input);$('uploadFields').append(box)});
  $('uploadArea').hidden=false;$('createIdActions').hidden=true;
 }
