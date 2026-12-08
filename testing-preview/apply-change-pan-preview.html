@@ -91,6 +91,7 @@
 </main>
 <script>
 const $=id=>document.getElementById(id),v=id=>$(id).value.trim();
+function localToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')} $('currentDob').max=localToday();$('newDob').max=localToday();
 const LGD_API='https://india-lgd-index-api.vercel.app/v1';
 let stateRows=[],districtRows=[],demoApplicationId='',demoPaymentSubmitted=false,demoDocumentsReady=false;
 function chosen(){return [...document.querySelectorAll('input[name="correction"]:checked')].map(x=>x.value)}
