@@ -61,8 +61,6 @@
 <div class="full"><label>Address Proof *</label><select id="addressProof" required><option value="">चुनें</option><option>Aadhaar Card</option><option>Voter ID</option><option>Passport</option><option>Driving Licence</option><option>Other valid proof</option></select></div>
 <div class="full"><label>आपके द्वारा चुने गए दस्तावेज़</label><div id="selectedDocs" class="hint">एक ही दस्तावेज़ एक से अधिक प्रमाण के लिए चुना गया हो, तो उसे केवल एक बार अपलोड करना होगा।</div></div>
 </div>
-<div class="doc-upload"><label for="photo">नई Photo <span id="photoRequiredMark"></span></label><input id="photo" type="file" accept="image/jpeg,image/png"><div class="file-note">JPG / PNG, अधिकतम 10 MB</div></div>
-<div class="doc-upload"><label for="signature">नया Signature <span id="signatureRequiredMark"></span></label><input id="signature" type="file" accept="image/jpeg,image/png"><div class="file-note">JPG / PNG, अधिकतम 10 MB</div></div>
 <div class="alert"><b>जरूरी नियम:</b> नाम, माता / पिता के नाम या जन्मतिथि में से कोई सुधार चुना गया है, तो नई Photo और Signature दोनों अपलोड करना अनिवार्य है।</div>
 <p class="hint">PAN Card की कॉपी और चुने गए सभी अलग-अलग प्रमाण-पत्र Application ID बनने के बाद यहाँ अपलोड होंगे। एक ही दस्तावेज़ दो या अधिक प्रमाणों के लिए चुना गया हो, तो एक ही फाइल अपलोड करें।</p>
 <hr>
@@ -102,10 +100,6 @@ function updateCorrections(){
  $('newFatherFirst').required=c.includes('father');$('newFatherLast').required=c.includes('father');
  $('newMotherFirst').required=c.includes('mother');$('newMotherLast').required=c.includes('mother');
  $('newDob').required=c.includes('dob');
- const photoRequired=c.some(x=>['name','father','mother','dob'].includes(x));
- $('photo').required=photoRequired;$('signature').required=photoRequired;
- $('photoRequiredMark').textContent=photoRequired?'* (अनिवार्य)':'(वैकल्पिक)';
- $('signatureRequiredMark').textContent=photoRequired?'* (अनिवार्य)':'(वैकल्पिक)';
 }
 document.querySelectorAll('input[name="correction"]').forEach(x=>x.addEventListener('change',updateCorrections));
 $('pan').addEventListener('input',e=>{const raw=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10);let clean='';for(const ch of raw){const pos=clean.length;if(pos<5){if(/[A-Z]/.test(ch))clean+=ch}else if(pos<9){if(/[0-9]/.test(ch))clean+=ch}else if(/[A-Z]/.test(ch))clean+=ch}e.target.value=clean;});
@@ -163,6 +157,8 @@ function saveDemoApplication(){
  $('uploadFields').innerHTML='';
  const panBox=document.createElement('div');panBox.className='doc-upload';const panLabel=document.createElement('label');panLabel.textContent='मौजूदा PAN Card की कॉपी * (अनिवार्य)';const panNote=document.createElement('div');panNote.className='file-note';panNote.textContent='PDF / JPG / PNG, अधिकतम 10 MB';const panInput=document.createElement('input');panInput.id='panCopy';panInput.type='file';panInput.accept='.pdf,.jpg,.jpeg,.png';panInput.required=true;panBox.append(panLabel,panNote,panInput);$('uploadFields').append(panBox);
  docs.forEach(doc=>{const box=document.createElement('div');box.className='doc-upload';const label=document.createElement('label');label.textContent=doc.name+' की फाइल *';const note=document.createElement('div');note.className='file-note';note.textContent='यह फाइल '+doc.usedFor.join(' और ')+' के प्रमाण के रूप में इस्तेमाल होगी। इसे केवल एक बार अपलोड करें।';const input=document.createElement('input');input.type='file';input.accept='.pdf,.jpg,.jpeg,.png';input.dataset.doc=doc.name;input.required=true;box.append(label,note,input);$('uploadFields').append(box)});
+ const photoRequired=chosen().some(x=>['name','father','mother','dob'].includes(x));
+ [['नई Photo','photo'],['नया Signature','signature']].forEach(([name,id])=>{const box=document.createElement('div');box.className='doc-upload';const label=document.createElement('label');label.htmlFor=id;label.textContent=name+(photoRequired?' * (अनिवार्य)':' (वैकल्पिक)');const note=document.createElement('div');note.className='file-note';note.textContent='केवल JPG, JPEG या PNG इमेज, अधिकतम 10 MB';const input=document.createElement('input');input.type='file';input.id=id;input.accept='image/jpeg,image/png,.jpg,.jpeg,.png';input.required=photoRequired;box.append(label,note,input);$('uploadFields').append(box)});
  $('uploadArea').hidden=false;$('createIdActions').hidden=true;
 }
 function validFile(input,label,required,types,maxBytes=10*1024*1024){
@@ -173,61 +169,41 @@ function validFile(input,label,required,types,maxBytes=10*1024*1024){
  if(f.size>maxBytes){alert(label+' अधिकतम 10 MB की होनी चाहिए।');input.focus();return false}return true;
 }
 function whatsappFallback(){const box=$('whatsappShareStatus');box.textContent='इस फोन/ब्राउज़र में फाइल अटैच करके शेयर करने की सुविधा उपलब्ध नहीं है। PAN कॉपी, प्रमाण-पत्र, Photo और Signature में से कोई फाइल WhatsApp पर नहीं भेजी गई। कृपया इस Preview को Android Chrome में खोलकर फिर कोशिश करें; यदि फिर भी शेयर विकल्प न आए, तो WhatsApp में फाइलें अलग से Attach करनी होंगी।';}async function shareDocumentsToWhatsApp(){
- const box=$('whatsappShareStatus'),c=chosen(),photoRequired=c.some(x=>['name','father','mother','dob'].includes(x));
- const uploadInputs=[...document.querySelectorAll('#uploadFields input[type=file]')];
+ const box=$('whatsappShareStatus'),photoRequired=chosen().some(x=>['name','father','mother','dob'].includes(x));
+ const inputs=[...document.querySelectorAll('#uploadFields input[type=file]')];
  if(!demoApplicationId){alert('पहले Application ID बनाएं।');return}
  if(!validFile($('panCopy'),'मौजूदा PAN Card की कॉपी',true,['pdf','image']))return;
- const proofInputs=uploadInputs.filter(x=>x.id!=='panCopy');
- if(!proofInputs.length){alert('चुने गए प्रमाणों की फाइलें उपलब्ध नहीं हैं।');return}
- for(const input of proofInputs)if(!validFile(input,input.dataset.doc+' की फाइल',true,['pdf','image']))return;
- if(!validFile($('photo'),'नई Photo',photoRequired,['image']))return;
- if(!validFile($('signature'),'नया Signature',photoRequired,['image']))return;
- const inputs=[...uploadInputs,$('photo'),$('signature')].filter(x=>x&&x.files&&x.files.length);
- const files=inputs.map(x=>x.files[0]);
- if(!files.length){box.textContent='भेजने के लिए कोई फाइल नहीं मिली।';return}
- if(!navigator.share||!navigator.canShare){box.textContent='यह ब्राउज़र फाइल शेयरिंग सपोर्ट नहीं करता। कोई फाइल नहीं भेजी गई। Android Chrome में खोलें।';return}
+ for(const input of inputs){
+  if(input.id==='panCopy')continue;
+  const isImage=input.id==='photo'||input.id==='signature';
+  if(!validFile(input,isImage?(input.id==='photo'?'नई Photo':'नया Signature'):(input.dataset.doc+' की फाइल'),isImage?photoRequired:true,isImage?['image']:['pdf','image']))return;
+ }
+ const files=inputs.filter(x=>x.files&&x.files.length).map(x=>x.files[0]);
+ if(!files.length){box.textContent='शेयर करने के लिए कोई फाइल नहीं मिली।';return}
+ if(!navigator.share||!navigator.canShare){box.textContent='यह ब्राउज़र फाइल शेयरिंग सपोर्ट नहीं करता। Android Chrome में खोलें।';return}
  try{
-  if(navigator.canShare({files})){
-   await navigator.share({files});
-   box.textContent='सभी '+files.length+' फाइलें एक ही शेयर में शेयर शीट को भेजी गई हैं। WhatsApp चुनकर अटैचमेंट जाँचें और Send दबाएँ।';
-   return;
-  }
-  let sent=0;
-  for(const file of files){
-   if(!navigator.canShare({files:[file]})){box.textContent=file.name+' फाइल इस ब्राउज़र से शेयर नहीं हो सकती।';return}
-   await navigator.share({files:[file]});
-   sent++;
-  }
+  if(navigator.canShare({files})){await navigator.share({files});box.textContent='कुल '+files.length+' फाइलें एक ही शेयर शीट में भेजी गई हैं। WhatsApp चुनकर अटैचमेंट जाँचें और Send दबाएँ।';return}
+  let sent=0;for(const file of files){if(!navigator.canShare({files:[file]})){box.textContent=file.name+' फाइल इस ब्राउज़र से शेयर नहीं हो सकती।';return}await navigator.share({files:[file]});sent++}
   box.textContent='एक-एक करके '+sent+' फाइलों की शेयर शीट खोली गई। हर फाइल के लिए WhatsApp चुनकर Send करें।';
  }catch(e){
-  if(e&&e.name==='AbortError'){
-   box.textContent='शेयर रद्द किया गया। बाकी फाइलें नहीं भेजी गईं।';
-   return;
-  }
-  try{
-   let sent=0;
-   for(const file of files){
-    if(!navigator.canShare({files:[file]}))continue;
-    await navigator.share({files:[file]});
-    sent++;
-   }
-   box.textContent=sent?'एक-एक करके '+sent+' फाइलों की शेयर शीट खोली गई। हर फाइल के लिए WhatsApp चुनकर Send करें।':'Android Chrome इस फाइल को शेयर नहीं कर पाया।';
-  }catch(err){
-   box.textContent=err&&err.name==='AbortError'?'शेयर रद्द किया गया। बाकी फाइलें नहीं भेजी गईं।':'फाइल शेयर नहीं हो सकी। Android Chrome में फिर प्रयास करें।';
-  }
- } 
+  if(e&&e.name==='AbortError'){box.textContent='शेयर रद्द किया गया। बाकी फाइलें नहीं भेजी गईं।';return}
+  try{let sent=0;for(const file of files){if(!navigator.canShare({files:[file]}))continue;await navigator.share({files:[file]});sent++}box.textContent=sent?'एक-एक करके '+sent+' फाइलों की शेयर शीट खोली गई। हर फाइल के लिए WhatsApp चुनकर Send करें।':'Android Chrome इस फाइल को शेयर नहीं कर पाया।'}
+  catch(err){box.textContent=err&&err.name==='AbortError'?'शेयर रद्द किया गया। बाकी फाइलें नहीं भेजी गईं।':'फाइल शेयर नहीं हो सकी। Android Chrome में फिर प्रयास करें।'}
+ }
 }
 function confirmDemoDocuments(){
- const c=chosen(),photoRequired=c.some(x=>['name','father','mother','dob'].includes(x));
+ const photoRequired=chosen().some(x=>['name','father','mother','dob'].includes(x));
  const selected=[...document.querySelectorAll('#uploadFields input[type=file]')];
  if(!demoApplicationId){alert('पहले Application ID बनाएं।');return}
  if(!validFile($('panCopy'),'मौजूदा PAN Card की कॉपी',true,['pdf','image']))return;
- if(!selected.length){alert('तीनों प्रमाणों में दस्तावेज़ चुनें।');return}
- for(const input of selected)if(!validFile(input,input.dataset.doc+' की फाइल',true,['pdf','image']))return;
- if(!validFile($('photo'),'नई Photo',photoRequired,['image']))return;
- if(!validFile($('signature'),'नया Signature',photoRequired,['image']))return;
- demoDocumentsReady=true;$('uploadStatus').textContent='PAN Card की कॉपी और '+selected.length+' अलग-अलग प्रमाण-पत्र Demo में चयनित हैं। एक ही दस्तावेज़ केवल एक बार अपलोड होगा। कोई फाइल सर्वर पर अपलोड या सेव नहीं हुई।';
- $('paymentApplication').textContent='Application ID: '+demoApplicationId+' | कुल '+(selected.length+1+(photoRequired?2:0))+' फाइलें चयनित (केवल Demo)';
+ for(const input of selected){
+  if(input.id==='panCopy')continue;
+  const isImage=input.id==='photo'||input.id==='signature';
+  if(!validFile(input,isImage?(input.id==='photo'?'नई Photo':'नया Signature'):(input.dataset.doc+' की फाइल'),isImage?photoRequired:true,isImage?['image']:['pdf','image']))return;
+ }
+ const fileCount=selected.filter(x=>x.files&&x.files.length).length;
+ demoDocumentsReady=true;$('uploadStatus').textContent='PAN Card की कॉपी, चुने गए प्रमाण-पत्र, Photo और Signature की फाइलें Demo में चयनित हैं। कोई फाइल सर्वर पर अपलोड या सेव नहीं हुई।';
+ $('paymentApplication').textContent='Application ID: '+demoApplicationId+' | कुल '+fileCount+' फाइलें चयनित (केवल Demo)';
  $('paymentStep').hidden=false;$('paymentStep').scrollIntoView({behavior:'smooth'});
 }
 function submitDemoPayment(){
