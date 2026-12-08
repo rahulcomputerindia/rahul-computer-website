@@ -204,8 +204,18 @@ function whatsappFallback(){const box=$('whatsappShareStatus');box.textContent='
    box.textContent='शेयर रद्द किया गया। बाकी फाइलें नहीं भेजी गईं।';
    return;
   }
-  box.textContent='फाइल शेयर नहीं हो सकी। कोई फाइल अलग से नहीं भेजी गई। Android Chrome में फिर प्रयास करें।';
- }
+  try{
+   let sent=0;
+   for(const file of files){
+    if(!navigator.canShare({files:[file]}))continue;
+    await navigator.share({files:[file]});
+    sent++;
+   }
+   box.textContent=sent?'एक-एक करके '+sent+' फाइलों की शेयर शीट खोली गई। हर फाइल के लिए WhatsApp चुनकर Send करें।':'Android Chrome इस फाइल को शेयर नहीं कर पाया।';
+  }catch(err){
+   box.textContent=err&&err.name==='AbortError'?'शेयर रद्द किया गया। बाकी फाइलें नहीं भेजी गईं।':'फाइल शेयर नहीं हो सकी। Android Chrome में फिर प्रयास करें।';
+  }
+ } 
 }
 function confirmDemoDocuments(){
  const c=chosen(),photoRequired=c.some(x=>['name','father','mother','dob'].includes(x));
