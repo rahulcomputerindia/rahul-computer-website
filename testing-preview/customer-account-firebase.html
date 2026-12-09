@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#073b75"><title>Testing Customer Account | RAHUL COMPUTER'S</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4fb;color:#17345e;font-family:Arial,sans-serif}header{background:linear-gradient(110deg,#073b82,#087fc8);color:#fff;padding:17px}.wrap{max-width:900px;margin:auto;padding:14px}.card{background:#fff;border:1px solid #d5e2f1;border-radius:13px;padding:16px;margin:12px 0}h2,h3{margin-top:0}label{display:block;font-weight:bold;margin:12px 0 6px}input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}button,.btn{display:inline-block;border:0;border-radius:8px;padding:11px 14px;background:#087ac2;color:white;font-weight:bold;text-decoration:none;margin:5px 4px 5px 0;cursor:pointer}.muted{font-size:13px;color:#64748b;line-height:1.6}.status{padding:5px 9px;border-radius:20px;background:#eff6ff;color:#0755b8;font-weight:bold;font-size:12px}.amount{font-size:23px;font-weight:bold;color:#075bd5}.row{padding:9px 0;border-bottom:1px solid #e5edf6;overflow-wrap:anywhere}.qr{display:block;width:190px;max-width:100%;margin:10px auto;border:1px solid #dce5ef;padding:7px;border-radius:8px}.paybox{background:#f6faff;border:1px solid #d5e5f8;border-radius:10px;padding:13px;margin-top:12px}.receipt{border:1px dashed #86a9d4;padding:14px;border-radius:10px;margin-top:12px}.hide{display:none!important}footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
+</style></head><body>
+<header><div class="wrap"><b>RAHUL COMPUTER’S</b><div>Customer Account — Testing Firebase</div></div></header>
+<main class="wrap">
+<section class="card" id="authBox"><h2>Customer Login</h2><p class="muted">यह पेज केवल rahul-computer-testing Firebase से जुड़ा है।</p><label>Email ID</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="login">Login</button><button id="register">नया अकाउंट बनाएँ</button><p id="authMsg" class="muted"></p></section>
+<section id="dashboard" class="hide"><div class="card"><h2>मेरे आवेदन</h2><p id="welcome" class="muted"></p><button id="refresh">Refresh</button><button id="logout">Logout</button><a class="btn" href="apply-new-pan-firebase.html">नया PAN आवेदन</a><div id="apps">लोड हो रहा है…</div></div></section>
+</main><footer>RAHUL COMPUTER’S · Testing Environment — यहाँ किए गए आवेदन Production से अलग हैं।</footer>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import{getFirestore,collection,query,where,getDocs,doc,getDoc,setDoc,updateDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+const app=initializeApp({"apiKey":"AIzaSyDHy94aOUQy2frn2cXJbgqQWDuep_2nVXw","authDomain":"rahul-computer-testing.firebaseapp.com","projectId":"rahul-computer-testing","storageBucket":"rahul-computer-testing.firebasestorage.app","messagingSenderId":"437188624595","appId":"1:437188624595:web:a840edfa59912c66c41426"});
+const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const UPI="7489098704-2@ybl";
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(v){return "₹"+(Number(v)||0)}
+function date(v){return v?.toDate?v.toDate().toLocaleString("hi-IN"):"—"}
+function decode(a){try{const s=String(a.requiredDocuments||"");if(s.startsWith("PAN_FORM_V1:"))return JSON.parse(s.slice(12));}catch(e){}try{return JSON.parse(a.details||"{}")}catch(e){return {}}}
+$("login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("authMsg").textContent="Login सफल।"}catch(e){$("authMsg").textContent="Login Error: "+e.message}};
+$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("authMsg").textContent="अकाउंट बन गया।"}catch(e){$("authMsg").textContent="Register Error: "+e.message}};
+$("logout").onclick=()=>signOut(auth);$("refresh").onclick=load;
+onAuthStateChanged(auth,u=>{ $("authBox").classList.toggle("hide",!!u);$("dashboard").classList.toggle("hide",!u);if(u){$("welcome").textContent="Login: "+u.email+" | Testing Firebase";load()} });
+async function load(){
+ const box=$("apps");box.textContent="आवेदन लोड हो रहे हैं…";
+ try{
+  const snap=await getDocs(query(collection(db,"applications"),where("ownerUid","==",auth.currentUser.uid)));
+  if(snap.empty){box.textContent="अभी कोई आवेदन नहीं है।";return}
+  const rows=await Promise.all(snap.docs.map(async d=>{
+   const a=d.data(),id=a.trackingId||"",[pi,ps]=await Promise.all([getDoc(doc(db,"paymentInfo",id)),getDoc(doc(db,"paymentSubmissions",id))]);
+   return {a,id,pi:pi.exists()?pi.data():{},ps:ps.exists()?ps.data():{},appId:d.id};
+  }));
+  rows.sort((x,y)=>(y.a.createdAt?.seconds||0)-(x.a.createdAt?.seconds||0));
+  box.innerHTML="";
+  rows.forEach(({a,id,pi,ps})=>{
+   const d=decode(a),f=d.fields||d;
+   const card=document.createElement("section");card.className="card";
+   const status=ps.paymentStatus||pi.paymentStatus||(ps.transactionId?"Submitted":"Unpaid");
+   const total=Number(pi.amount??((Number(pi.governmentFee)||0)+(Number(pi.serviceFee)||0)));
+   let html='<h3>'+esc(a.service||"PAN आवेदन")+'</h3><div class="row"><b>Tracking ID:</b> '+esc(id)+'</div><div class="row"><b>आवेदन दिनांक:</b> '+esc(date(a.createdAt))+'</div><div class="row"><b>आवेदन स्थिति:</b> '+esc(a.status||"Pending")+'</div><div class="row"><b>Applicant:</b> '+esc(a.customerName)+'</div><div class="row"><b>Mobile:</b> '+esc(a.mobile)+'</div><div class="row"><b>Email:</b> '+esc(a.customerEmail)+'</div><div class="row"><b>दस्तावेज़:</b> '+esc(a.documentSubmissionStatus||"प्रतीक्षित")+'</div><div class="paybox"><b>भुगतान स्थिति:</b> <span class="status">'+esc(status)+'</span>';
+   if(total>0)html+='<div class="amount">'+money(total)+'</div><div class="muted">सरकारी शुल्क: '+money(pi.governmentFee)+' | सेवा शुल्क: '+money(pi.serviceFee)+'</div>';
+   else html+='<p class="muted">Admin द्वारा शुल्क निर्धारित होने की प्रतीक्षा करें।</p>';
+   if(ps.transactionId)html+='<div class="row"><b>Transaction ID:</b> '+esc(ps.transactionId)+'</div>';
+   if(status==="Unpaid"||status==="Rejected"){
+    html+='<label>UPI Transaction ID</label><input id="txn-'+esc(id)+'" maxlength="100" placeholder="भुगतान के बाद Transaction ID लिखें"><button data-pay="'+esc(id)+'">भुगतान विवरण जमा करें</button><p class="muted">UPI ID: <b>'+UPI+'</b> · UPI Name: RAHUL SEN</p><img class="qr" src="../assets/Screenshot_20261122-095937_PhonePe.jpg" alt="UPI QR">';
+   }else if(status==="Submitted")html+='<p class="muted">भुगतान विवरण मिल गया है। Admin सत्यापन बाकी है। अभी दोबारा भुगतान न करें।</p>';
+   if(status==="Paid")html+='<div class="receipt" id="receipt-'+esc(id)+'"><h3>RAHUL COMPUTER’S — Payment Receipt</h3><p><b>Receipt:</b> RC-PAN-'+esc(id.slice(-8))+'</p><p><b>Tracking ID:</b> '+esc(id)+'</p><p><b>Paid Amount:</b> '+money(total)+'</p><p><b>Transaction ID:</b> '+esc(ps.transactionId||"—")+'</p><p><b>Verified:</b> '+esc(date(ps.reviewedAt||pi.verifiedAt))+'</p><p class="muted">यह केवल RAHUL COMPUTER’S सेवा शुल्क की रसीद है, सरकारी PAN रसीद नहीं।</p><button data-print="'+esc(id)+'">Receipt Print / Save PDF</button></div>';
+   html+='</div>';
+   card.innerHTML=html;box.append(card);
+  });
+  box.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>submitPayment(b.dataset.pay));
+  box.querySelectorAll("[data-print]").forEach(b=>b.onclick=()=>{const el=$("receipt-"+b.dataset.print);const w=window.open("","_blank");if(!w){alert("Print के लिए Browser pop-up अनुमति दें।");return}w.document.write("<html><head><title>Payment Receipt</title></head><body>"+el.innerHTML+"</body></html>");w.document.close();w.print()});
+ }catch(e){box.textContent="आवेदन लोड नहीं हुए: "+e.message}
+}
+async function submitPayment(id){
+ const txn=$("txn-"+id).value.trim();if(txn.length<6||txn.length>100){alert("Transaction ID 6 से 100 अक्षरों की भरें।");return}
+ try{
+  const ref=doc(db,"paymentSubmissions",id),old=await getDoc(ref),payload={transactionId:txn,submittedAt:serverTimestamp()};
+  if(old.exists()){if(old.data().paymentStatus!=="Rejected"){alert("भुगतान पहले से जमा है या सत्यापन में है।");return}await updateDoc(ref,{...payload,paymentStatus:"Submitted"})}
+  else await setDoc(ref,payload);
+  alert("भुगतान विवरण जमा हो गया। Admin Verification बाकी है।");await load();
+ }catch(e){alert("Payment जमा नहीं हुआ: "+e.message)}
+}
+</script></body></html>
