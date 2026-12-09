@@ -62,7 +62,7 @@ form.addEventListener("submit",async event=>{
    throw new Error("यह UID Testing Admin UID से मेल नहीं खाती। सही Testing Admin account से लॉगिन करें।");
   }
   result.textContent="Authentication सफल। UID सही है। अब Firestore Rules जाँची जा रही हैं...";
-  await getDoc(doc(db,"__testing_connection_check__","probe"));
+  await getDoc(doc(db,"testing_connection_check","probe"));
   result.textContent="सफलतापूर्वक कनेक्शन स्थापित!\n\nFirebase Project: rahul-computer-testing\nAuthentication: सफल\nAdmin UID: सही\nFirestore Rules: Admin access सफल\n\nयह केवल कनेक्शन परीक्षण है; कोई डेटा नहीं लिखा गया।";
  }catch(error){
   console.error(error);
