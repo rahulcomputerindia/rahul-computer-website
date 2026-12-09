@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isTestingAdmin() {
+      return signedIn() &&
+        request.auth.uid == "lbcT4OAQ82f2hRXyACFtFbqp5ld2";
+    }
+
+    function trackingOwnerPath(trackingId) {
+      return /databases/$(database)/documents/trackingOwners/$(trackingId);
+    }
+
+    function ownsTracking(trackingId) {
+      return signedIn() &&
+        exists(trackingOwnerPath(trackingId)) &&
+        get(trackingOwnerPath(trackingId)).data.ownerUid == request.auth.uid;
+    }
+
+    function ownsTrackingAfterWrite(trackingId) {
+      return signedIn() &&
+        getAfter(trackingOwnerPath(trackingId)).data.ownerUid == request.auth.uid;
+    }
+
+    match /applications/{applicationId} {
+      allow create: if isTestingAdmin() ||
+        (signedIn() &&
+         request.resource.data.ownerUid == request.auth.uid &&
+         request.resource.data.trackingId is string &&
+         request.resource.data.trackingId.size() >= 12 &&
+         request.resource.data.trackingId.size() <= 40);
+      allow read: if isTestingAdmin() ||
+        (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow update, delete: if isTestingAdmin();
+    }
+
+    match /trackingOwners/{trackingId} {
+      allow create: if isTestingAdmin() ||
+        (signedIn() && request.resource.data.ownerUid == request.auth.uid);
+      allow read: if isTestingAdmin() ||
+        (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow update, delete: if isTestingAdmin();
+    }
+
+    match /tracking/{trackingId} {
+      allow create: if isTestingAdmin() || ownsTrackingAfterWrite(trackingId);
+      allow read: if isTestingAdmin() || ownsTracking(trackingId);
+      allow update, delete: if isTestingAdmin();
+    }
+
+    match /paymentInfo/{trackingId} {
+      allow read, write: if isTestingAdmin();
+      allow get: if signedIn() && ownsTracking(trackingId);
+    }
+
+    match /paymentSubmissions/{trackingId} {
+      allow read: if isTestingAdmin() || ownsTracking(trackingId);
+      allow create: if isTestingAdmin() ||
+        (ownsTracking(trackingId) &&
+         request.resource.data.keys().hasOnly(['transactionId', 'submittedAt']) &&
+         request.resource.data.transactionId is string &&
+         request.resource.data.transactionId.size() >= 6 &&
+         request.resource.data.transactionId.size() <= 100);
+      allow update: if isTestingAdmin() ||
+        (ownsTracking(trackingId) &&
+         resource.data.paymentStatus == 'Rejected' &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['transactionId', 'submittedAt', 'paymentStatus']) &&
+         request.resource.data.transactionId is string &&
+         request.resource.data.paymentStatus == 'Submitted');
+      allow delete: if isTestingAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isTestingAdmin();
+    }
+
+    match /publicServices/{serviceId} {
+      allow read: if true;
+      allow write: if isTestingAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if isTestingAdmin();
+    }
+  }
+}
