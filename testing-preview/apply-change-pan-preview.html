@@ -204,7 +204,7 @@ async function shareDocumentsToWhatsApp(){
   try{preparedChangePanZip=new File([await makeDocumentsZip(originals)],'RAHUL-COMPUTERS-CHANGE-PAN-'+demoApplicationId+'.zip',{type:'application/zip'});preparedChangePanZipKey=key;box.textContent='ZIP तैयार है। अब WhatsApp खोलने के लिए यही बटन दोबारा दबाएँ। इसमें '+originals.length+' मूल फाइलें हैं।'}catch(e){preparedChangePanZip=null;box.textContent='ZIP तैयार नहीं हो सकी: '+(e&&e.message?e.message:'कृपया फाइलें दोबारा चुनें।')}return;
  }
  const shareData={files:[preparedChangePanZip],text:'RAHUL COMPUTER’S - Apply Change PAN Demo Application ID: '+demoApplicationId+' | कृपया ZIP में संलग्न PAN Copy, Identity Proof, DOB Proof, Address Proof, Photo और Signature प्राप्त करें।',title:'RAHUL COMPUTER’S PAN Documents'};
- if(!navigator.share||!navigator.canShare||!navigator.canShare(shareData)){showManualWhatsAppOptions(box,preparedPanZip,shareData.text);return}
+ if(!navigator.share||!navigator.canShare||!navigator.canShare(shareData)){showManualWhatsAppOptions(box,preparedChangePanZip,shareData.text);return}
  box.textContent='Android Share खुल रहा है…';
  navigator.share(shareData).then(()=>{box.textContent='Android Share खुल गया। WhatsApp चुनें और ZIP व संदेश देखकर Send दबाएँ।'}).catch(e=>{if(e&&e.name==='AbortError')box.textContent='शेयर रद्द किया गया। कोई फाइल या संदेश नहीं भेजा गया।';else showManualWhatsAppOptions(box,preparedChangePanZip,shareData.text)});
 }
