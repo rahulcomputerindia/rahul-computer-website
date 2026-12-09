@@ -8,7 +8,7 @@ const grid=document.getElementById('serviceGrid');
 const search=document.getElementById('search');
 
 function serviceHref(item){
- if(item.name==="PAN Card" && item.status!=="Coming Soon")return "apply-new-pan.html";
+ if(item.name==="PAN Card" && item.status!=="Coming Soon")return "apply-new-pan.html?v=20261209";
  if(item.route)return item.route;
  if(item.applyEnabled)return "apply.html?service="+encodeURIComponent(item.name||"");
  return "https://wa.me/919752039020?text="+encodeURIComponent("नमस्ते, मुझे "+(item.name||"इस सेवा")+" के बारे में जानकारी चाहिए।");
