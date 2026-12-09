@@ -166,7 +166,7 @@ function validFile(input,label,required,types,maxBytes=10*1024*1024){
  if(!extOK||!mimeOK){alert(label+' का फॉर्मेट सही नहीं है।');input.value='';input.focus();return false}
  if(f.size>maxBytes){alert(label+' अधिकतम 10 MB की होनी चाहिए।');input.focus();return false}return true;
 }
-function whatsappFallback(){const box=$('whatsappShareStatus');box.textContent='इस फोन/ब्राउज़र में फाइल अटैच करके शेयर करने की सुविधा उपलब्ध नहीं है। PAN कॉपी, प्रमाण-पत्र, Photo और Signature में से कोई फाइल WhatsApp पर नहीं भेजी गई। कृपया इस Preview को Android Chrome में खोलकर फिर कोशिश करें; यदि फिर भी शेयर विकल्प न आए, तो WhatsApp में फाइलें अलग से Attach करनी होंगी।';}function shareDocumentsToWhatsApp(){
+function shareDocumentsToWhatsApp(){
  const box=$('whatsappShareStatus');
  const photoRequired=chosen().some(x=>['name','father','mother','dob'].includes(x));
  const inputs=[...document.querySelectorAll('#uploadFields input[type=file]')];
