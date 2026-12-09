@@ -1241,6 +1241,11 @@ function showApplicationDetails(record){
  const payment=record.paymentInfo||{};
  const submission=record.paymentSubmission||{};
 
+ const packed=String(d.requiredDocuments||'');
+ let panData=null;
+ if(packed.startsWith('PAN_FORM_V1:')){
+  try{panData=JSON.parse(packed.slice(12));}catch(e){panData=null;}
+ }
  const basicDetails=[
   ['Tracking ID',record.trackingId],
   ['आवेदन संख्या',record.id],
@@ -1251,16 +1256,33 @@ function showApplicationDetails(record){
   ['आवेदन स्थिति',d.status||'Pending'],
   ['दस्तावेज़ भेजने का माध्यम',d.documentDeliveryMethod],
   ['दस्तावेज़ प्राप्ति स्थिति',d.documentSubmissionStatus],
-  ['आवश्यक दस्तावेज़',d.requiredDocuments],
+  ['आवश्यक दस्तावेज़',panData?(panData.requiredDocuments||[]).join(', '):d.requiredDocuments],
   ['Customer UID',d.ownerUid],
   ['आवेदन की तारीख',d.createdAt],
   ['अंतिम अपडेट',d.updatedAt]
  ];
 
  basicDetails.forEach(([label,value])=>addDetailItem(content,label,value));
+ if(panData&&panData.fields){
+  addDetailItem(content,'पूरा PAN आवेदन विवरण',JSON.stringify(panData.fields,null,2));
+ }
 
  if(d.documentDeliveryMethod==='WhatsApp'){
   addDetailItem(content,'दस्तावेज़ प्राप्ति निर्देश','ग्राहक को Tracking ID वाले WhatsApp संदेश में आवश्यक दस्तावेज़ स्वयं भेजने हैं। WhatsApp पर प्राप्त फाइलें Admin Panel में अपने-आप अपलोड नहीं होतीं।');
+  const receivedButton=document.createElement('button');
+  receivedButton.type='button';
+  receivedButton.textContent='WhatsApp दस्तावेज़ प्राप्त हुए — पुष्टि करें';
+  receivedButton.style.cssText='display:block;margin:8px 0 14px;padding:10px 14px;background:#15803d;color:#fff;border:0;border-radius:8px;font-weight:700';
+  receivedButton.onclick=async()=>{
+   if(!confirm('क्या आपने इस ग्राहक के दस्तावेज़ वास्तव में प्राप्त कर लिए हैं?'))return;
+   receivedButton.disabled=true;
+   try{
+    await updateDoc(doc(db,'applications',record.id),{documentSubmissionStatus:'दस्तावेज़ प्राप्त — Admin द्वारा जाँचना बाकी',documentsReceivedAt:serverTimestamp()});
+    record.data.documentSubmissionStatus='दस्तावेज़ प्राप्त — Admin द्वारा जाँचना बाकी';
+    showApplicationDetails(record);
+   }catch(err){alert('दस्तावेज़ स्थिति अपडेट नहीं हुई: '+err.message);receivedButton.disabled=false;}
+  };
+  content.appendChild(receivedButton);
   if(d.mobile){
    const wa=document.createElement('a');
    const phone=String(d.mobile).replace(/\D/g,'');
