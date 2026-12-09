@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b52">
+<title>Firebase Testing Connection | RAHUL COMPUTER'S</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#172b4d;font-family:Arial,sans-serif;padding:22px}
+main{max-width:520px;margin:35px auto;background:white;padding:22px;border-radius:14px;box-shadow:0 4px 18px #102b5215}
+h2{margin-top:0;color:#102b52}p{line-height:1.6}.note{background:#fff7df;padding:12px;border-radius:8px;font-size:13px}
+label{display:block;font-weight:bold;margin:14px 0 6px}input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+button{width:100%;padding:13px;border:0;border-radius:8px;background:#1769d2;color:white;font-weight:bold;font-size:15px;margin-top:16px}
+#result{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:16px;padding:12px;border-radius:8px;background:#f1f5f9;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h2>RAHUL COMPUTER TESTING</h2>
+<p>Firebase Authentication और Firestore Rules का सुरक्षित कनेक्शन परीक्षण।</p>
+<div class="note">यह पेज केवल Testing Firebase से जुड़ता है। यह कोई आवेदन, भुगतान या दस्तावेज़ सेव नहीं करता। अपना Firebase पासवर्ड किसी के साथ साझा न करें।</div>
+<form id="loginForm">
+<label for="email">Testing Admin Email</label>
+<input id="email" type="email" autocomplete="username" required>
+<label for="password">Testing Admin Password</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<button id="testButton" type="submit">Testing Firebase जाँचें</button>
+</form>
+<div id="result" role="status">अभी परीक्षण शुरू नहीं हुआ है।</div>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyDHy94aOUQy2frn2cXJbgqQWDuep_2nVXw",
+ authDomain:"rahul-computer-testing.firebaseapp.com",
+ projectId:"rahul-computer-testing",
+ storageBucket:"rahul-computer-testing.firebasestorage.app",
+ messagingSenderId:"437188624595",
+ appId:"1:437188624595:web:a840edfa59912c66c41426"
+};
+const TESTING_ADMIN_UID="lbcT4OAQ82f2hRXyACFtFbqp5ld2";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const form=document.getElementById("loginForm");
+const result=document.getElementById("result");
+const button=document.getElementById("testButton");
+
+form.addEventListener("submit",async event=>{
+ event.preventDefault();
+ button.disabled=true;
+ result.textContent="Authentication जाँची जा रही है...";
+ try{
+  const credential=await signInWithEmailAndPassword(auth,
+   document.getElementById("email").value.trim(),
+   document.getElementById("password").value);
+  if(credential.user.uid!==TESTING_ADMIN_UID){
+   await signOut(auth);
+   throw new Error("यह UID Testing Admin UID से मेल नहीं खाती। सही Testing Admin account से लॉगिन करें।");
+  }
+  result.textContent="Authentication सफल। UID सही है। अब Firestore Rules जाँची जा रही हैं...";
+  await getDoc(doc(db,"__testing_connection_check__","probe"));
+  result.textContent="सफलतापूर्वक कनेक्शन स्थापित!\n\nFirebase Project: rahul-computer-testing\nAuthentication: सफल\nAdmin UID: सही\nFirestore Rules: Admin access सफल\n\nयह केवल कनेक्शन परीक्षण है; कोई डेटा नहीं लिखा गया।";
+ }catch(error){
+  console.error(error);
+  result.textContent="परीक्षण पूरा नहीं हुआ।\n"+(error.code||"Error")+": "+(error.message||"कृपया Email/Password और Firebase Rules जाँचें।");
+ }finally{
+  button.disabled=false;
+ }
+});
+</script>
+</body>
+</html>
