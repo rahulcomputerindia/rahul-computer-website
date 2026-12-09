@@ -46,7 +46,7 @@ async function load(){
    if(status==="Unpaid"||status==="Rejected"){
     html+='<label>Testing Transaction ID</label><input id="txn-'+esc(id)+'" maxlength="100" placeholder="उदाहरण: TEST123456"><button data-pay="'+esc(id)+'">Testing भुगतान विवरण जमा करें</button><p class="muted">केवल Testing रिकॉर्ड। वास्तविक पैसा ट्रांसफर न करें।</p>';
    }else if(status==="Submitted")html+='<p class="muted">भुगतान विवरण मिल गया है। Admin सत्यापन बाकी है। अभी दोबारा भुगतान न करें।</p>';
-   if(status==="Paid")html+='<div class="receipt" id="receipt-'+esc(id)+'"><h3>RAHUL COMPUTER’S — Payment Receipt</h3><p><b>Receipt:</b> RC-PAN-'+esc(id.slice(-8))+'</p><p><b>Tracking ID:</b> '+esc(id)+'</p><p><b>Paid Amount:</b> '+money(total)+'</p><p><b>Transaction ID:</b> '+esc(ps.transactionId||"—")+'</p><p><b>Verified:</b> '+esc(date(ps.reviewedAt||pi.verifiedAt))+'</p><p class="muted">यह केवल RAHUL COMPUTER’S सेवा शुल्क की रसीद है, सरकारी PAN रसीद नहीं।</p><button data-print="'+esc(id)+'">Receipt Print / Save PDF</button></div>';
+   if(status==="Paid")html+='<div class="receipt" id="receipt-'+esc(id)+'"><h3>RAHUL COMPUTER’S — TESTING Payment Receipt</h3><p><b>Receipt:</b> RC-PAN-'+esc(id.slice(-8))+'</p><p><b>Tracking ID:</b> '+esc(id)+'</p><p><b>Paid Amount:</b> '+money(total)+'</p><p><b>Transaction ID:</b> '+esc(ps.transactionId||"—")+'</p><p><b>Verified:</b> '+esc(date(ps.reviewedAt||pi.verifiedAt))+'</p><p class="muted">यह केवल Testing Demo Receipt है। वास्तविक भुगतान रसीद या सरकारी PAN रसीद नहीं।</p><button data-print="'+esc(id)+'">Receipt Print / Save PDF</button></div>';
    html+='</div>';
    card.innerHTML=html;box.append(card);
   });
