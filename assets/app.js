@@ -28,7 +28,7 @@ function makeServiceCard(item){
  title.textContent=item.name||"सेवा";
  const desc=document.createElement("p");
  desc.textContent=item.name==="PAN Card"
-  ?"Apply New PAN और Apply Change — दोनों विकल्प इसी मौजूदा PAN Card सेवा में।"
+  ?"नया PAN आवेदन — मोबाइल से जानकारी भरें और दस्तावेज़ भेजें।"
   :(item.description||"सेवा संबंधी सहायता");
  const link=document.createElement("a");
  link.href=serviceHref(item);
