@@ -141,7 +141,7 @@ function makeServiceCard(s,isFeatured=false){
  status.textContent=s.status==="Coming Soon"?"⏳ Coming Soon":(s.route?"⚙️ Automatic Tool":"ℹ️ उपलब्धता की पुष्टि जरूरी");
  const a=document.createElement("a");
  if(s.status==="Coming Soon"){a.textContent="जल्द उपलब्ध होगा";a.href="#";a.className="disabled";}
- else if(s.name==="PAN Card"){a.textContent="पाँच चरणों में आवेदन करें →";a.href="apply.html?service=PAN%20Card";}
+ else if(s.name==="PAN Card"){a.textContent="पाँच चरणों में आवेदन करें →";a.href="apply-new-pan.html";}
  else if(s.route){a.textContent="टूल खोलें →";a.href=s.route;}
  else if(s.applyEnabled){a.textContent="आवेदन करें →";a.href="apply.html?service="+encodeURIComponent(s.name);}
  else{a.textContent="WhatsApp पर जानकारी लें";a.href="https://wa.me/919752039020?text="+encodeURIComponent("नमस्ते, मुझे "+s.name+" के बारे में जानकारी चाहिए।");}
