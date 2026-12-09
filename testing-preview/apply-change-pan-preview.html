@@ -192,21 +192,30 @@ function validFile(input,label,required,types,maxBytes=10*1024*1024){
  if(f.size>maxBytes){alert(label+' अधिकतम 10 MB की होनी चाहिए।');input.focus();return false}return true;
 }
 function whatsappFallback(){const box=$('whatsappShareStatus');box.textContent='इस फोन/ब्राउज़र में फाइल अटैच करके शेयर करने की सुविधा उपलब्ध नहीं है। PAN कॉपी, प्रमाण-पत्र, Photo और Signature में से कोई फाइल WhatsApp पर नहीं भेजी गई। कृपया इस Preview को Android Chrome में खोलकर फिर कोशिश करें; यदि फिर भी शेयर विकल्प न आए, तो WhatsApp में फाइलें अलग से Attach करनी होंगी।';}function showManualWhatsAppOptions(box,zip,message){const url=URL.createObjectURL(zip);box.textContent='सीधा शेयर Android/Chrome ने रोका। ZIP सुरक्षित रूप से तैयार है—पहले डाउनलोड करें, फिर WhatsApp संदेश खोलें और चैट में ZIP Attach करें।';const row=document.createElement('p');const dl=document.createElement('a');dl.href=url;dl.download=zip.name;dl.textContent='① ZIP दस्तावेज़ डाउनलोड करें';dl.style.cssText='display:inline-block;padding:12px;margin:6px;background:#0b57d0;color:white;border-radius:8px;text-decoration:none;font-weight:bold';const wa=document.createElement('a');wa.href='https://wa.me/?text='+encodeURIComponent(message);wa.target='_blank';wa.rel='noopener';wa.textContent='② WhatsApp संदेश खोलें';wa.style.cssText='display:inline-block;padding:12px;margin:6px;background:#16823b;color:white;border-radius:8px;text-decoration:none;font-weight:bold';row.append(dl,document.createElement('br'),wa);box.append(row);}let preparedChangePanZip=null,preparedChangePanZipKey='';
-async function shareDocumentsToWhatsApp(){
- const box=$('whatsappShareStatus'),photoRequired=chosen().some(x=>['name','father','mother','dob'].includes(x)),inputs=[...document.querySelectorAll('#uploadFields input[type=file]')];
+function shareDocumentsToWhatsApp(){
+ const box=$('whatsappShareStatus');
+ const photoRequired=chosen().some(x=>['name','father','mother','dob'].includes(x));
+ const inputs=[...document.querySelectorAll('#uploadFields input[type=file]')];
  if(!demoApplicationId){alert('पहले Application ID बनाएं।');return}
- if(!validFile($('panCopy'),'मौजूदा PAN Card की कॉपी',true,['pdf','image']))return;
- for(const input of inputs){if(input.id==='panCopy')continue;const isImage=input.id==='photo'||input.id==='signature';if(!validFile(input,isImage?(input.id==='photo'?'नई Photo':'नया Signature'):(input.dataset.doc+' की फाइल'),isImage?photoRequired:true,isImage?['image']:['pdf','image']))return}
- const originals=inputs.filter(x=>x.files&&x.files.length).map(x=>x.files[0]);if(!originals.length){box.textContent='शेयर करने के लिए कोई फाइल नहीं मिली।';return}
- const key=originals.map(f=>f.name+':'+f.size+':'+f.lastModified).join('|');
- if(!preparedChangePanZip||preparedChangePanZipKey!==key){
-  box.textContent='ZIP तैयार हो रही है… कृपया प्रतीक्षा करें। तैयार होने के बाद यही बटन एक बार फिर दबाएँ।';
-  try{preparedChangePanZip=new File([await makeDocumentsZip(originals)],'RAHUL-COMPUTERS-CHANGE-PAN-'+demoApplicationId+'.zip',{type:'application/zip'});preparedChangePanZipKey=key;box.textContent='ZIP तैयार है। अब WhatsApp खोलने के लिए यही बटन दोबारा दबाएँ। इसमें '+originals.length+' मूल फाइलें हैं।'}catch(e){preparedChangePanZip=null;box.textContent='ZIP तैयार नहीं हो सकी: '+(e&&e.message?e.message:'कृपया फाइलें दोबारा चुनें।')}return;
+ const panInput=$('panCopy');
+ if(!validFile(panInput,'मौजूदा PAN Card की कॉपी',true,['pdf','image']))return;
+ for(const input of inputs){
+  const isImage=input.id==='photo'||input.id==='signature';
+  if(!validFile(input,isImage?(input.id==='photo'?'नई Photo':'नया Signature'):(input.dataset.doc+' की फाइल'),isImage?photoRequired:true,isImage?['image']:['pdf','image']))return;
  }
- const shareData={files:[preparedChangePanZip],text:'RAHUL COMPUTER’S - Apply Change PAN Demo Application ID: '+demoApplicationId+' | कृपया ZIP में संलग्न PAN Copy, Identity Proof, DOB Proof, Address Proof, Photo और Signature प्राप्त करें।',title:'RAHUL COMPUTER’S PAN Documents'};
- if(!navigator.share||!navigator.canShare||!navigator.canShare(shareData)){showManualWhatsAppOptions(box,preparedChangePanZip,shareData.text);return}
- box.textContent='Android Share खुल रहा है…';
- navigator.share(shareData).then(()=>{box.textContent='Android Share खुल गया। WhatsApp चुनें और ZIP व संदेश देखकर Send दबाएँ।'}).catch(e=>{if(e&&e.name==='AbortError')box.textContent='शेयर रद्द किया गया। कोई फाइल या संदेश नहीं भेजा गया।';else showManualWhatsAppOptions(box,preparedChangePanZip,shareData.text)});
+ const files=[panInput.files[0],...inputs.filter(x=>x.files&&x.files.length).map(x=>x.files[0])];
+ if(files.length<2){box.textContent='PAN कॉपी और चुने गए दस्तावेज़ों की फाइलें उपलब्ध नहीं हैं।';return}
+ const message='RAHUL COMPUTER’S - Apply Change PAN Application ID: '+demoApplicationId+' | कृपया संलग्न PAN Copy, Identity Proof, DOB Proof, Address Proof'+(photoRequired?', Photo और Signature':'')+' प्राप्त करें।';
+ if(!navigator.share||!navigator.canShare||!navigator.canShare({files})){
+  box.textContent='इस Android Browser में एक साथ मूल फाइलें शेयर करने की सुविधा उपलब्ध नहीं है। कोई फाइल या संदेश नहीं भेजा गया। कृपया HTTPS Testing लिंक को Android Chrome में खोलें।';
+  return;
+ }
+ box.textContent='WhatsApp शेयर विकल्प खुल रहा है…';
+ try{
+  const result=navigator.share({files,text:message,title:'RAHUL COMPUTER’S - Change PAN Documents'});
+  result.then(()=>{box.textContent='शेयर शीट खुल गई। WhatsApp चुनें; PAN कॉपी, सभी चुने हुए मूल दस्तावेज़ और संदेश साथ में देखकर Send दबाएँ।';})
+   .catch(e=>{box.textContent=e&&e.name==='AbortError'?'शेयर रद्द किया गया। कोई फाइल या संदेश नहीं भेजा गया।':'फाइल शेयर नहीं हो सका। कोई फाइल या संदेश नहीं भेजा गया। '+(e&&e.message?e.message:'Android Chrome में पुनः प्रयास करें।');});
+ }catch(e){box.textContent='फाइल शेयर शुरू नहीं हो सका। कोई फाइल या संदेश नहीं भेजा गया। '+(e&&e.message?e.message:'Android Chrome में पुनः प्रयास करें।');}
 }
 function confirmDemoDocuments(){
  const photoRequired=chosen().some(x=>['name','father','mother','dob'].includes(x));
