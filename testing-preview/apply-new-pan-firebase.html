@@ -93,24 +93,28 @@ document.getElementById('saveStep').scrollIntoView({behavior:'smooth'});
  const inputs=[...document.querySelectorAll('#uploadFields input[type=file]')];
  if(!demoApplicationId){alert('पहले Application ID बनाएं।');return}
  if(!inputs.length){alert('शेयर करने के लिए दस्तावेज़ नहीं मिले।');return}
- if(inputs.some(x=>!x.files||!x.files.length)){alert('पहले सभी चुने गए दस्तावेज़, Photo और Signature की फाइल चुनें।');return}
+ if(inputs.some(x=>!x.files||!x.files.length)){alert('पहले सभी अनिवार्य दस्तावेज़, Photo और Signature की फाइल चुनें।');return}
  for(const input of inputs){
-  const f=input.files[0],isImage=input.id==='newPanPhoto'||input.id==='newPanSignature',
-   extOK=isImage?/\.(jpe?g|png)$/i.test(f.name):/\.(pdf|jpe?g|png)$/i.test(f.name),
+  const f=input.files[0],isImage=input.id==='newPanPhoto'||input.id==='newPanSignature,
+   extOK=isImage?/\\.(jpe?g|png)$/i.test(f.name):/\\.(pdf|jpe?g|png)$/i.test(f.name),
    mimeOK=!f.type||(isImage?['image/jpeg','image/png'].includes(f.type.toLowerCase()):['application/pdf','image/jpeg','image/png'].includes(f.type.toLowerCase()));
   if(!extOK||!mimeOK){alert(isImage?'Photo और Signature के लिए केवल JPG, JPEG या PNG फाइल स्वीकार है।':'केवल PDF, JPG, JPEG या PNG फाइल स्वीकार है।');input.focus();return}
   if(f.size>10*1024*1024){alert('हर फाइल अधिकतम 10 MB हो सकती है।');input.focus();return}
  }
- const files=inputs.map(x=>x.files[0]);
- if(!navigator.share||!navigator.canShare){box.textContent='यह ब्राउज़र फाइल शेयरिंग सपोर्ट नहीं करता। कृपया Android Chrome में खोलें।';return}
- const shareText='RAHUL COMPUTER’S - Apply New PAN Application ID: '+demoApplicationId+' | कृपया संलग्न दस्तावेज़, Photo और Signature प्राप्त करें।';
- if(!navigator.canShare({files})){box.textContent='यह ब्राउज़र सभी चुनी हुई फाइलें एक साथ शेयर नहीं कर सकता। Android Chrome में खोलें।';return}
+ const originals=inputs.map(x=>x.files[0]);
+ if(!navigator.share||!navigator.canShare){box.textContent='यह ब्राउज़र फाइल शेयरिंग सपोर्ट नहीं करता। Android Chrome में खोलें।';return}
+ const shareText='RAHUL COMPUTER’S - Apply New PAN Application ID: '+demoApplicationId+' | कृपया संलग्न Identity Proof, DOB Proof, Address Proof, Photo और Signature प्राप्त करें।';
+ // Android/WhatsApp mixed MIME workaround: share every attachment as a generic document.
+ // Original filename + extension and file bytes are preserved; only the declared MIME type is unified.
+ const files=originals.map(f=>new File([f],f.name,{type:'application/octet-stream',lastModified:f.lastModified}));
+ const shareData={files,text:shareText,title:'RAHUL COMPUTER’S PAN Documents'};
+ if(!navigator.canShare(shareData)){box.textContent='यह ब्राउज़र सभी फाइलें और मैसेज एक साथ शेयर नहीं कर पा रहा। Chrome अपडेट करके दोबारा कोशिश करें।';return}
  try{
-  await navigator.share({files,text:shareText});
-  box.textContent='फाइलें और Application ID वाला Message एक ही शेयर में भेजने के लिए WhatsApp चुनें। WhatsApp में Message और सभी अटैचमेंट दिखने पर Send दबाएँ।';
+  await navigator.share(shareData);
+  box.textContent='शेयर विंडो खुल गई। WhatsApp चुनें और भेजने से पहले सभी दस्तावेज़, Photo, Signature तथा Application ID वाला मैसेज जाँचें।';
  }catch(e){
   if(e&&e.name==='AbortError'){box.textContent='शेयर रद्द किया गया। कोई फाइल या Message नहीं भेजा गया।';return}
-  box.textContent='फाइलें और Message एक साथ शेयर नहीं हो सके। कृपया Android Chrome में दोबारा प्रयास करें।';
+  box.textContent='फाइलें और Message एक साथ शेयर नहीं हो सके: '+(e&&e.message?e.message:'कृपया Chrome में दोबारा प्रयास करें।');
  }
 }
 function confirmDemoDocuments(){const inputs=[...document.querySelectorAll('#uploadFields input[type=file]')];if(!inputs.length){alert('Step 2 में चुने गए दस्तावेज़ नहीं मिले।');return}const missing=inputs.filter(x=>!x.files||!x.files.length);if(missing.length){alert('कृपया सभी चुने गए दस्तावेज़, Photo और Signature की फाइल चुनें।');missing[0].focus();return}const invalid=inputs.find(x=>{const file=x.files[0],isImage=x.id==='newPanPhoto'||x.id==='newPanSignature',validName=isImage?/\.(jpe?g|png)$/i.test(file.name):/\.(pdf|jpe?g|png)$/i.test(file.name),validMime=!file.type||(isImage?['image/jpeg','image/png'].includes(file.type.toLowerCase()):['application/pdf','image/jpeg','image/png'].includes(file.type.toLowerCase()));return !validName||!validMime});if(invalid){const msg=(invalid.id==='newPanPhoto'||invalid.id==='newPanSignature')?'Photo और Signature के लिए केवल JPG, JPEG या PNG फाइल स्वीकार है।':'केवल PDF, JPG, JPEG या PNG फाइल स्वीकार है।';document.getElementById('uploadStatus').textContent=msg;alert(msg);invalid.value='';invalid.focus();return}const tooBig=inputs.find(x=>x.files[0].size>10*1024*1024);if(tooBig){alert('Demo में हर फाइल अधिकतम 10 MB हो सकती है।');tooBig.focus();return}demoDocumentsReady=true;document.getElementById('uploadStatus').textContent='Demo में '+inputs.length+' दस्तावेज़ों की फाइल चुनी गई। कोई फाइल अपलोड या सेव नहीं हुई।';document.getElementById('paymentApplication').textContent='Application ID: '+demoApplicationId+' | Documents: '+inputs.length+' फाइलें चयनित (केवल Demo)';document.getElementById('paymentStep').hidden=false;document.getElementById('paymentStep').scrollIntoView({behavior:'smooth'})}function submitDemoPayment(){if(!demoApplicationId||!demoDocumentsReady){alert('पहले आवेदन सेव करें और दस्तावेज़ चयन पूरा करें।');return}const txn=v('demoTxn');if(!/^DEMO[A-Za-z0-9]{8,31}$/.test(txn)){alert('Demo Transaction ID DEMO से शुरू हो और कुल 12 से 35 अक्षर की हो।');return}demoPaymentSubmitted=true;document.getElementById('paymentStatus').textContent='Payment Status: Submitted (Demo) — Admin Verification बाकी';document.getElementById('adminVerifyBox').hidden=false;document.getElementById('receipt').hidden=true}function verifyDemoPayment(){if(!demoPaymentSubmitted){alert('पहले Demo Payment Submit करें।');return}document.getElementById('paymentStatus').textContent='Payment Status: Admin Verified (Demo)';const receipt=document.getElementById('receipt');receipt.hidden=false;receipt.innerHTML='<div class="receipt-banner"><h2>RAHUL COMPUTER’S</h2><div>आपका भरोसेमंद डिजिटल सेवा केंद्र</div><div style="margin-top:8px;font-size:13px">PAYMENT RECEIPT • TESTING DEMO</div></div><div class="receipt-line"><b>Receipt No.</b><span>RC-DEMO-'+safeText(demoApplicationId.slice(-8))+'</span></div><div class="receipt-line"><b>Application ID</b><span>'+safeText(demoApplicationId)+'</span></div><div class="receipt-line"><b>Demo Transaction ID</b><span>'+safeText(v('demoTxn'))+'</span></div><div class="receipt-line"><b>Payment Status</b><span>Admin Verified (Demo)</span></div><div class="receipt-line"><b>Date & Time</b><span>'+safeText(new Date().toLocaleString('en-IN'))+'</span></div><div class="receipt-thanks"><b>RAHUL COMPUTER’S पर विश्वास करने के लिए धन्यवाद!</b><br>आपकी डिजिटल सेवाओं में सहायता करना हमारे लिए खुशी की बात है। अगली बार PAN या अन्य ऑनलाइन सेवाओं के लिए हमारी वेबसाइट पर फिर पधारें। हम आपकी सेवा के लिए हमेशा तत्पर हैं।</div><p class="hint">यह केवल Testing Preview की नमूना रसीद है। यह वास्तविक भुगतान रसीद या सरकारी PAN रसीद नहीं है। Demo verification बैंक/UPI भुगतान की पुष्टि नहीं करता।</p><button class="receipt-print" type="button" onclick="window.print()">Print / Save PDF</button>';const submit=document.querySelector('#paymentStep button[onclick="submitDemoPayment()"]');if(submit)submit.hidden=true;document.getElementById('adminVerifyBox').hidden=true;}</script>
