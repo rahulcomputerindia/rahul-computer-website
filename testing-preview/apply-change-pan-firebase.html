@@ -264,7 +264,15 @@ async function saveFirebaseApplication(kind){
  await batch.commit();
  demoApplicationId=id;
  document.getElementById('saveResult').innerHTML='<b>वास्तविक Testing Application ID:</b> '+id+'<p>आवेदन Testing Firebase Firestore में सेव हो गया है।</p>';
- if(typeof buildUploadFields==='function')buildUploadFields();
+ if(isChange){
+ const box=document.getElementById('uploadFields');box.innerHTML='';
+ const add=(name,id,accept,required,note)=>{const wrap=document.createElement('div');wrap.className='doc-upload';const label=document.createElement('label');label.textContent=name+(required?' * (अनिवार्य)':' (वैकल्पिक)');const p=document.createElement('div');p.className='hint';p.textContent=note;const input=document.createElement('input');input.type='file';if(id)input.id=id;input.accept=accept;input.required=required;input.dataset.doc=name;wrap.append(label,p,input);box.append(wrap)};
+ add('मौजूदा PAN Card की कॉपी','panCopy','.pdf,.jpg,.jpeg,.png',true,'PDF / JPG / PNG, अधिकतम 10 MB');
+ selectedDocumentNames().forEach(x=>add(x.name,'','.pdf,.jpg,.jpeg,.png',true,'यह फाइल '+x.usedFor.join(' और ')+' के प्रमाण के रूप में इस्तेमाल होगी।'));
+ const photoRequired=chosen().some(x=>['name','father','mother','dob'].includes(x));
+ add('नई Photo','photo','image/jpeg,image/png,.jpg,.jpeg,.png',photoRequired,'केवल JPG, JPEG या PNG इमेज, अधिकतम 10 MB');
+ add('नया Signature','signature','image/jpeg,image/png,.jpg,.jpeg,.png',photoRequired,'केवल JPG, JPEG या PNG इमेज, अधिकतम 10 MB');
+ }else if(typeof buildUploadFields==='function')buildUploadFields();
  document.getElementById('uploadArea').hidden=false;
  const saveBtn=document.getElementById('saveDemoBtn');if(saveBtn){saveBtn.disabled=true;saveBtn.textContent='आवेदन सेव हो गया'}
  const createActions=document.getElementById('createIdActions');if(createActions)createActions.hidden=true;
