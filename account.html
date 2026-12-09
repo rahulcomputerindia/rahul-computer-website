@@ -351,6 +351,23 @@ function renderPaymentCard(data,paymentInfo,submission){
 
  if(ps==="Paid"){
   box.appendChild(el("p","payment-message","आपका भुगतान सत्यापित हो गया है। धन्यवाद!"));
+  const receipt=el("section","payment-receipt");
+  receipt.style.cssText="margin-top:14px;padding:16px;border:1px solid #bfd3eb;border-radius:12px;background:#f8fbff";
+  receipt.appendChild(el("h4",null,"RAHUL COMPUTER’S — Payment Receipt"));
+  receipt.append(
+   el("p",null,"Receipt No.: RC-PAY-"+String(data.trackingId||"").slice(-8).toUpperCase()),
+   el("p",null,"सेवा: "+safeText(data.service||"सेवा आवेदन")),
+   el("p",null,"Tracking ID: "+safeText(data.trackingId)),
+   el("p",null,"भुगतान राशि: "+money(amount)),
+   el("p",null,"Transaction ID: "+safeText(submission?.transactionId||"—")),
+   el("p",null,"सत्यापन दिनांक: "+formatDate(submission?.reviewedAt||paymentInfo.verifiedAt||paymentInfo.updatedAt)),
+   el("p","muted","यह RAHUL COMPUTER’S की भुगतान रसीद है, सरकारी PAN कार्ड या सरकारी आवेदन स्वीकृति नहीं।")
+  );
+  const printReceipt=el("button","btn pay-button","Print / Save PDF");
+  printReceipt.type="button";
+  printReceipt.onclick=()=>window.print();
+  receipt.appendChild(printReceipt);
+  box.appendChild(receipt);
   card.appendChild(box);
   return card;
  }
