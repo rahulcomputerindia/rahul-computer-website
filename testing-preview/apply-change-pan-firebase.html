@@ -184,9 +184,8 @@ function whatsappFallback(){const box=$('whatsappShareStatus');box.textContent='
  const originals=inputs.map(x=>x.files[0]);
  if(!navigator.share||!navigator.canShare){box.textContent='यह ब्राउज़र फाइल शेयरिंग सपोर्ट नहीं करता। Android Chrome में खोलें।';return}
  const shareText='RAHUL COMPUTER’S - Apply Change PAN Application ID: '+demoApplicationId+' | कृपया संलग्न Identity Proof, DOB Proof, Address Proof, Photo और Signature प्राप्त करें।';
- // Android/WhatsApp mixed-MIME workaround: keep every original file and filename, but use one common document MIME type.
- const files=originals.map(f=>new File([f],f.name,{type:'application/octet-stream',lastModified:f.lastModified}));
- const shareData={files,text:shareText,title:'RAHUL COMPUTER’S PAN Documents'};
+ // Share the original file objects so Android/WhatsApp receives their real PDF/JPG/PNG MIME types and Chrome can grant the original file access.
+ const shareData={files:originals,text:shareText,title:'RAHUL COMPUTER’S PAN Documents'};
  if(!navigator.canShare(shareData)){box.textContent='यह ब्राउज़र सभी फाइलें और मैसेज एक साथ शेयर नहीं कर पा रहा। Chrome अपडेट करके दोबारा कोशिश करें।';return}
  try{
   await navigator.share(shareData);
