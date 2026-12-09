@@ -120,7 +120,7 @@ function shareDocumentsToWhatsApp(){
  for(const input of inputs){
   if(!input.files||!input.files.length){alert('कृपया सभी चुने गए दस्तावेज़, Photo और Signature की फाइल चुनें।');input.focus();return}
   const f=input.files[0],isImage=input.id==='newPanPhoto'||input.id==='newPanSignature';
-  const extOK=isImage?/\\.(jpe?g|png)$/i.test(f.name):/\\.(pdf|jpe?g|png)$/i.test(f.name);
+  const extOK=isImage?/\.(jpe?g|png)$/i.test(f.name):/\.(pdf|jpe?g|png)$/i.test(f.name);
   const mimeOK=!f.type||(isImage?['image/jpeg','image/png'].includes(f.type.toLowerCase()):['application/pdf','image/jpeg','image/png'].includes(f.type.toLowerCase()));
   if(!extOK||!mimeOK){alert(isImage?'Photo और Signature के लिए केवल JPG, JPEG या PNG फाइल स्वीकार है।':'केवल PDF, JPG, JPEG या PNG फाइल स्वीकार है।');input.focus();return}
   if(f.size>10*1024*1024){alert('हर फाइल अधिकतम 10 MB हो सकती है।');input.focus();return}
