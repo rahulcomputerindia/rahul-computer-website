@@ -12,7 +12,7 @@
 <meta name="robots" content="index, follow">
 
 <link rel="canonical" href="https://rahul-computer-s.web.app/apply.html">
-<script>if(new URLSearchParams(window.location.search).get("service")==="PAN Card"){window.location.replace("apply-new-pan.html");}</script>
+<script>(function(){const q=new URLSearchParams(window.location.search);const serviceName=(q.get("service")||"").trim().toLowerCase();if(serviceName.includes("pan")){window.location.replace("/apply-new-pan.html?v=20261209");}})();</script>
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="ऑनलाइन आवेदन | RAHUL COMPUTER'S">
@@ -1073,6 +1073,7 @@ async function resumePanApplication(user){
 function updateService(){
 
 const selected=service.value;
+if(String(selected).trim().toLowerCase().includes("pan")){window.location.replace("/apply-new-pan.html?v=20261209");return;}
 workType.innerHTML='<option value="">काम चुनें</option>';
 
 if(!services[selected]){
