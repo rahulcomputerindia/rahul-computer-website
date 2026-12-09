@@ -88,6 +88,29 @@
 </form>
 </main>
 <script>
+function zipCrc32(bytes){
+ let crc=0xffffffff;
+ for(let i=0;i<bytes.length;i++){crc^=bytes[i];for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+ return (crc^0xffffffff)>>>0;
+}
+function zipDosDateTime(date){
+ const year=Math.max(1980,date.getFullYear());
+ return {time:(date.getHours()<<11)|(date.getMinutes()<<5)|Math.floor(date.getSeconds()/2),date:((year-1980)<<9)|((date.getMonth()+1)<<5)|date.getDate()};
+}
+async function makeDocumentsZip(files){
+ const encoder=new TextEncoder(),localParts=[],centralParts=[];let offset=0;const stamp=zipDosDateTime(new Date());
+ for(const file of files){
+  const name=encoder.encode(file.name||'document'),data=new Uint8Array(await file.arrayBuffer()),crc=zipCrc32(data);
+  const local=new Uint8Array(30+name.length),lv=new DataView(local.buffer);
+  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);lv.setUint16(10,stamp.time,true);lv.setUint16(12,stamp.date,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);local.set(name,30);localParts.push(local,data);
+  const central=new Uint8Array(46+name.length),cv=new DataView(central.buffer);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,stamp.time,true);cv.setUint16(14,stamp.date,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint32(36,0,true);cv.setUint32(40,offset,true);central.set(name,46);centralParts.push(central);offset+=local.length+data.length;
+ }
+ const centralSize=centralParts.reduce((n,p)=>n+p.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);
+ ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
+ return new Blob([...localParts,...centralParts,end],{type:'application/zip'});
+}
+
 const $=id=>document.getElementById(id),v=id=>$(id).value.trim();
 function localToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')} $('currentDob').max=localToday();$('newDob').max=localToday();
 const LGD_API='https://india-lgd-index-api.vercel.app/v1';
@@ -169,27 +192,13 @@ function validFile(input,label,required,types,maxBytes=10*1024*1024){
  if(f.size>maxBytes){alert(label+' अधिकतम 10 MB की होनी चाहिए।');input.focus();return false}return true;
 }
 function whatsappFallback(){const box=$('whatsappShareStatus');box.textContent='इस फोन/ब्राउज़र में फाइल अटैच करके शेयर करने की सुविधा उपलब्ध नहीं है। PAN कॉपी, प्रमाण-पत्र, Photo और Signature में से कोई फाइल WhatsApp पर नहीं भेजी गई। कृपया इस Preview को Android Chrome में खोलकर फिर कोशिश करें; यदि फिर भी शेयर विकल्प न आए, तो WhatsApp में फाइलें अलग से Attach करनी होंगी।';}async function shareDocumentsToWhatsApp(){
- const box=$('whatsappShareStatus'),photoRequired=chosen().some(x=>['name','father','mother','dob'].includes(x));
- const inputs=[...document.querySelectorAll('#uploadFields input[type=file]')];
+ const box=$('whatsappShareStatus'),photoRequired=chosen().some(x=>['name','father','mother','dob'].includes(x)),inputs=[...document.querySelectorAll('#uploadFields input[type=file]')];
  if(!demoApplicationId){alert('पहले Application ID बनाएं।');return}
  if(!validFile($('panCopy'),'मौजूदा PAN Card की कॉपी',true,['pdf','image']))return;
- for(const input of inputs){
-  if(input.id==='panCopy')continue;
-  const isImage=input.id==='photo'||input.id==='signature';
-  if(!validFile(input,isImage?(input.id==='photo'?'नई Photo':'नया Signature'):(input.dataset.doc+' की फाइल'),isImage?photoRequired:true,isImage?['image']:['pdf','image']))return;
- }
- const files=inputs.filter(x=>x.files&&x.files.length).map(x=>x.files[0]);
- if(!files.length){box.textContent='शेयर करने के लिए कोई फाइल नहीं मिली।';return}
+ for(const input of inputs){if(input.id==='panCopy')continue;const isImage=input.id==='photo'||input.id==='signature';if(!validFile(input,isImage?(input.id==='photo'?'नई Photo':'नया Signature'):(input.dataset.doc+' की फाइल'),isImage?photoRequired:true,isImage?['image']:['pdf','image']))return}
+ const originals=inputs.filter(x=>x.files&&x.files.length).map(x=>x.files[0]);if(!originals.length){box.textContent='शेयर करने के लिए कोई फाइल नहीं मिली।';return}
  if(!navigator.share||!navigator.canShare){box.textContent='यह ब्राउज़र फाइल शेयरिंग सपोर्ट नहीं करता। Android Chrome में खोलें।';return}
- const shareText='RAHUL COMPUTER’S - Apply Change PAN Demo Application ID: '+demoApplicationId+' | कृपया संलग्न दस्तावेज़, Photo और Signature प्राप्त करें।';
- if(!navigator.canShare({files})){box.textContent='यह ब्राउज़र सभी चुनी हुई फाइलें एक साथ शेयर नहीं कर सकता। Android Chrome में खोलें।';return}
- try{
-  await navigator.share({files,text:shareText});
-  box.textContent='फाइलें और Application ID वाला Message एक ही शेयर में भेजने के लिए WhatsApp चुनें। WhatsApp में Message और सभी अटैचमेंट दिखने पर Send दबाएँ।';
- }catch(e){
-  if(e&&e.name==='AbortError'){box.textContent='शेयर रद्द किया गया। कोई फाइल या Message नहीं भेजा गया।';return}
-  box.textContent='फाइलें और Message एक साथ शेयर नहीं हो सके। कृपया Android Chrome में दोबारा प्रयास करें।';
- }
+ try{box.textContent='ZIP तैयार हो रही है…';const zip=new File([await makeDocumentsZip(originals)],'RAHUL-COMPUTERS-CHANGE-PAN-'+demoApplicationId+'.zip',{type:'application/zip'}),shareData={files:[zip],text:'RAHUL COMPUTER’S - Apply Change PAN Demo Application ID: '+demoApplicationId+' | कृपया ZIP में संलग्न PAN Copy, Identity Proof, DOB Proof, Address Proof, Photo और Signature प्राप्त करें।',title:'RAHUL COMPUTER’S PAN Documents'};if(!navigator.canShare(shareData)){box.textContent='Chrome ZIP और संदेश एक साथ शेयर नहीं कर पा रहा। कोई फाइल नहीं भेजी गई।';return}await navigator.share(shareData);box.textContent='ZIP शेयर विंडो खुल गई। WhatsApp में ZIP और Application ID संदेश देखकर Send दबाएँ। ZIP में '+originals.length+' मूल फाइलें हैं।'}catch(e){if(e&&e.name==='AbortError'){box.textContent='शेयर रद्द किया गया। कोई फाइल या संदेश नहीं भेजा गया।';return}box.textContent='ZIP और Message शेयर नहीं हो सके: '+(e&&e.message?e.message:'कृपया दोबारा प्रयास करें।')}
 }
 function confirmDemoDocuments(){
  const photoRequired=chosen().some(x=>['name','father','mother','dob'].includes(x));
