@@ -40,7 +40,7 @@ async function markDocs(appId,id){
 async function review(action,id,appId){
  const ps=await getDoc(doc(db,"paymentSubmissions",id));
  if(!ps.exists()||!ps.data().transactionId){alert("ग्राहक का Transaction ID अभी जमा नहीं हुआ।");return}
- if(action==="Paid"&&!confirm("क्या आपने बैंक/UPI में वास्तविक भुगतान प्राप्त होने की जाँच कर ली है? तभी Paid करें।"))return;
+ if(action==="Paid"&&!confirm("यह केवल Testing है। क्या आप TEST Transaction ID को Demo Paid करके Receipt प्रक्रिया जाँचना चाहते हैं?"))return;
  if(action==="Rejected"&&!confirm("क्या आप इस भुगतान को Reject करना चाहते हैं?"))return;
  try{
   await updateDoc(doc(db,"paymentSubmissions",id),{paymentStatus:action,reviewedAt:serverTimestamp()});
@@ -49,7 +49,7 @@ async function review(action,id,appId){
    await updateDoc(doc(db,"tracking",id),{status:"Processing"});
    await updateDoc(doc(db,"applications",appId),{status:"Processing",paymentVerifiedAt:serverTimestamp()});
   }
-  alert(action==="Paid"?"भुगतान Paid सत्यापित हुआ। Customer Account में Receipt उपलब्ध होगी।":"भुगतान Reject हो गया। ग्राहक सुधार कर दोबारा जमा कर सकता है।");
+  alert(action==="Paid"?"Demo भुगतान Testing में Paid हुआ। Customer Account में TESTING Receipt उपलब्ध होगी।":"भुगतान Reject हो गया। ग्राहक सुधार कर दोबारा जमा कर सकता है।");
   await loadRows();
  }catch(e){alert("अपडेट नहीं हुआ: "+e.message)}
 }
