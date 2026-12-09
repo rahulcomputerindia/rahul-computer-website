@@ -92,8 +92,10 @@ const LGD_API='https://india-lgd-index-api.vercel.app/v1';
 let stateRows=[],districtRows=[],demoApplicationId='',demoPaymentSubmitted=false,demoDocumentsReady=false;
 function chosen(){return [...document.querySelectorAll('input[name="correction"]:checked')].map(x=>x.value)}
 function updateCorrections(){
- const c=chosen();
- $('nameBox').hidden=!c.includes('name');$('fatherBox').hidden=!c.includes('father');$('motherBox').hidden=!c.includes('mother');$('dobBox').hidden=!c.includes('dob');$('addressCorrectionNote').hidden=!c.includes('address');
+ const c=chosen(),addressRequired=c.includes('address');
+ $('nameBox').hidden=!c.includes('name');$('fatherBox').hidden=!c.includes('father');$('motherBox').hidden=!c.includes('mother');$('dobBox').hidden=!c.includes('dob');$('addressCorrectionNote').hidden=!addressRequired;
+ $('addressStep').hidden=!addressRequired;
+ ['country','state','district','tehsil','post','village','house','pin'].forEach(id=>{$(id).required=addressRequired;});
  $('newFirst').required=c.includes('name');$('newLast').required=c.includes('name');
  $('newFatherFirst').required=c.includes('father');$('newFatherLast').required=c.includes('father');
  $('newMotherFirst').required=c.includes('mother');$('newMotherLast').required=c.includes('mother');
@@ -138,10 +140,12 @@ function goNext(){
  for(const id of ['currentFirst','currentLast','currentDob','currentFatherFirst','currentFatherLast','currentMotherFirst','currentMotherLast'])if(!v(id)){alert('कृपया वर्तमान PAN जानकारी पूरी भरें।');$(id).focus();return}
  if(v('currentDob')>localToday()||(c.includes('dob')&&v('newDob')>localToday())){alert('जन्मतिथि आज की तारीख या उससे पहले की होनी चाहिए।');return}
  for(const [key,id] of [['name','newFirst'],['name','newLast'],['father','newFatherFirst'],['father','newFatherLast'],['mother','newMotherFirst'],['mother','newMotherLast'],['dob','newDob']])if(c.includes(key)&&!v(id)){alert('कृपया चुने गए सुधार की सभी जरूरी जानकारी भरें।');$(id).focus();return}
- for(const id of ['country','state','district','tehsil','post','village','house','pin'])if(!$(id).checkValidity()){$(id).reportValidity();return}
- if(!/^[0-9]{6}$/.test(v('pin'))){alert('सही 6 अंकों का PIN Code भरें।');$('pin').focus();return}
+ if(c.includes('address')){
+  for(const id of ['country','state','district','tehsil','post','village','house','pin'])if(!$(id).checkValidity()){$(id).reportValidity();return}
+  if(!/^[0-9]{6}$/.test(v('pin'))){alert('सही 6 अंकों का PIN Code भरें।');$('pin').focus();return}
+ }
  const correctionLabels={name:'नाम में सुधार',father:'पिता के नाम में सुधार',mother:'माता के नाम में सुधार',dob:'जन्मतिथि में सुधार',address:'पते में सुधार'};
- const rows=[['PAN Number',v('pan').toUpperCase()],['वर्तमान नाम',[v('currentFirst'),v('currentMiddle'),v('currentLast')].filter(Boolean).join(' ')],['वर्तमान जन्मतिथि',v('currentDob')],['वर्तमान पिता का नाम',[v('currentFatherFirst'),v('currentFatherMiddle'),v('currentFatherLast')].filter(Boolean).join(' ')],['वर्तमान माता का नाम',[v('currentMotherFirst'),v('currentMotherMiddle'),v('currentMotherLast')].filter(Boolean).join(' ')],['चुने गए सुधार',c.map(x=>correctionLabels[x]).join(', ')],['नया नाम',c.includes('name')?[v('newFirst'),v('newMiddle'),v('newLast')].filter(Boolean).join(' '):'—'],['नया पिता का नाम',c.includes('father')?[v('newFatherFirst'),v('newFatherMiddle'),v('newFatherLast')].filter(Boolean).join(' '):'—'],['नया माता का नाम',c.includes('mother')?[v('newMotherFirst'),v('newMotherMiddle'),v('newMotherLast')].filter(Boolean).join(' '):'—'],['नई जन्मतिथि',c.includes('dob')?v('newDob'):'—'],['मोबाइल',v('mobile')],['Email ID',v('email')],['दिया गया पता',[v('house'),v('village'),v('post'),v('tehsil'),v('district'),v('state'),v('pin')].join(', ')]];
+ const rows=[['PAN Number',v('pan').toUpperCase()],['वर्तमान नाम',[v('currentFirst'),v('currentMiddle'),v('currentLast')].filter(Boolean).join(' ')],['वर्तमान जन्मतिथि',v('currentDob')],['वर्तमान पिता का नाम',[v('currentFatherFirst'),v('currentFatherMiddle'),v('currentFatherLast')].filter(Boolean).join(' ')],['वर्तमान माता का नाम',[v('currentMotherFirst'),v('currentMotherMiddle'),v('currentMotherLast')].filter(Boolean).join(' ')],['चुने गए सुधार',c.map(x=>correctionLabels[x]).join(', ')],['नया नाम',c.includes('name')?[v('newFirst'),v('newMiddle'),v('newLast')].filter(Boolean).join(' '):'—'],['नया पिता का नाम',c.includes('father')?[v('newFatherFirst'),v('newFatherMiddle'),v('newFatherLast')].filter(Boolean).join(' '):'—'],['नया माता का नाम',c.includes('mother')?[v('newMotherFirst'),v('newMotherMiddle'),v('newMotherLast')].filter(Boolean).join(' '):'—'],['नई जन्मतिथि',c.includes('dob')?v('newDob'):'—'],['मोबाइल',v('mobile')],['Email ID',v('email')],['दिया गया पता',c.includes('address')?[v('house'),v('village'),v('post'),v('tehsil'),v('district'),v('state'),v('pin')].join(', '):'पता सुधार नहीं चुना गया']];
  $('review').innerHTML=rows.map(x=>'<div class="receipt-line"><b>'+escapeHtml(x[0])+'</b><span>'+escapeHtml(x[1])+'</span></div>').join('');
  showPage(1);
 }
