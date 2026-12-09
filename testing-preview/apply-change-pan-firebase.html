@@ -67,7 +67,7 @@
 <h3>Application Save & Document Upload</h3>
 <div class="actions"><button class="back" type="button" onclick="showPage(0)">← पिछला</button></div>
 <div id="review" class="hint">पहले पेज में भरी गई जानकारी यहाँ दिखाई देगी।</div>
-<div class="alert">यह आवेदन केवल Testing Preview के इस Browser Session में Demo के रूप में रहेगा। कोई डेटा Firebase या Live वेबसाइट पर नहीं जाएगा।</div>
+<div class="alert">आवेदन की जानकारी अलग Testing Firebase में सेव होगी। दस्तावेज़ फाइलें Firebase Storage पर अपलोड नहीं होंगी; WhatsApp से भेजें।</div>
 <div id="saveResult" class="hint" aria-live="polite"></div>
 <div class="actions" id="createIdActions"><button type="button" id="saveDemoBtn" onclick="saveDemoApplication()">आवेदन सेव करें और ID पाएँ</button></div>
 <div id="uploadArea" hidden><div id="uploadFields"></div><div id="uploadStatus" class="hint" aria-live="polite"></div><div class="actions"><button type="button" onclick="shareDocumentsToWhatsApp()">सभी दस्तावेज़ WhatsApp पर भेजें</button></div><div id="whatsappShareStatus" class="hint" aria-live="polite"></div><div class="actions"><button type="button" id="documentsNext" onclick="confirmDemoDocuments()">दस्तावेज़ पूरे करें और भुगतान पर जाएँ →</button></div></div>
