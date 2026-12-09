@@ -5,7 +5,7 @@
 </style></head><body>
 <header><div class="wrap"><b>RAHUL COMPUTER’S</b><div>Customer Account — Testing Firebase</div></div></header>
 <main class="wrap">
-<section class="card" id="authBox"><h2>Customer Login</h2><p class="muted">यह पेज केवल rahul-computer-testing Firebase से जुड़ा है।</p><label>Email ID</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="login">Login</button><button id="register">नया अकाउंट बनाएँ</button><p id="authMsg" class="muted"></p></section>
+<section class="card" id="authBox"><h2>Customer Login</h2><p class="muted"><b>केवल Testing:</b> यहाँ वास्तविक UPI भुगतान न करें। शुल्क और भुगतान प्रक्रिया जाँचने के लिए TEST से शुरू होने वाला नकली Transaction ID डालें।</p><label>Email ID</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="login">Login</button><button id="register">नया अकाउंट बनाएँ</button><p id="authMsg" class="muted"></p></section>
 <section id="dashboard" class="hide"><div class="card"><h2>मेरे आवेदन</h2><p id="welcome" class="muted"></p><button id="refresh">Refresh</button><button id="logout">Logout</button><a class="btn" href="apply-new-pan-firebase.html">नया PAN आवेदन</a><div id="apps">लोड हो रहा है…</div></div></section>
 </main><footer>RAHUL COMPUTER’S · Testing Environment — यहाँ किए गए आवेदन Production से अलग हैं।</footer>
 <script type="module">
@@ -14,7 +14,7 @@ import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmail
 import{getFirestore,collection,query,where,getDocs,doc,getDoc,setDoc,updateDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 const app=initializeApp({"apiKey":"AIzaSyDHy94aOUQy2frn2cXJbgqQWDuep_2nVXw","authDomain":"rahul-computer-testing.firebaseapp.com","projectId":"rahul-computer-testing","storageBucket":"rahul-computer-testing.firebasestorage.app","messagingSenderId":"437188624595","appId":"1:437188624595:web:a840edfa59912c66c41426"});
 const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-const UPI="7489098704-2@ybl";
+
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function money(v){return "₹"+(Number(v)||0)}
 function date(v){return v?.toDate?v.toDate().toLocaleString("hi-IN"):"—"}
@@ -44,7 +44,7 @@ async function load(){
    else html+='<p class="muted">Admin द्वारा शुल्क निर्धारित होने की प्रतीक्षा करें।</p>';
    if(ps.transactionId)html+='<div class="row"><b>Transaction ID:</b> '+esc(ps.transactionId)+'</div>';
    if(status==="Unpaid"||status==="Rejected"){
-    html+='<label>UPI Transaction ID</label><input id="txn-'+esc(id)+'" maxlength="100" placeholder="भुगतान के बाद Transaction ID लिखें"><button data-pay="'+esc(id)+'">भुगतान विवरण जमा करें</button><p class="muted">UPI ID: <b>'+UPI+'</b> · UPI Name: RAHUL SEN</p><img class="qr" src="../assets/Screenshot_20261122-095937_PhonePe.jpg" alt="UPI QR">';
+    html+='<label>Testing Transaction ID</label><input id="txn-'+esc(id)+'" maxlength="100" placeholder="उदाहरण: TEST123456"><button data-pay="'+esc(id)+'">Testing भुगतान विवरण जमा करें</button><p class="muted">केवल Testing रिकॉर्ड। वास्तविक पैसा ट्रांसफर न करें।</p>';
    }else if(status==="Submitted")html+='<p class="muted">भुगतान विवरण मिल गया है। Admin सत्यापन बाकी है। अभी दोबारा भुगतान न करें।</p>';
    if(status==="Paid")html+='<div class="receipt" id="receipt-'+esc(id)+'"><h3>RAHUL COMPUTER’S — Payment Receipt</h3><p><b>Receipt:</b> RC-PAN-'+esc(id.slice(-8))+'</p><p><b>Tracking ID:</b> '+esc(id)+'</p><p><b>Paid Amount:</b> '+money(total)+'</p><p><b>Transaction ID:</b> '+esc(ps.transactionId||"—")+'</p><p><b>Verified:</b> '+esc(date(ps.reviewedAt||pi.verifiedAt))+'</p><p class="muted">यह केवल RAHUL COMPUTER’S सेवा शुल्क की रसीद है, सरकारी PAN रसीद नहीं।</p><button data-print="'+esc(id)+'">Receipt Print / Save PDF</button></div>';
    html+='</div>';
@@ -55,7 +55,7 @@ async function load(){
  }catch(e){box.textContent="आवेदन लोड नहीं हुए: "+e.message}
 }
 async function submitPayment(id){
- const txn=$("txn-"+id).value.trim();if(txn.length<6||txn.length>100){alert("Transaction ID 6 से 100 अक्षरों की भरें।");return}
+ const txn=$("txn-"+id).value.trim();if(!/^TEST[A-Za-z0-9]{2,96}$/.test(txn)){alert("Testing Transaction ID TEST से शुरू करें, जैसे TEST123456. वास्तविक भुगतान न करें।");return}
  try{
   const ref=doc(db,"paymentSubmissions",id),old=await getDoc(ref),payload={transactionId:txn,submittedAt:serverTimestamp()};
   if(old.exists()){if(old.data().paymentStatus!=="Rejected"){alert("भुगतान पहले से जमा है या सत्यापन में है।");return}await updateDoc(ref,{...payload,paymentStatus:"Submitted"})}
