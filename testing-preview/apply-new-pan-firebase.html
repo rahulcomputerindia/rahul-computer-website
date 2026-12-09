@@ -128,7 +128,7 @@ async function shareDocumentsToWhatsApp(){
  if(!inputs.length){alert('शेयर करने के लिए दस्तावेज़ नहीं मिले।');return}
  if(inputs.some(x=>!x.files||!x.files.length)){alert('पहले सभी अनिवार्य दस्तावेज़, Photo और Signature की फाइल चुनें।');return}
  for(const input of inputs){
-  const f=input.files[0],isImage=input.id==='newPanPhoto'||input.id==='newPanSignature,
+  const f=input.files[0],isImage=input.id==='newPanPhoto'||input.id==='newPanSignature',
    extOK=isImage?/\.(jpe?g|png)$/i.test(f.name):/\.(pdf|jpe?g|png)$/i.test(f.name),
    mimeOK=!f.type||(isImage?['image/jpeg','image/png'].includes(f.type.toLowerCase()):['application/pdf','image/jpeg','image/png'].includes(f.type.toLowerCase()));
   if(!extOK||!mimeOK){alert(isImage?'Photo और Signature के लिए केवल JPG, JPEG या PNG फाइल स्वीकार है।':'केवल PDF, JPG, JPEG या PNG फाइल स्वीकार है।');input.focus();return}
