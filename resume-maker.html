@@ -188,7 +188,45 @@ $('addExperience').onclick=()=>addEntry('experienceList',[{key:'project',label:'
 let photoData='';
 const watch=["fullName","email","mobile","objective","customSkills","father","marital","dob","nationality","religion","address","declaration","resumeDate","signature"];watch.forEach(id=>$(id).addEventListener("input",render));watch.forEach(id=>$(id).addEventListener("change",render));$("templateSelect").addEventListener("change",render);
 $('photoInput').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('कृपया JPG, PNG या WEBP फोटो चुनें।');e.target.value='';return}if(file.size>5*1024*1024){alert('फोटो का आकार 5 MB से कम रखें।');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{photoData=reader.result;$('photoPreview').src=photoData;$('photoPreview').style.display='block';$('p-photo').src=photoData;render()};reader.readAsDataURL(file)});
-$('download').onclick=async()=>{if(!value('fullName')){alert('कृपया अपना पूरा नाम दर्ज करें।');$('fullName').focus();return}render();const btn=$('download');btn.disabled=true;btn.textContent='उच्च गुणवत्ता वाली PDF तैयार हो रही है...';let exportNode=null;try{if(typeof html2pdf==='undefined')throw new Error('PDF_LIBRARY');const source=$('paper');exportNode=source.cloneNode(true);exportNode.id='paper-pdf-export';exportNode.style.cssText='position:fixed;left:-10000px;top:0;width:210mm;height:297mm;min-height:297mm;max-height:297mm;margin:0;padding:12mm;box-sizing:border-box;overflow:hidden;background:#fff;box-shadow:none;border:0;';document.body.appendChild(exportNode);await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const available=exportNode.clientHeight;const needed=exportNode.scrollHeight;const fit=Math.min(1,available/needed);if(fit<1){exportNode.style.zoom=String(fit);exportNode.style.width=(210/fit)+'mm';exportNode.style.height=(297/fit)+'mm';exportNode.style.minHeight=(297/fit)+'mm';exportNode.style.maxHeight=(297/fit)+'mm'}const opt={margin:0,filename:'Resume-'+value('fullName').replace(/[^a-z0-9अ-ह]/gi,'-')+'.pdf',image:{type:'png'},html2canvas:{scale:3,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,logging:false},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',precision:16,compress:true},pagebreak:{mode:[]}};await html2pdf().set(opt).from(exportNode).save()}catch(err){alert('PDF डाउनलोड में समस्या आई। कृपया दोबारा प्रयास करें।');console.error(err)}finally{if(exportNode&&exportNode.parentNode)exportNode.parentNode.removeChild(exportNode);btn.disabled=false;btn.textContent='⬇ PDF डाउनलोड करें'}};
+$('download').onclick=async()=>{
+ if(!value('fullName')){alert('कृपया अपना पूरा नाम दर्ज करें।');$('fullName').focus();return}
+ render();
+ const btn=$('download'),source=$('paper');
+ btn.disabled=true;
+ btn.textContent='उच्च गुणवत्ता वाली PDF तैयार हो रही है...';
+ const oldStyle=source.getAttribute('style');
+ try{
+   if(typeof window.html2canvas!=='function'||!window.jspdf||typeof window.jspdf.jsPDF!=='function')throw new Error('PDF_LIBRARY');
+   source.style.width='794px';
+   source.style.minHeight='1123px';
+   source.style.height='auto';
+   source.style.maxHeight='none';
+   source.style.overflow='visible';
+   source.style.padding='45px';
+   source.style.boxSizing='border-box';
+   source.style.margin='0';
+   source.style.boxShadow='none';
+   source.style.background='#ffffff';
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const canvas=await window.html2canvas(source,{scale:3,useCORS:true,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0});
+   if(!canvas.width||!canvas.height)throw new Error('EMPTY_CANVAS');
+   const pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+   const pageW=210,pageH=297,margin=8;
+   const scale=Math.min((pageW-2*margin)/canvas.width,(pageH-2*margin)/canvas.height);
+   const imgW=canvas.width*scale,imgH=canvas.height*scale;
+   const x=(pageW-imgW)/2,y=(pageH-imgH)/2;
+   pdf.addImage(canvas.toDataURL('image/png'),'PNG',x,y,imgW,imgH,undefined,'FAST');
+   const fileName='Resume-'+value('fullName').replace(/[^a-z0-9अ-ह]/gi,'-')+'.pdf';
+   pdf.save(fileName);
+ }catch(err){
+   alert('PDF डाउनलोड में समस्या आई। कृपया दोबारा प्रयास करें।');
+   console.error(err);
+ }finally{
+   if(oldStyle===null)source.removeAttribute('style');else source.setAttribute('style',oldStyle);
+   btn.disabled=false;
+   btn.textContent='⬇ PDF डाउनलोड करें';
+ }
+}
 $('clear').onclick=()=>{if(!confirm('क्या आप भरी हुई सभी जानकारी साफ करना चाहते हैं?'))return;watch.forEach(id=>$(id).value='');photoData='';$('photoInput').value='';$('photoPreview').removeAttribute('src');$('photoPreview').style.display='none';$('p-photo').removeAttribute('src');Object.keys(chosenSkills).forEach(k=>chosenSkills[k]=[]);$("skillType").value="technical";fillSkillOptions();$("skillSelect").value="";$("educationList").innerHTML="";$("experienceList").innerHTML="";$("templateSelect").value="blue";render()};
 $("resumeDate").value=new Date().toISOString().slice(0,10);render();
 </script>
