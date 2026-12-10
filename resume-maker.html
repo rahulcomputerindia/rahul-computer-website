@@ -134,14 +134,14 @@
 </section>
 <section class="preview-wrap"><div class="preview-head"><h2>📄 Resume Preview</h2><span class="hint">Live Preview</span></div>
 <div class="panel"><article class="paper" id="paper">
-<div class="cv-head"><img class="photo-frame" id="p-photo" alt="Passport size photo"><h1 id="p-name">YOUR FULL NAME</h1><div class="cv-contact" id="p-contact">City, State | Phone Number | Email Address | LinkedIn Profile</div></div>
+<div class="cv-head"><img class="photo-frame" id="p-photo" alt="Passport size photo"><h1 id="p-name">RESUME</h1><div class="cv-contact" id="p-contact">City, State | Phone Number | Email Address | LinkedIn Profile</div></div>
 <section class="cv-section"><h3>Career Objective</h3><p id="p-objective" class="empty">चुना हुआ Career Objective यहाँ दिखेगा।</p></section>
 <section class="cv-section"><h3>Education Qualification</h3><table class="education-table"><thead><tr><th>Sr.No</th><th>Degree/Diploma</th><th>Board/University</th><th>Year</th><th>Percentage</th></tr></thead><tbody id="p-education"><tr><td colspan="5" class="empty">शिक्षा की जानकारी यहाँ दिखेगी।</td></tr></tbody></table></section>
 <section class="cv-section"><h3>Work Experience</h3><div id="p-experience"><p class="empty">अनुभव की जानकारी यहाँ दिखेगी।</p></div></section>
 <section class="cv-section"><h3>Skills</h3><ul id="p-skills"><li class="empty">जोड़ी गई Skills यहाँ दिखेंगी।</li></ul></section>
-<section class="cv-section"><h3>Personal Information</h3><div class="personal-grid" id="p-personal"></div></section>
+<section class="cv-section"><h3>Personal Detail</h3><div class="personal-grid" id="p-personal"></div></section>
 <section class="cv-section"><h3>Declaration</h3><p class="declaration" id="p-declaration">चुना हुआ Declaration यहाँ दिखेगा।</p></section>
-<div class="signrow"><div><div id="p-date">Date: __________</div></div><div class="signline" id="p-signature">Signature</div></div>
+<div class="signrow"><div><div id="p-date">Date: .........................</div></div><div class="signline" id="p-signature">SIGNATURE</div></div>
 </article></div></section>
 </div><div class="footer">RAHUL COMPUTER'S · अमिलिया, मैहर, मध्यप्रदेश · सहायता: 9752039020</div>
 </main>
@@ -172,14 +172,14 @@ function entries(container){return [...$(container).children].filter(e=>e.datase
 function setText(id,text,placeholder){const e=$(id);e.textContent=text||placeholder;e.classList.toggle('empty',!text)}
 const fmtDate=d=>{if(!d)return '';const p=d.split('-');return p.length===3?[p[2],p[1],p[0]].join('/'):d};
 function render(){
-setText('p-name',value('fullName'),'YOUR NAME');
-const contactItems=[["CONTACT NO.",value("mobile")],["EMAIL",value("email")]].filter(x=>x[1]);const contact=$("p-contact");contact.innerHTML="";if(contactItems.length){contactItems.forEach(([k,v])=>{const label=document.createElement("b");label.textContent=k;const colon=document.createElement("span");colon.textContent=":";const val=document.createElement("span");val.textContent=v;contact.append(label,colon,val)})}else{contact.textContent="City, State | Phone Number | Email Address"}
+setText('p-name','RESUME','RESUME');
+const contactItems=[["NAME",value("fullName")],["EMAIL",value("email")],["CONTACT NO.",value("mobile")]].filter(x=>x[1]);const contact=$("p-contact");contact.innerHTML="";if(contactItems.length){contactItems.forEach(([k,v])=>{const label=document.createElement("b");label.textContent=k;const colon=document.createElement("span");colon.textContent=":";const val=document.createElement("span");val.textContent=v;contact.append(label,colon,val)})}else{contact.textContent="City, State | Phone Number | Email Address"}
 setText('p-objective',value('objective'),'चुना हुआ Career Objective यहाँ दिखेगा।');
 const education=entries('educationList');const eduBody=$('p-education');eduBody.innerHTML='';if(education.length){education.forEach((e,i)=>{const tr=document.createElement('tr');[i+1,e.qualification,e.board,e.year,e.percentage].forEach((v,col)=>{const td=document.createElement('td');if(col===1&&v){const match=String(v).trim().match(/^(\d+)(st|nd|rd|th)$/i);if(match){td.append(document.createTextNode(match[1]));const sup=document.createElement('sup');sup.textContent=match[2].toLowerCase();td.appendChild(sup)}else{td.textContent=v}}else{td.textContent=v||'—'}tr.appendChild(td)});eduBody.appendChild(tr)})}else{const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=5;td.className='empty';td.textContent='शिक्षा की जानकारी यहाँ दिखेगी।';tr.appendChild(td);eduBody.appendChild(tr)}const experiences=entries('experienceList');const expBox=$('p-experience');expBox.innerHTML='';if(experiences.length){experiences.forEach(e=>{const block=document.createElement('div');block.className='experience-entry';[['Project / Company',e.project],['Position',e.position],['Experience',e.experience]].filter(x=>x[1]).forEach(([k,v])=>{const row=document.createElement('div');row.className='detail-row';const b=document.createElement('b');b.textContent=k;const span=document.createElement('span');span.textContent=v;row.append(b,span);block.appendChild(row)});expBox.appendChild(block)})}else{const p=document.createElement('p');p.className='empty';p.textContent='अनुभव की जानकारी यहाँ दिखेगी।';expBox.appendChild(p)}
 const selected=$("selectedSkills");selected.innerHTML="";const selectedList=[...chosenSkills.technical.map(x=>"Technical: "+x),...chosenSkills.soft.map(x=>"Soft: "+x)];if(selectedList.length){selectedList.forEach((item,index)=>{const chip=document.createElement("span");chip.className="skill-chip";chip.textContent=item+" ×";chip.title="हटाने के लिए दबाएँ";chip.style.cursor="pointer";chip.onclick=()=>{const [type,...name]=item.split(": ");const arr=type==="Technical"?chosenSkills.technical:chosenSkills.soft;const at=arr.indexOf(name.join(": "));if(at>=0)arr.splice(at,1);render()};selected.appendChild(chip)})}else{const hint=document.createElement("span");hint.className="hint";hint.textContent="अभी कोई Skill नहीं जोड़ी गई है।";selected.appendChild(hint)}
 const custom=value("customSkills").split(",").map(x=>x.trim()).filter(Boolean);const allSkills=[...new Set([...chosenSkills.technical,...chosenSkills.soft,...custom])];const sb=$("p-skills");sb.innerHTML="";if(allSkills.length){allSkills.forEach(skill=>{const li=document.createElement("li");li.textContent=skill;sb.appendChild(li)})}else{const li=document.createElement("li");li.className="empty";li.textContent="Skills जोड़ी नहीं गईं";sb.appendChild(li)}
 const personal=[["Father's Name",value('father')],['Marital Status',value('marital')],['Date of Birth',fmtDate(value('dob'))],['Nationality',value('nationality')],['Religion',value('religion')],['Address',value('address')]].filter(x=>x[1]);const pg=$('p-personal');pg.innerHTML='';personal.forEach(([k,v])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=k;const colon=document.createElement('span');colon.textContent=':';const span=document.createElement('span');span.textContent=v;d.append(b,colon,span);pg.appendChild(d)});
-setText('p-declaration',value('declaration'),'चुना हुआ Declaration यहाँ दिखेगा।');setText('p-date',value('resumeDate')?'Date: '+fmtDate(value('resumeDate')):'','Date: __________');setText('p-signature',value('signature'),'Signature');
+setText('p-declaration',value('declaration'),'चुना हुआ Declaration यहाँ दिखेगा।');setText('p-date',value('resumeDate')?'Date: '+fmtDate(value('resumeDate')):'','Date: __________');setText('p-signature',value('signature'),'SIGNATURE');
 const chosen=value("templateSelect");
 $('paper').className='paper template-'+chosen+(['modern','executive','sidebar','elegant'].includes(chosen)&&$('p-photo').src?' has-photo':'');
 }
@@ -193,3 +193,13 @@ $('clear').onclick=()=>{if(!confirm('क्या आप भरी हुई स
 $("resumeDate").value=new Date().toISOString().slice(0,10);render();
 </script>
 </body></html>
+<style>
+/* Match Rahul_Sen_Resume_Updated.pdf contact and signature alignment */
+.cv-head h1{text-align:center;color:#111;font-size:21px;font-weight:700;margin:0 0 20px;letter-spacing:0}
+.cv-contact{display:grid;grid-template-columns:135px 15px 1fr;max-width:100%;font-size:10px;line-height:1.9;color:#111}
+.cv-contact b{font-weight:700}
+#p-signature{font-weight:700;text-align:right}
+#p-date{font-weight:700}
+#p-declaration{font-style:italic}
+@media(max-width:850px){.cv-contact{grid-template-columns:110px 12px 1fr}}
+</style>
