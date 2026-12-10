@@ -1,4 +1,4 @@
-import { loadActivePublicServices, loadWelcomePopupSettings } from "./service-catalogue.js";
+import { loadActivePublicServices, loadWelcomePopupSettings } from "./service-catalogue.js?v=welcome-admin-20261210";
 import { createServiceIcon } from "./service-icons.js";
 
 document.getElementById('menu')?.addEventListener('click',()=>document.getElementById('links')?.classList.toggle('open'));
@@ -121,10 +121,10 @@ function setupWelcomePopup(items,settings){
   card.append(title,body);messageList.appendChild(card);
  });
  let seen=false;
- try{seen=sessionStorage.getItem("rahulWelcomeShown")==="1";}catch(e){}
+ try{seen=sessionStorage.getItem("rahulWelcomeShown_v2")==="1";}catch(e){}
  if(!seen){
   modal.hidden=false;modal.setAttribute("aria-hidden","false");
-  try{sessionStorage.setItem("rahulWelcomeShown","1");}catch(e){}
+  try{sessionStorage.setItem("rahulWelcomeShown_v2","1");}catch(e){}
   document.body.style.overflow="hidden";
  }
  const close=()=>{
