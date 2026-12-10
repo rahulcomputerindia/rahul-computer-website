@@ -84,3 +84,15 @@ export async function loadActivePublicServices() {
   return snap.docs.map(d => ({ id: d.id, ...d.data() }))
     .sort((a,b) => (Number(a.sortOrder)||9999)-(Number(b.sortOrder)||9999));
 }
+
+
+export async function loadWelcomePopupSettings() {
+  const [{ initializeApp, getApps, getApp }, { getFirestore, doc, getDoc }] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js")
+  ]);
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const snap = await getDoc(doc(db, "publicServices", "__welcomePopupSettings"));
+  return snap.exists() ? snap.data() : null;
+}
