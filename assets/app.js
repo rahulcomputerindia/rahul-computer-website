@@ -71,7 +71,7 @@ function renderDynamicServices(items){
 }
 search?.addEventListener('input',filterCards);
 
-loadActivePublicServices().then(items=>{renderDynamicServices(items);setupPosters(items);}).catch(error=>{
+loadActivePublicServices().then(items=>{renderDynamicServices(items);setupPosters(items);setupWelcomePopup(items);}).catch(error=>{
  console.error("Public service catalogue could not be loaded:",error);
  [grid].filter(Boolean).forEach(target=>{
   target.replaceChildren();
@@ -81,6 +81,43 @@ loadActivePublicServices().then(items=>{renderDynamicServices(items);setupPoster
   target.appendChild(note);
  });
 });
+
+
+function setupWelcomePopup(items){
+ const modal=document.getElementById("welcomeModal");
+ const list=document.getElementById("welcomeServiceList");
+ const count=document.getElementById("welcomeServiceCount");
+ if(!modal||!list||!count)return;
+ const available=items.filter(item=>String(item.status||"").trim().toLowerCase()!=="coming soon");
+ list.replaceChildren();
+ count.textContent="अभी उपलब्ध सेवाएँ ("+available.length+")";
+ if(!available.length){
+  const empty=document.createElement("p");empty.textContent="फिलहाल कोई सक्रिय सेवा उपलब्ध नहीं है।";list.appendChild(empty);
+ }else{
+  available.forEach(item=>{
+   const row=document.createElement("article");row.className="welcome-service-item";
+   const icon=createServiceIcon(item,"service-icon");
+   const copy=document.createElement("div");copy.className="welcome-service-copy";
+   const name=document.createElement("b");name.textContent=item.name||"डिजिटल सेवा";
+   const desc=document.createElement("small");desc.textContent=item.name==="PAN Card"?"नया PAN आवेदन और दस्तावेज़ सहायता":(item.description||"सेवा संबंधी सहायता");
+   const link=document.createElement("a");link.href=serviceHref(item);
+   link.textContent=item.route?"टूल खोलें":(item.applyEnabled?"आवेदन करें":"जानकारी लें");
+   copy.append(name,desc);row.append(icon,copy,link);list.appendChild(row);
+  });
+ }
+ let seen=false;
+ try{seen=sessionStorage.getItem("rahulWelcomeShown")==="1";}catch(e){}
+ if(!seen){
+  modal.hidden=false;modal.setAttribute("aria-hidden","false");
+  try{sessionStorage.setItem("rahulWelcomeShown","1");}catch(e){}
+  document.body.style.overflow="hidden";
+ }
+ const close=()=>{
+  modal.hidden=true;modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
+ };
+ modal.querySelectorAll("[data-welcome-close]").forEach(el=>el.addEventListener("click",close));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)close();});
+}
 
 const posterTrack=document.getElementById("posterTrack"),posterDots=document.getElementById("posterDots"),posterSlider=document.getElementById("posterSlider");
 let posterIndex=0,posterTimer=null,posterSlides=[];
