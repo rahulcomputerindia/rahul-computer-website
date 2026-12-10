@@ -1,4 +1,4 @@
-import { loadActivePublicServices } from "./service-catalogue.js";
+import { loadActivePublicServices, loadWelcomePopupSettings } from "./service-catalogue.js";
 import { createServiceIcon } from "./service-icons.js";
 
 document.getElementById('menu')?.addEventListener('click',()=>document.getElementById('links')?.classList.toggle('open'));
@@ -71,7 +71,12 @@ function renderDynamicServices(items){
 }
 search?.addEventListener('input',filterCards);
 
-loadActivePublicServices().then(items=>{renderDynamicServices(items);setupPosters(items);setupWelcomePopup(items);}).catch(error=>{
+loadActivePublicServices().then(async items=>{
+ renderDynamicServices(items);setupPosters(items);
+ let settings=null;
+ try{settings=await loadWelcomePopupSettings();}catch(error){console.error("Welcome popup settings unavailable:",error);}
+ setupWelcomePopup(items,settings);
+}).catch(error=>{
  console.error("Public service catalogue could not be loaded:",error);
  [grid].filter(Boolean).forEach(target=>{
   target.replaceChildren();
@@ -83,14 +88,17 @@ loadActivePublicServices().then(items=>{renderDynamicServices(items);setupPoster
 });
 
 
-function setupWelcomePopup(items){
+function setupWelcomePopup(items,settings){
  const modal=document.getElementById("welcomeModal");
  const list=document.getElementById("welcomeServiceList");
  const count=document.getElementById("welcomeServiceCount");
- if(!modal||!list||!count)return;
- const available=items.filter(item=>String(item.status||"").trim().toLowerCase()!=="coming soon");
+ const messageList=document.getElementById("welcomeMessageList");
+ if(!modal||!list||!count||!messageList)return;
+ if(settings&&settings.enabled===false)return;
+ const selectedIds=Array.isArray(settings?.selectedServiceIds)?new Set(settings.selectedServiceIds):null;
+ const available=items.filter(item=>String(item.status||"").trim().toLowerCase()!=="coming soon"&&(!selectedIds||selectedIds.has(item.id)));
  list.replaceChildren();
- count.textContent="अभी उपलब्ध सेवाएँ ("+available.length+")";
+ count.textContent="हमारी चुनी हुई सेवाएँ ("+available.length+")";
  if(!available.length){
   const empty=document.createElement("p");empty.textContent="फिलहाल कोई सक्रिय सेवा उपलब्ध नहीं है।";list.appendChild(empty);
  }else{
@@ -105,6 +113,13 @@ function setupWelcomePopup(items){
    copy.append(name,desc);row.append(icon,copy,link);list.appendChild(row);
   });
  }
+ messageList.replaceChildren();
+ (Array.isArray(settings?.messages)?settings.messages:[]).filter(m=>m&&m.active!==false&&String(m.title||"").trim()&&String(m.body||"").trim()).forEach(message=>{
+  const card=document.createElement("article");card.className="welcome-admin-message";
+  const title=document.createElement("strong");title.textContent=message.title;
+  const body=document.createElement("p");body.textContent=message.body;
+  card.append(title,body);messageList.appendChild(card);
+ });
  let seen=false;
  try{seen=sessionStorage.getItem("rahulWelcomeShown")==="1";}catch(e){}
  if(!seen){
