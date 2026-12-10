@@ -1269,18 +1269,37 @@ function showApplicationDetails(record){
 
  if(d.documentDeliveryMethod==='WhatsApp'){
   addDetailItem(content,'दस्तावेज़ प्राप्ति निर्देश','ग्राहक को Tracking ID वाले WhatsApp संदेश में आवश्यक दस्तावेज़ स्वयं भेजने हैं। WhatsApp पर प्राप्त फाइलें Admin Panel में अपने-आप अपलोड नहीं होतीं।');
+
+  const documentStatusBox=document.createElement('div');
+  documentStatusBox.style.cssText='display:block;margin:10px 0 12px;padding:13px;background:#eff6ff;border:1px solid #93c5fd;border-radius:10px';
+  const documentStatusTitle=document.createElement('div');
+  documentStatusTitle.textContent='दस्तावेज़ प्राप्ति की वर्तमान स्थिति';
+  documentStatusTitle.style.cssText='font-size:13px;font-weight:700;color:#1e40af;margin-bottom:6px';
+  const documentStatusValue=document.createElement('div');
+  documentStatusValue.textContent=d.documentSubmissionStatus||'अभी तक Admin द्वारा प्राप्ति की पुष्टि नहीं की गई है';
+  documentStatusValue.style.cssText='font-size:14px;font-weight:700;color:#1e3a8a;line-height:1.5';
+  documentStatusBox.append(documentStatusTitle,documentStatusValue);
+  content.appendChild(documentStatusBox);
+
   const receivedButton=document.createElement('button');
   receivedButton.type='button';
-  receivedButton.textContent='WhatsApp दस्तावेज़ प्राप्त हुए — पुष्टि करें';
+  receivedButton.textContent=d.documentSubmissionStatus==='दस्तावेज़ प्राप्त — Admin द्वारा जाँचना बाकी'?'दस्तावेज़ प्राप्ति की पुष्टि हो चुकी है ✓':'WhatsApp दस्तावेज़ प्राप्त हुए — पुष्टि करें';
+  receivedButton.disabled=d.documentSubmissionStatus==='दस्तावेज़ प्राप्त — Admin द्वारा जाँचना बाकी';
   receivedButton.style.cssText='display:block;margin:8px 0 14px;padding:10px 14px;background:#15803d;color:#fff;border:0;border-radius:8px;font-weight:700';
   receivedButton.onclick=async()=>{
    if(!confirm('क्या आपने इस ग्राहक के दस्तावेज़ वास्तव में प्राप्त कर लिए हैं?'))return;
    receivedButton.disabled=true;
    try{
     await updateDoc(doc(db,'applications',record.id),{documentSubmissionStatus:'दस्तावेज़ प्राप्त — Admin द्वारा जाँचना बाकी',documentsReceivedAt:serverTimestamp()});
-    record.data.documentSubmissionStatus='दस्तावेज़ प्राप्त — Admin द्वारा जाँचना बाकी';
+    const updatedApplication=await getDoc(doc(db,'applications',record.id));
+    if(!updatedApplication.exists())throw new Error('अपडेट के बाद आवेदन रिकॉर्ड नहीं मिला।');
+    record.data=updatedApplication.data();
     showApplicationDetails(record);
-   }catch(err){alert('दस्तावेज़ स्थिति अपडेट नहीं हुई: '+err.message);receivedButton.disabled=false;}
+    alert('दस्तावेज़ प्राप्ति की पुष्टि सफलतापूर्वक सेव हो गई है।');
+   }catch(err){
+    alert('दस्तावेज़ स्थिति अपडेट नहीं हुई: '+err.message);
+    receivedButton.disabled=false;
+   }
   };
   content.appendChild(receivedButton);
   if(d.mobile){
