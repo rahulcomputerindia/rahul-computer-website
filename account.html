@@ -248,40 +248,90 @@ function renderApplications(docs){
 
 async function submitTransaction(data,amount,input,submit,message){
  const transactionId=input.value.trim();
+
  if(!/^[A-Za-z0-9]{8,35}$/.test(transactionId)){
-  message.textContent="कृपया 8 से 35 अक्षरों/अंकों की Transaction ID दर्ज करें।";
+  message.textContent="कृपया 8 से 35 अक्षरों/अंकों की सही Transaction ID दर्ज करें।";
   message.style.display="block";
   return;
  }
- if(!currentUser)return;
 
- if(!confirm("क्या आपने ₹"+amount+" का भुगतान वास्तव में कर दिया है और Transaction ID सही है?"))return;
+ if(!currentUser){
+  message.textContent="आपका Login समाप्त हो गया है। कृपया दोबारा Login करें।";
+  message.style.display="block";
+  return;
+ }
+
+ const trackingId=safeText(data.trackingId).trim();
+ if(!/^[a-fA-F0-9]{24}$/.test(trackingId)){
+  message.textContent="इस आवेदन की Tracking ID सही नहीं है। कृपया Admin से संपर्क करें।";
+  message.style.display="block";
+  return;
+ }
+
+ if(!confirm("क्या आपने ₹"+amount+" का भुगतान वास्तव में कर दिया है? केवल उसी भुगतान की Transaction ID दर्ज करें।"))return;
 
  submit.disabled=true;
  submit.textContent="जमा हो रहा है...";
  message.style.display="none";
 
  try{
-  const ref=doc(db,"paymentSubmissions",data.trackingId);
-  const old=await getDoc(ref);
+  const ownerRef=doc(db,"trackingOwners",trackingId);
+  const paymentRef=doc(db,"paymentInfo",trackingId);
+  const submissionRef=doc(db,"paymentSubmissions",trackingId);
 
-  if(old.exists()){
-   if(old.data().paymentStatus!=="Rejected"){
-    throw new Error("इस आवेदन की Transaction ID पहले ही जमा हो चुकी है।");
-   }
-   await updateDoc(ref,{
-    transactionId,
-    submittedAt:serverTimestamp(),
-    paymentStatus:"Submitted"
-   });
-  }else{
-   await setDoc(ref,{
-    transactionId,
-    submittedAt:serverTimestamp()
-   });
+  const [ownerSnap,paymentSnap,submissionSnap]=await Promise.all([
+   getDoc(ownerRef),
+   getDoc(paymentRef),
+   getDoc(submissionRef)
+  ]);
+
+  if(!ownerSnap.exists() || ownerSnap.data().ownerUid!==currentUser.uid){
+   throw new Error("यह आवेदन आपके Customer Account से जुड़ा हुआ नहीं है।");
   }
 
-  message.textContent="Transaction ID जमा हो गई। Admin द्वारा सत्यापन की प्रतीक्षा करें।";
+  if(!paymentSnap.exists()){
+   throw new Error("इस आवेदन की भुगतान जानकारी नहीं मिली। Admin से संपर्क करें।");
+  }
+
+  const paymentData=paymentSnap.data();
+  const paymentStatus=paymentData.paymentStatus||"Unpaid";
+
+  if(Number(paymentData.amount)!==Number(amount)){
+   throw new Error("भुगतान राशि बदल गई है। पेज Refresh करके दोबारा जाँचें।");
+  }
+
+  if(paymentStatus==="Paid"){
+   throw new Error("इस आवेदन का भुगतान पहले ही सत्यापित हो चुका है।");
+  }
+
+  if(paymentStatus!=="Unpaid" && paymentStatus!=="Rejected"){
+   throw new Error("इस आवेदन की भुगतान स्थिति अभी जमा करने योग्य नहीं है।");
+  }
+
+  const payload={
+   ownerUid:currentUser.uid,
+   trackingId:trackingId,
+   transactionId:transactionId,
+   submittedAt:serverTimestamp(),
+   paymentStatus:"Submitted"
+  };
+
+  if(submissionSnap.exists()){
+   if(submissionSnap.data().paymentStatus!=="Rejected"){
+    throw new Error("इस आवेदन की Transaction ID पहले ही जमा हो चुकी है।");
+   }
+   if(paymentStatus!=="Rejected"){
+    throw new Error("Admin द्वारा भुगतान अस्वीकृत किए जाने के बाद ही नई Transaction ID जमा की जा सकती है।");
+   }
+   await updateDoc(submissionRef,payload);
+  }else{
+   if(paymentStatus!=="Unpaid"){
+    throw new Error("इस आवेदन की पिछली भुगतान स्थिति उपलब्ध नहीं है। Admin से संपर्क करें।");
+   }
+   await setDoc(submissionRef,payload);
+  }
+
+  message.textContent="Transaction ID सफलतापूर्वक जमा हो गई। Admin द्वारा सत्यापन की प्रतीक्षा करें।";
   message.style.color="#176b38";
   message.style.display="block";
   input.disabled=true;
@@ -289,8 +339,8 @@ async function submitTransaction(data,amount,input,submit,message){
   await loadApplications(currentUser);
 
  }catch(error){
-  console.error(error);
-  message.textContent="जमा नहीं हुआ: "+error.message;
+  console.error("Payment submission error:",error);
+  message.textContent="Transaction ID जमा नहीं हुई: "+(error.message||"कृपया दोबारा प्रयास करें।");
   message.style.color="#a51f1f";
   message.style.display="block";
   submit.disabled=false;
