@@ -517,7 +517,21 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
    <p id="featuredServiceMsg" class="help" aria-live="polite"></p>
    <div id="featuredServiceList" style="display:grid;gap:9px"></div>
   </div>
-  <form id="publicServiceForm" class="admin-form" style="margin-top:14px">
+  
+<div class="admin-box" style="margin:18px 0;border:2px solid #a7d2ff;background:#f5faff">
+<h3>👋 Welcome Popup नियंत्रण</h3>
+<p class="muted">ग्राहकों को Popup में कौन-सी सेवाएँ और आपके लिखे संदेश दिखें, यहाँ तय करें।</p>
+<label style="display:flex;gap:9px;align-items:center;font-weight:800;margin:12px 0"><input id="welcomePopupEnabled" type="checkbox" checked style="width:19px;height:19px"> Welcome Popup ग्राहकों को दिखाएँ</label>
+<h4>📌 Popup में दिखाने वाली सेवाएँ चुनें</h4>
+<p class="muted">केवल Active और Coming Soon नहीं वाली सेवाएँ दिखाई देंगी।</p>
+<div id="welcomeServiceChoices" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><h4>✍️ अपने संदेश / घोषणाएँ</h4><p class="muted">नई सुविधा, जरूरी सूचना या ऑफर का संदेश जोड़ें।</p></div><button class="small-btn neutral-btn" id="addWelcomeMessage" type="button">＋ संदेश जोड़ें</button></div>
+<div id="welcomeMessageEditor" style="display:grid;gap:10px;margin:12px 0"></div>
+<button class="btn" id="saveWelcomePopupSettings" type="button">💾 Popup की सेटिंग सेव करें</button>
+<p id="welcomePopupAdminMsg" class="help" aria-live="polite"></p>
+</div>
+
+<form id="publicServiceForm" class="admin-form" style="margin-top:14px">
    <input id="publicServiceId" type="hidden">
    <div class="field"><label>सेवा का नाम</label><input id="publicServiceName" required maxlength="80" placeholder="जैसे PAN Card"></div>
    <div class="field"><label>श्रेणी</label><input id="publicServiceCategory" required maxlength="50" placeholder="जैसे पहचान"></div>
@@ -726,6 +740,8 @@ let customerRecords=[];
 let paymentHistoryRecords=[];
 let publicCatalogueItems=[];
 let featuredServiceIds=[];
+const WELCOME_SETTINGS_ID="__welcomePopupSettings";
+let welcomePopupMessages=[];
 
 function serviceDocId(name){
  return encodeURIComponent(name.trim());
@@ -949,7 +965,7 @@ async function loadPublicCatalogue(){
  const body=$('publicServiceRows');
  body.innerHTML='<tr><td colspan="6">लोड हो रहा है...</td></tr>';
  const snap=await getDocs(collection(db,'publicServices'));
- const items=snap.docs.map(d=>({id:d.id,...d.data()}))
+ const items=snap.docs.filter(d=>d.id!==WELCOME_SETTINGS_ID).map(d=>({id:d.id,...d.data()}))
   .sort((a,b)=>(Number(a.sortOrder)||9999)-(Number(b.sortOrder)||9999)||String(a.name||'').localeCompare(String(b.name||''),'hi'));
  publicCatalogueItems=items;
  featuredServiceIds=items.filter(x=>Number(x.featuredOrder)>0).sort((a,b)=>Number(a.featuredOrder)-Number(b.featuredOrder)).map(x=>x.id);
@@ -1055,7 +1071,8 @@ $('seedDefaultCatalogue').addEventListener('click',async()=>{
  $('seedDefaultCatalogue').disabled=true;
  try{
   const snap=await getDocs(collection(db,'publicServices'));
-  if(!snap.empty){
+  const existingServiceDocs=snap.docs.filter(d=>d.id!==WELCOME_SETTINGS_ID);
+  if(existingServiceDocs.length){
    $('catalogueMsg').textContent='सूची में पहले से सेवाएँ मौजूद हैं। मौजूदा रिकॉर्ड नहीं बदले गए।';
    return;
   }
@@ -1070,6 +1087,65 @@ $('seedDefaultCatalogue').addEventListener('click',async()=>{
  }catch(err){
   $('catalogueMsg').textContent='शुरुआती सूची नहीं जुड़ सकी: '+err.message;
  }finally{$('seedDefaultCatalogue').disabled=false;}
+});
+
+
+/* WELCOME POPUP SETTINGS */
+async function loadWelcomePopupSettingsAdmin(){
+ const snap=await getDoc(doc(db,'publicServices',WELCOME_SETTINGS_ID));
+ const data=snap.exists()?snap.data():null;
+ $('welcomePopupEnabled').checked=data?.enabled!==false;
+ window.__welcomeSelectedServiceIds=data&&Array.isArray(data.selectedServiceIds)
+  ?data.selectedServiceIds.filter(x=>typeof x==='string')
+  :publicCatalogueItems.filter(x=>x.active===true&&String(x.status||'').toLowerCase()!=='coming soon').map(x=>x.id);
+ welcomePopupMessages=Array.isArray(data?.messages)?data.messages.map(m=>({title:String(m.title||''),body:String(m.body||''),active:m.active!==false})):[];
+ renderWelcomePopupAdmin();
+}
+function renderWelcomePopupAdmin(){
+ const choices=$('welcomeServiceChoices'),selected=new Set(window.__welcomeSelectedServiceIds||[]);
+ choices.replaceChildren();
+ publicCatalogueItems.filter(x=>x.active===true&&String(x.status||'').trim().toLowerCase()!=='coming soon').forEach(item=>{
+  const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #d8e6f7;border-radius:9px;background:#fff;font-size:13px';
+  const input=document.createElement('input');input.type='checkbox';input.checked=selected.has(item.id);input.dataset.welcomeServiceId=item.id;input.style.cssText='width:18px;height:18px;flex:none';
+  const name=document.createElement('strong');name.textContent=(item.icon||'📌')+' '+(item.name||'सेवा');
+  label.append(input,name);choices.appendChild(label);
+ });
+ const editor=$('welcomeMessageEditor');editor.replaceChildren();
+ if(!welcomePopupMessages.length){const p=document.createElement('p');p.className='muted';p.textContent='अभी कोई संदेश नहीं है। “संदेश जोड़ें” दबाएँ।';editor.appendChild(p);}
+ welcomePopupMessages.forEach((m,i)=>{
+  const card=document.createElement('div');card.style.cssText='padding:12px;border:1px solid #d8e6f7;border-radius:10px;background:#fff;display:grid;gap:8px';
+  const top=document.createElement('div');top.style.cssText='display:flex;gap:8px;align-items:center';
+  const title=document.createElement('input');title.type='text';title.maxLength=90;title.placeholder='संदेश का शीर्षक';title.value=m.title;title.dataset.welcomeTitle=i;title.style.cssText='flex:1;min-width:0;padding:10px;border:1px solid #c8d9ee;border-radius:8px';
+  const del=document.createElement('button');del.type='button';del.className='small-btn reject-btn';del.textContent='हटाएँ';del.addEventListener('click',()=>{readWelcomeMessages();welcomePopupMessages.splice(i,1);renderWelcomePopupAdmin();});
+  top.append(title,del);
+  const body=document.createElement('textarea');body.rows=3;body.maxLength=700;body.placeholder='यहाँ अपना संदेश लिखें...';body.value=m.body;body.dataset.welcomeBody=i;body.style.cssText='width:100%;padding:10px;border:1px solid #c8d9ee;border-radius:8px';
+  const lab=document.createElement('label');lab.style.cssText='display:flex;align-items:center;gap:8px;font-size:13px';
+  const active=document.createElement('input');active.type='checkbox';active.checked=m.active!==false;active.dataset.welcomeActive=i;
+  lab.append(active,document.createTextNode('इस संदेश को ग्राहकों को दिखाएँ'));
+  card.append(top,body,lab);editor.appendChild(card);
+ });
+}
+function readWelcomeMessages(){
+ const editor=$('welcomeMessageEditor');
+ welcomePopupMessages=welcomePopupMessages.map((m,i)=>({
+  title:editor.querySelector('[data-welcome-title="'+i+'"]')?.value.trim()||'',
+  body:editor.querySelector('[data-welcome-body="'+i+'"]')?.value.trim()||'',
+  active:editor.querySelector('[data-welcome-active="'+i+'"]')?.checked!==false
+ }));
+}
+$('addWelcomeMessage').addEventListener('click',()=>{readWelcomeMessages();welcomePopupMessages.push({title:'',body:'',active:true});renderWelcomePopupAdmin();});
+$('saveWelcomePopupSettings').addEventListener('click',async()=>{
+ const btn=$('saveWelcomePopupSettings'),msg=$('welcomePopupAdminMsg');readWelcomeMessages();
+ const selectedServiceIds=Array.from($('welcomeServiceChoices').querySelectorAll('[data-welcome-service-id]:checked')).map(x=>x.dataset.welcomeServiceId);
+ const messages=welcomePopupMessages.filter(m=>m.title||m.body);
+ if(messages.some(m=>!m.title||!m.body)){msg.textContent='हर संदेश में शीर्षक और संदेश दोनों लिखें, या खाली संदेश हटा दें।';return;}
+ btn.disabled=true;msg.textContent='सेटिंग सेव हो रही है...';
+ try{
+  await setDoc(doc(db,'publicServices',WELCOME_SETTINGS_ID),{recordType:'welcomePopupSettings',enabled:$('welcomePopupEnabled').checked,selectedServiceIds,messages,updatedAt:serverTimestamp()});
+  window.__welcomeSelectedServiceIds=selectedServiceIds;
+  msg.textContent='✓ Popup की सेटिंग सेव हो गई।';
+ }catch(err){msg.textContent='सेटिंग सेव नहीं हुई: '+err.message;}
+ finally{btn.disabled=false;}
 });
 
 /* SAVE SERVICE CHARGE */
@@ -1818,6 +1894,7 @@ async function loadAll(){
  try{
   await loadCharges();
   await loadPublicCatalogue();
+  await loadWelcomePopupSettingsAdmin();
   await loadApplications();
   await loadPaymentHistory();
   renderStats();
