@@ -18,6 +18,30 @@
 @media print{.photo-frame{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.preview-wrap{position:static}}@media(max-width:520px){.fields,.choices{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:13px}.paper{padding:23px 18px;min-height:550px}.cv-head h1{font-size:22px}}
 @page{size:A4;margin:12mm}@media print{body{background:white}.top,.intro,.form-panel,.preview-head,.footer,.privacy{display:none!important}.wrap{max-width:none;margin:0;padding:0}.layout{display:block}.preview-wrap{position:static}.panel{border:0;box-shadow:none;padding:0}.paper{box-shadow:none;min-height:0;padding:0;width:100%;color:#111}.cv-head,.cv-section{break-inside:avoid}.cv-skills span{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* A4 resume layout and compact one-page typography */
+.paper{width:210mm;min-height:297mm;height:297mm;margin:0 auto;padding:15mm 16mm;box-shadow:0 4px 18px #183a6418;overflow:hidden;background:#fff}
+.cv-head{border-bottom:2px solid #222;padding:0 0 10px;margin:0 0 12px;min-height:48px}
+.cv-head h1{font-size:21px;color:#8b4b16;margin:0 0 5px;text-transform:none;letter-spacing:.2px}
+.cv-contact{font-size:9px;color:#74451f;font-weight:600;line-height:1.45}
+.cv-section{margin:10px 0 11px;break-inside:avoid}
+.cv-section h3{font-size:10px;color:#171717;letter-spacing:.25px;border:0;border-bottom:1px solid #b7b7b7;padding:0 0 4px;margin:0 0 6px}
+.cv-section p,.cv-section li{font-size:9px;line-height:1.35}
+.cv-section ul{padding-left:15px}
+.skills-table{border-collapse:collapse;width:78%;font-size:9px;table-layout:fixed}
+.skills-table th,.skills-table td{border:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.skills-table th{font-weight:700;background:#f6f6f6}
+.personal-grid{font-size:9px;gap:4px}
+.declaration{font-size:9px;line-height:1.4}
+.signrow{margin-top:18px;font-size:9px;font-weight:600}
+.signline{border:0;padding-top:0}
+.photo-frame{width:25mm;height:30mm}
+.selected-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.skill-chip{background:#eef4fb;border:1px solid #cbd8e7;border-radius:20px;padding:5px 9px;font-size:11px}
+[hidden]{display:none!important}
+@media(max-width:850px){.paper{width:100%;height:auto;min-height:0;padding:22px 18px}}
+@media print{.paper{width:210mm;height:297mm;min-height:297mm;padding:15mm 16mm;box-shadow:none;margin:0;overflow:hidden}.cv-section{break-inside:avoid}}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
@@ -31,8 +55,10 @@
 <div class="privacy">🔒 आपकी जानकारी इसी डिवाइस/ब्राउज़र में तैयार होती है। इसे हमारे सर्वर पर सेव नहीं किया जाता। PDF डाउनलोड करने के लिए नीचे बटन दबाएँ।</div>
 <div class="fields">
 <div class="field full"><label for="fullName">1. पूरा नाम *</label><input id="fullName" placeholder="अपना पूरा नाम लिखें"></div>
-<div class="field"><label for="email">2. Email ID</label><input id="email" type="email" placeholder="name@example.com"></div>
-<div class="field"><label for="mobile">3. Mobile Number</label><input id="mobile" type="tel" inputmode="numeric" placeholder="मोबाइल नंबर"></div>
+<div class="field"><label for="cityState">City, State</label><input id="cityState" placeholder="जैसे Maihar, Madhya Pradesh"></div>
+<div class="field"><label for="mobile">Mobile Number</label><input id="mobile" type="tel" inputmode="numeric" placeholder="मोबाइल नंबर"></div>
+<div class="field"><label for="email">Email ID</label><input id="email" type="email" placeholder="name@example.com"></div>
+<div class="field"><label for="linkedin">LinkedIn Profile (वैकल्पिक)</label><input id="linkedin" placeholder="linkedin.com/in/yourname"></div>
 </div>
 <div class="section-title">4. Career Objective</div>
 <div class="field"><label for="objective">अपनी पसंद का Career Objective चुनें</label><select id="objective"><option value="">-- विकल्प चुनें --</option><option>To work in a challenging environment where I can use my knowledge and skills for the growth of the organization.</option><option>To obtain a responsible position in a reputed organization and contribute through hard work, dedication and continuous learning.</option><option>Seeking an opportunity to improve my professional skills while contributing positively to the organization.</option><option>To build a successful career by applying my abilities, learning new skills and performing my duties sincerely.</option><option>To secure a position where I can utilize my education, computer knowledge and communication skills effectively.</option></select></div>
@@ -41,10 +67,13 @@
 <div class="section-title">6. Work Experience</div>
 <div id="experienceList"></div><button class="btn alt" type="button" id="addExperience">＋ अनुभव जोड़ें</button><p class="hint">यदि आप Fresher हैं तो Work Experience खाली छोड़ सकते हैं।</p>
 <div class="section-title">7. Skills</div>
-<div class="choices" id="skillChoices">
-<label class="choice"><input type="checkbox" value="Computer Fundamentals"> Computer Fundamentals</label><label class="choice"><input type="checkbox" value="MS Word"> MS Word</label><label class="choice"><input type="checkbox" value="MS Excel"> MS Excel</label><label class="choice"><input type="checkbox" value="MS PowerPoint"> MS PowerPoint</label><label class="choice"><input type="checkbox" value="Typing"> Typing</label><label class="choice"><input type="checkbox" value="Data Entry"> Data Entry</label><label class="choice"><input type="checkbox" value="Internet"> Internet</label><label class="choice"><input type="checkbox" value="Email Handling"> Email Handling</label><label class="choice"><input type="checkbox" value="HTML"> HTML</label><label class="choice"><input type="checkbox" value="CSS"> CSS</label><label class="choice"><input type="checkbox" value="Communication"> Communication</label><label class="choice"><input type="checkbox" value="Teamwork"> Teamwork</label>
+<div class="fields">
+<div class="field"><label for="skillType">Skill का प्रकार</label><select id="skillType"><option value="technical">Technical Skills</option><option value="soft">Soft Skills</option></select></div>
+<div class="field"><label for="skillSelect">Skill चुनें</label><select id="skillSelect"><option value="">-- Skill चुनें --</option></select></div>
 </div>
-<div class="field" style="margin-top:10px"><label for="customSkills">अपनी अन्य Skills लिखें (Comma से अलग करें)</label><textarea id="customSkills" placeholder="जैसे: Photoshop, Tally, Customer Service"></textarea></div>
+<div class="btns"><button class="btn alt" type="button" id="addSkill">＋ Skill जोड़ें</button></div>
+<div id="selectedSkills" class="selected-skills"><span class="hint">अभी कोई Skill नहीं जोड़ी गई है।</span></div>
+<div class="field" style="margin-top:10px"><label for="customSkills">अन्य Skills (Comma से अलग करें)</label><textarea id="customSkills" placeholder="जैसे: Photoshop, Tally, Customer Service"></textarea></div>
 <div class="section-title">8. Personal Information</div>
 <div class="fields">
 <div class="field full"><label for="father">Father's Name</label><input id="father" placeholder="पिता का पूरा नाम"></div>
@@ -54,7 +83,9 @@
 <div class="field"><label for="religion">Religion</label><select id="religion"><option value="">-- चुनें --</option><option>Hindu</option><option>Muslim</option><option>Christian</option><option>Sikh</option><option>Buddhist</option><option>Jain</option><option>Other</option><option>Prefer not to say</option></select></div>
 <div class="field full"><label for="address">Address</label><textarea id="address" placeholder="अपना पूरा पता लिखें"></textarea></div>
 </div>
-<div class="section-title">9. Declaration</div>
+<div class="section-title">9. Extracurricular Activities</div>
+<div class="field"><label for="activities">अन्य गतिविधियाँ / उपलब्धियाँ (वैकल्पिक)</label><textarea id="activities" placeholder="जैसे: College Clubs, Sports, Volunteering"></textarea></div>
+<div class="section-title">10. Declaration</div>
 <div class="field"><label for="declaration">अपनी पसंद का Declaration चुनें</label><select id="declaration"><option value="">-- विकल्प चुनें --</option><option>I hereby declare that the information given above is true and correct to the best of my knowledge and belief.</option><option>I solemnly declare that all the details provided in this resume are accurate and complete to the best of my knowledge.</option><option>I assure that the information furnished above is genuine and I take full responsibility for its accuracy.</option></select></div>
 <div class="section-title">10. Date & Signature</div>
 <div class="fields">
@@ -64,25 +95,17 @@
 <div class="section-title">Resume Photo (वैकल्पिक)</div>
 <div class="field"><label for="photoInput">पासपोर्ट-साइज़ फोटो चुनें</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp"><img id="photoPreview" alt="आपकी फोटो का Preview"></div><span class="hint">JPG या PNG फोटो चुनें। फोटो केवल उन डिज़ाइनों में दिखेगी जिनमें Photo Layout है। फोटो आपके डिवाइस पर ही प्रोसेस होगी।</span></div>
 <div class="section-title">Resume Design चुनें</div>
-<div class="choices">
-<label class="choice"><input type="radio" name="template" value="blue" checked> Blue Professional · बिना फोटो</label>
-<label class="choice"><input type="radio" name="template" value="modern"> Modern Teal · फोटो</label>
-<label class="choice"><input type="radio" name="template" value="classic"> Classic · बिना फोटो</label>
-<label class="choice"><input type="radio" name="template" value="executive"> Executive · फोटो</label>
-<label class="choice"><input type="radio" name="template" value="minimal"> Minimal · बिना फोटो</label>
-<label class="choice"><input type="radio" name="template" value="sidebar"> Sidebar · फोटो</label>
-<label class="choice"><input type="radio" name="template" value="elegant"> Elegant · फोटो</label>
-<label class="choice"><input type="radio" name="template" value="compact"> Compact · बिना फोटो</label>
-</div>
+<div class="field"><label for="templateSelect">डिज़ाइन</label><select id="templateSelect"><option value="blue">Blue Professional</option><option value="modern">Modern Teal · फोटो</option><option value="classic">Classic</option><option value="executive">Executive · फोटो</option><option value="minimal">Minimal</option><option value="sidebar">Sidebar · फोटो</option><option value="elegant">Elegant · फोटो</option><option value="compact">Compact</option></select></div>
 <div class="btns"><button class="btn green" id="download" type="button">⬇ PDF डाउनलोड करें</button><button class="btn alt" id="clear" type="button">फॉर्म साफ करें</button></div>
 </section>
 <section class="preview-wrap"><div class="preview-head"><h2>📄 Resume Preview</h2><span class="hint">Live Preview</span></div>
 <div class="panel"><article class="paper" id="paper">
-<div class="cv-head"><img class="photo-frame" id="p-photo" alt="Passport size photo"><h1 id="p-name">YOUR NAME</h1><div class="cv-contact" id="p-contact">Email · Mobile</div></div>
+<div class="cv-head"><img class="photo-frame" id="p-photo" alt="Passport size photo"><h1 id="p-name">YOUR FULL NAME</h1><div class="cv-contact" id="p-contact">City, State | Phone Number | Email Address | LinkedIn Profile</div></div>
 <section class="cv-section"><h3>Career Objective</h3><p id="p-objective" class="empty">चुना हुआ Career Objective यहाँ दिखेगा।</p></section>
 <section class="cv-section"><h3>Educational Qualification</h3><ul id="p-education"><li class="empty">शिक्षा की जानकारी यहाँ दिखेगी।</li></ul></section>
 <section class="cv-section"><h3>Work Experience</h3><ul id="p-experience"><li class="empty">अनुभव की जानकारी यहाँ दिखेगी।</li></ul></section>
-<section class="cv-section"><h3>Skills</h3><div class="cv-skills" id="p-skills"><span class="empty">चुनी हुई Skills यहाँ दिखेंगी।</span></div></section>
+<section class="cv-section"><h3>Skills</h3><table class="skills-table"><thead><tr><th>Technical Skills</th><th>Soft Skills</th></tr></thead><tbody id="p-skills"><tr><td class="empty">जोड़ी गई Skills यहाँ दिखेंगी।</td><td></td></tr></tbody></table></section>
+<section class="cv-section" id="activitySection" hidden><h3>Extracurricular Activities</h3><p id="p-activities"></p></section>
 <section class="cv-section"><h3>Personal Information</h3><div class="personal-grid" id="p-personal"></div></section>
 <section class="cv-section"><h3>Declaration</h3><p class="declaration" id="p-declaration">चुना हुआ Declaration यहाँ दिखेगा।</p></section>
 <div class="signrow"><div><div id="p-date">Date: __________</div></div><div class="signline" id="p-signature">Signature</div></div>
@@ -91,28 +114,34 @@
 </main>
 <script>
 const $=id=>document.getElementById(id), value=id=>$(id).value.trim();
+const skillOptions={technical:["Computer Fundamentals","MS Word","MS Excel","MS PowerPoint","Typing","Data Entry","Internet","Email Handling","HTML","CSS","JavaScript","Tally","Photoshop","Accounting","Programming"],soft:["Communication","Teamwork","Time Management","Problem Solving","Leadership","Adaptability","Customer Service","Critical Thinking"]};
+const chosenSkills={technical:[],soft:[]};
+function fillSkillOptions(){const type=value("skillType"),sel=$("skillSelect"),old=sel.value;sel.innerHTML="<option value=\"\">-- Skill चुनें --</option>";skillOptions[type].forEach(s=>{const o=document.createElement("option");o.value=s;o.textContent=s;sel.appendChild(o)});if(skillOptions[type].includes(old))sel.value=old}
+fillSkillOptions();$("skillType").addEventListener("change",fillSkillOptions);
+$("addSkill").onclick=()=>{const type=value("skillType"),skill=value("skillSelect");if(!skill){alert("पहले Dropdown से Skill चुनें।");return}if(!chosenSkills[type].includes(skill))chosenSkills[type].push(skill);$("skillSelect").value="";render()};
 function addEntry(container,fields,title){const n=$(container).children.length+1;const box=document.createElement('div');box.className='entry';box.innerHTML='<div class="entry-head"><span>'+title+' '+n+'</span><button type="button" class="btn red remove">हटाएँ</button></div><div class="fields">'+fields.map(f=>'<div class="field"><label>'+f.label+'</label><input data-key="'+f.key+'" placeholder="'+f.placeholder+'"></div>').join('')+'</div>';box.querySelector('.remove').onclick=()=>{box.remove();renumber(container,title);render()};box.querySelectorAll('input').forEach(x=>x.addEventListener('input',render));$(container).appendChild(box);render()}
 function renumber(container,title){[...$(container).children].forEach((e,i)=>e.querySelector('.entry-head span').textContent=title+' '+(i+1))}
 function entries(container){return [...$(container).children].map(e=>Object.values(Object.fromEntries([...e.querySelectorAll('input')].map(i=>[i.dataset.key,i.value.trim()]))).filter(Boolean).join(' | ')).filter(Boolean)}
 function setText(id,text,placeholder){const e=$(id);e.textContent=text||placeholder;e.classList.toggle('empty',!text)}
 function render(){
 setText('p-name',value('fullName'),'YOUR NAME');
-const contact=[value('email'),value('mobile')].filter(Boolean).join(' | ');setText('p-contact',contact,'Email · Mobile');
+const contact=[value("cityState"),value("mobile"),value("email"),value("linkedin")].filter(Boolean).join(" | ");setText("p-contact",contact,"City, State | Phone Number | Email Address");
 setText('p-objective',value('objective'),'चुना हुआ Career Objective यहाँ दिखेगा।');
 [['p-education','educationList','शिक्षा की जानकारी यहाँ दिखेगी।'],['p-experience','experienceList','अनुभव की जानकारी यहाँ दिखेगी।']].forEach(([id,container,empty])=>{const ul=$(id);ul.innerHTML='';const list=entries(container);if(list.length)list.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});else{const li=document.createElement('li');li.className='empty';li.textContent=empty;ul.appendChild(li)}});
-const skills=[...document.querySelectorAll('#skillChoices input:checked')].map(x=>x.value).concat(value('customSkills').split(',').map(x=>x.trim()).filter(Boolean));const sb=$('p-skills');sb.innerHTML='';if(skills.length)skills.forEach(s=>{const span=document.createElement('span');span.textContent=s;sb.appendChild(span)});else{const span=document.createElement('span');span.className='empty';span.textContent='चुनी हुई Skills यहाँ दिखेंगी।';sb.appendChild(span)}
+const custom=value("customSkills").split(",").map(x=>x.trim()).filter(Boolean);const allTech=[...chosenSkills.technical,...custom];const allSoft=[...chosenSkills.soft];const sb=$("p-skills");sb.innerHTML="";const rows=Math.max(allTech.length,allSoft.length,1);for(let i=0;i<rows;i++){const tr=document.createElement("tr");[allTech[i],allSoft[i]].forEach((s,j)=>{const td=document.createElement("td");td.textContent=s?(j===0?"• ":"• ")+s:(i===0&&!allTech.length&&!allSoft.length?"Skills जोड़ी नहीं गईं":"");if(!s&&i===0&&!allTech.length&&!allSoft.length)td.className="empty";tr.appendChild(td)});sb.appendChild(tr)}
+const acts=value("activities");$("activitySection").hidden=!acts;$("p-activities").textContent=acts;
 const personal=[["Father's Name",value('father')],['Marital Status',value('marital')],['Date of Birth',value('dob')],['Nationality',value('nationality')],['Religion',value('religion')],['Address',value('address')]].filter(x=>x[1]);const pg=$('p-personal');pg.innerHTML='';personal.forEach(([k,v])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=k+': ';d.appendChild(b);d.appendChild(document.createTextNode(v));pg.appendChild(d)});
 setText('p-declaration',value('declaration'),'चुना हुआ Declaration यहाँ दिखेगा।');setText('p-date',value('resumeDate')?'Date: '+value('resumeDate'):'','Date: __________');setText('p-signature',value('signature'),'Signature');
-const chosen=document.querySelector('input[name="template"]:checked').value;
+const chosen=value("templateSelect");
 $('paper').className='paper template-'+chosen+(['modern','executive','sidebar','elegant'].includes(chosen)&&$('p-photo').src?' has-photo':'');
 }
 $('addEducation').onclick=()=>addEntry('educationList',[{key:'qualification',label:'Degree / Diploma',placeholder:'जैसे B.A., DCA, 12th'},{key:'board',label:'Board / University',placeholder:'बोर्ड / यूनिवर्सिटी'},{key:'year',label:'Passing Year',placeholder:'जैसे 2025'},{key:'percentage',label:'Percentage',placeholder:'जैसे 75%'}],'Education');
 $('addExperience').onclick=()=>addEntry('experienceList',[{key:'project',label:'Project / Company',placeholder:'प्रोजेक्ट या कंपनी का नाम'},{key:'position',label:'Position',placeholder:'जैसे Computer Operator'},{key:'experience',label:'Experience',placeholder:'जैसे 1 Year'}],'Experience');
 let photoData='';
-const watch=['fullName','email','mobile','objective','customSkills','father','marital','dob','nationality','religion','address','declaration','resumeDate','signature'];watch.forEach(id=>$(id).addEventListener('input',render));watch.forEach(id=>$(id).addEventListener('change',render));document.querySelectorAll('#skillChoices input,input[name="template"]').forEach(x=>x.addEventListener('change',render));
+const watch=["fullName","cityState","email","mobile","linkedin","objective","customSkills","activities","father","marital","dob","nationality","religion","address","declaration","resumeDate","signature"];watch.forEach(id=>$(id).addEventListener("input",render));watch.forEach(id=>$(id).addEventListener("change",render));$("templateSelect").addEventListener("change",render);
 $('photoInput').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('कृपया JPG, PNG या WEBP फोटो चुनें।');e.target.value='';return}if(file.size>5*1024*1024){alert('फोटो का आकार 5 MB से कम रखें।');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{photoData=reader.result;$('photoPreview').src=photoData;$('photoPreview').style.display='block';$('p-photo').src=photoData;render()};reader.readAsDataURL(file)});
 $('download').onclick=async()=>{if(!value('fullName')){alert('कृपया अपना पूरा नाम दर्ज करें।');$('fullName').focus();return}render();const btn=$('download');btn.disabled=true;btn.textContent='PDF तैयार हो रही है...';try{if(typeof html2pdf==='undefined')throw new Error('PDF_LIBRARY');const opt={margin:[8,8,8,8],filename:'Resume-'+value('fullName').replace(/[^a-z0-9अ-ह]/gi,'-')+'.pdf',image:{type:'jpeg',quality:0.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}};await html2pdf().set(opt).from($('paper')).save()}catch(err){alert('सीधा PDF डाउनलोड नहीं हो पाया। अब Print विकल्प खुलेगा; वहाँ Save as PDF चुनें।');window.print()}finally{btn.disabled=false;btn.textContent='⬇ PDF डाउनलोड करें'}};
-$('clear').onclick=()=>{if(!confirm('क्या आप भरी हुई सभी जानकारी साफ करना चाहते हैं?'))return;watch.forEach(id=>$(id).value='');photoData='';$('photoInput').value='';$('photoPreview').removeAttribute('src');$('photoPreview').style.display='none';$('p-photo').removeAttribute('src');document.querySelectorAll('#skillChoices input').forEach(x=>x.checked=false);$('educationList').innerHTML='';$('experienceList').innerHTML='';document.querySelector('input[name="template"][value="blue"]').checked=true;render()};
-$('resumeDate').value=new Date().toISOString().slice(0,10);$('addEducation').click();render();
+$('clear').onclick=()=>{if(!confirm('क्या आप भरी हुई सभी जानकारी साफ करना चाहते हैं?'))return;watch.forEach(id=>$(id).value='');photoData='';$('photoInput').value='';$('photoPreview').removeAttribute('src');$('photoPreview').style.display='none';$('p-photo').removeAttribute('src');Object.keys(chosenSkills).forEach(k=>chosenSkills[k]=[]);$("skillType").value="technical";fillSkillOptions();$("skillSelect").value="";$("educationList").innerHTML="";$("experienceList").innerHTML="";$("templateSelect").value="blue";render()};
+$("resumeDate").value=new Date().toISOString().slice(0,10);render();
 </script>
 </body></html>
