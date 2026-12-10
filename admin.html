@@ -708,7 +708,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
-import { DEFAULT_PUBLIC_SERVICES, APPLICATION_SERVICE_NAMES } from './assets/service-catalogue.js';
+import { DEFAULT_PUBLIC_SERVICES, APPLICATION_SERVICE_NAMES } from './assets/service-catalogue.js?v=welcome-admin-20261210';
 
 import {
  getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
@@ -1141,7 +1141,7 @@ $('saveWelcomePopupSettings').addEventListener('click',async()=>{
  if(messages.some(m=>!m.title||!m.body)){msg.textContent='हर संदेश में शीर्षक और संदेश दोनों लिखें, या खाली संदेश हटा दें।';return;}
  btn.disabled=true;msg.textContent='सेटिंग सेव हो रही है...';
  try{
-  await setDoc(doc(db,'publicServices',WELCOME_SETTINGS_ID),{recordType:'welcomePopupSettings',enabled:$('welcomePopupEnabled').checked,selectedServiceIds,messages,updatedAt:serverTimestamp()});
+  await setDoc(doc(db,'publicServices',WELCOME_SETTINGS_ID),{recordType:'welcomePopupSettings',active:true,enabled:$('welcomePopupEnabled').checked,selectedServiceIds,messages,updatedAt:serverTimestamp()});
   window.__welcomeSelectedServiceIds=selectedServiceIds;
   msg.textContent='✓ Popup की सेटिंग सेव हो गई।';
  }catch(err){msg.textContent='सेटिंग सेव नहीं हुई: '+err.message;}
