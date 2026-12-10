@@ -43,6 +43,43 @@
 @media(max-width:850px){.paper{width:100%;height:auto;min-height:0;padding:22px 18px}}
 @media print{.paper{width:210mm;height:297mm;min-height:297mm;padding:15mm 16mm;box-shadow:none;margin:0;overflow:hidden}.cv-section{break-inside:avoid}}
 
+
+/* Uploaded sample-inspired formal A4 resume layout shared by all themes */
+.paper{width:210mm;min-height:297mm;height:auto;margin:0 auto;padding:12mm 12mm;box-shadow:0 4px 18px #183a6418;overflow:visible;background:#fff;border:1px solid #c8c8c8;color:#111}
+.cv-head{border:0;padding:0 0 10px;margin:0 0 12px;min-height:0;display:block}
+.cv-head h1{font-size:21px;color:#111;margin:0 0 14px;text-transform:uppercase;letter-spacing:.3px;text-align:center}
+.cv-contact{font-size:10px;color:#111;font-weight:400;line-height:1.9;display:grid;grid-template-columns:125px 15px 1fr;max-width:470px}
+.cv-section{margin:11px 0 12px;break-inside:avoid}
+.cv-section h3{font-size:10px;color:#111;letter-spacing:0;text-transform:uppercase;background:#ededed;border:0;padding:7px 9px;margin:0 0 8px}
+.cv-section p,.cv-section li{font-size:9.5px;line-height:1.45;color:#111}
+.education-table{width:100%;border-collapse:collapse;table-layout:auto;font-size:9px}
+.education-table th,.education-table td{border:1px solid #aaa;padding:6px 5px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
+.education-table th{background:#f4f4f4;font-weight:700}
+#p-experience .experience-entry{margin:3px 0 7px;break-inside:avoid}
+.detail-row{display:grid;grid-template-columns:125px 15px 1fr;font-size:9.5px;line-height:1.7}
+.detail-row span{grid-column:3}
+#p-skills{margin:0;padding-left:17px}
+#p-skills li{margin:2px 0}
+.personal-grid{display:grid;grid-template-columns:125px 15px 1fr;gap:2px 0;font-size:9.5px;line-height:1.7}
+.personal-grid>div{display:contents}
+.personal-grid b{font-weight:700;color:#111}
+.declaration{font-size:9.5px;line-height:1.5;font-style:italic}
+.signrow{margin-top:25px;font-size:9.5px;font-weight:400}
+.signline{border:0;padding-top:0;text-align:right;min-width:125px}
+.template-modern .cv-section h3{background:#e4f3f1;color:#115e59;border-left:4px solid #0f766e}
+.template-classic .cv-section h3{background:#ededed;color:#111}
+.template-executive .cv-head,.template-sidebar .cv-head{background:transparent;color:#111;padding:0;border-radius:0}
+.template-executive .cv-head h1,.template-sidebar .cv-head h1{color:#111}
+.template-executive .cv-contact,.template-sidebar .cv-contact{color:#111}
+.template-sidebar .cv-section h3{background:#e8f2f2;color:#0f766e}
+.template-minimal .cv-section h3{background:#f4f4f4;color:#111;border-bottom:1px solid #ddd}
+.template-elegant .cv-head{background:transparent;border:0}
+.template-elegant .cv-head h1{color:#78350f;text-align:center}
+.template-elegant .cv-section h3{background:#f7f0e7;color:#78350f}
+.template-compact .cv-section h3{background:#ededed}
+.photo-frame{float:right;width:25mm;height:30mm;object-fit:cover;border:1px solid #999;border-radius:0;margin:0 0 8px 12px}
+@media(max-width:850px){.paper{width:100%;height:auto;min-height:0;padding:22px 18px}.cv-contact{grid-template-columns:110px 12px 1fr}}
+@media print{.paper{width:210mm;min-height:297mm;height:auto;padding:12mm 12mm;box-shadow:none;margin:0;overflow:visible;border:1px solid #c8c8c8}.cv-section{break-inside:avoid}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
@@ -103,9 +140,9 @@
 <div class="panel"><article class="paper" id="paper">
 <div class="cv-head"><img class="photo-frame" id="p-photo" alt="Passport size photo"><h1 id="p-name">YOUR FULL NAME</h1><div class="cv-contact" id="p-contact">City, State | Phone Number | Email Address | LinkedIn Profile</div></div>
 <section class="cv-section"><h3>Career Objective</h3><p id="p-objective" class="empty">चुना हुआ Career Objective यहाँ दिखेगा।</p></section>
-<section class="cv-section"><h3>Educational Qualification</h3><ul id="p-education"><li class="empty">शिक्षा की जानकारी यहाँ दिखेगी।</li></ul></section>
-<section class="cv-section"><h3>Work Experience</h3><ul id="p-experience"><li class="empty">अनुभव की जानकारी यहाँ दिखेगी।</li></ul></section>
-<section class="cv-section"><h3>Skills</h3><table class="skills-table"><thead><tr><th>Technical Skills</th><th>Soft Skills</th></tr></thead><tbody id="p-skills"><tr><td class="empty">जोड़ी गई Skills यहाँ दिखेंगी।</td><td></td></tr></tbody></table></section>
+<section class="cv-section"><h3>Education Qualification</h3><table class="education-table"><thead><tr><th>Sr.No</th><th>Degree/Diploma</th><th>Board/University</th><th>Year</th><th>Percentage</th></tr></thead><tbody id="p-education"><tr><td colspan="5" class="empty">शिक्षा की जानकारी यहाँ दिखेगी।</td></tr></tbody></table></section>
+<section class="cv-section"><h3>Work Experience</h3><div id="p-experience"><p class="empty">अनुभव की जानकारी यहाँ दिखेगी।</p></div></section>
+<section class="cv-section"><h3>Skills</h3><ul id="p-skills"><li class="empty">जोड़ी गई Skills यहाँ दिखेंगी।</li></ul></section>
 <section class="cv-section" id="activitySection" hidden><h3>Extracurricular Activities</h3><p id="p-activities"></p></section>
 <section class="cv-section"><h3>Personal Information</h3><div class="personal-grid" id="p-personal"></div></section>
 <section class="cv-section"><h3>Declaration</h3><p class="declaration" id="p-declaration">चुना हुआ Declaration यहाँ दिखेगा।</p></section>
@@ -136,14 +173,14 @@ function addEntry(container,fields,title){
  $(container).appendChild(box);render();
 }
 function renumber(container,title){[...$(container).children].forEach((e,i)=>e.querySelector('.entry-head span').textContent=title+' '+(i+1))}
-function entries(container){return [...$(container).children].filter(e=>e.dataset.saved==='true').map(e=>Object.values(Object.fromEntries([...e.querySelectorAll('input')].map(i=>[i.dataset.key,i.value.trim()]))).filter(Boolean).join(' | ')).filter(Boolean)}
+function entries(container){return [...$(container).children].filter(e=>e.dataset.saved==='true').map(e=>Object.fromEntries([...e.querySelectorAll('input')].map(i=>[i.dataset.key,i.value.trim()])))}
 function setText(id,text,placeholder){const e=$(id);e.textContent=text||placeholder;e.classList.toggle('empty',!text)}
 function render(){
 setText('p-name',value('fullName'),'YOUR NAME');
-const contact=[value("cityState"),value("mobile"),value("email"),value("linkedin")].filter(Boolean).join(" | ");setText("p-contact",contact,"City, State | Phone Number | Email Address");
+const contactItems=[["LOCATION",value("cityState")],["CONTACT NO.",value("mobile")],["EMAIL",value("email")],["LINKEDIN",value("linkedin")]].filter(x=>x[1]);const contact=$("p-contact");contact.innerHTML="";if(contactItems.length){contactItems.forEach(([k,v])=>{const label=document.createElement("b");label.textContent=k;const colon=document.createElement("span");colon.textContent=":";const val=document.createElement("span");val.textContent=v;contact.append(label,colon,val)})}else{contact.textContent="City, State | Phone Number | Email Address"}
 setText('p-objective',value('objective'),'चुना हुआ Career Objective यहाँ दिखेगा।');
-[['p-education','educationList','शिक्षा की जानकारी यहाँ दिखेगी।'],['p-experience','experienceList','अनुभव की जानकारी यहाँ दिखेगी।']].forEach(([id,container,empty])=>{const ul=$(id);ul.innerHTML='';const list=entries(container);if(list.length)list.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});else{const li=document.createElement('li');li.className='empty';li.textContent=empty;ul.appendChild(li)}});
-const custom=value("customSkills").split(",").map(x=>x.trim()).filter(Boolean);const allTech=[...chosenSkills.technical,...custom];const allSoft=[...chosenSkills.soft];const sb=$("p-skills");sb.innerHTML="";const rows=Math.max(allTech.length,allSoft.length,1);for(let i=0;i<rows;i++){const tr=document.createElement("tr");[allTech[i],allSoft[i]].forEach((s,j)=>{const td=document.createElement("td");td.textContent=s?(j===0?"• ":"• ")+s:(i===0&&!allTech.length&&!allSoft.length?"Skills जोड़ी नहीं गईं":"");if(!s&&i===0&&!allTech.length&&!allSoft.length)td.className="empty";tr.appendChild(td)});sb.appendChild(tr)}
+const education=entries('educationList');const eduBody=$('p-education');eduBody.innerHTML='';if(education.length){education.forEach((e,i)=>{const tr=document.createElement('tr');[i+1,e.qualification,e.board,e.year,e.percentage].forEach(v=>{const td=document.createElement('td');td.textContent=v||'—';tr.appendChild(td)});eduBody.appendChild(tr)})}else{const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=5;td.className='empty';td.textContent='शिक्षा की जानकारी यहाँ दिखेगी।';tr.appendChild(td);eduBody.appendChild(tr)}const experiences=entries('experienceList');const expBox=$('p-experience');expBox.innerHTML='';if(experiences.length){experiences.forEach(e=>{const block=document.createElement('div');block.className='experience-entry';[['Project / Company',e.project],['Position',e.position],['Experience',e.experience]].filter(x=>x[1]).forEach(([k,v])=>{const row=document.createElement('div');row.className='detail-row';const b=document.createElement('b');b.textContent=k;const span=document.createElement('span');span.textContent=v;row.append(b,span);block.appendChild(row)});expBox.appendChild(block)})}else{const p=document.createElement('p');p.className='empty';p.textContent='अनुभव की जानकारी यहाँ दिखेगी।';expBox.appendChild(p)}
+const custom=value("customSkills").split(",").map(x=>x.trim()).filter(Boolean);const allSkills=[...new Set([...chosenSkills.technical,...chosenSkills.soft,...custom])];const sb=$("p-skills");sb.innerHTML="";if(allSkills.length){allSkills.forEach(skill=>{const li=document.createElement("li");li.textContent=skill;sb.appendChild(li)})}else{const li=document.createElement("li");li.className="empty";li.textContent="Skills जोड़ी नहीं गईं";sb.appendChild(li)}
 const acts=value("activities");$("activitySection").hidden=!acts;$("p-activities").textContent=acts;
 const personal=[["Father's Name",value('father')],['Marital Status',value('marital')],['Date of Birth',value('dob')],['Nationality',value('nationality')],['Religion',value('religion')],['Address',value('address')]].filter(x=>x[1]);const pg=$('p-personal');pg.innerHTML='';personal.forEach(([k,v])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=k+': ';d.appendChild(b);d.appendChild(document.createTextNode(v));pg.appendChild(d)});
 setText('p-declaration',value('declaration'),'चुना हुआ Declaration यहाँ दिखेगा।');setText('p-date',value('resumeDate')?'Date: '+value('resumeDate'):'','Date: __________');setText('p-signature',value('signature'),'Signature');
