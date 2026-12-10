@@ -82,6 +82,7 @@ export async function loadActivePublicServices() {
   const db = getFirestore(app);
   const snap = await getDocs(query(collection(db, "publicServices"), where("active", "==", true)));
   return snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    .filter(item => item.id !== "__welcomePopupSettings")
     .sort((a,b) => (Number(a.sortOrder)||9999)-(Number(b.sortOrder)||9999));
 }
 
