@@ -193,10 +193,10 @@ $('download').onclick=async()=>{
  render();
  const btn=$('download'),source=$('paper');
  btn.disabled=true;
- btn.textContent='उच्च गुणवत्ता वाली PDF तैयार हो रही है...';
+ btn.textContent='PDF तैयार हो रही है...';
  const oldStyle=source.getAttribute('style');
  try{
-   if(typeof window.html2canvas!=='function'||!window.jspdf||typeof window.jspdf.jsPDF!=='function')throw new Error('PDF_LIBRARY');
+   if(typeof html2pdf!=='function')throw new Error('PDF_LIBRARY_NOT_LOADED');
    source.style.width='794px';
    source.style.minHeight='1123px';
    source.style.height='auto';
@@ -208,25 +208,24 @@ $('download').onclick=async()=>{
    source.style.boxShadow='none';
    source.style.background='#ffffff';
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   const canvas=await window.html2canvas(source,{scale:3,useCORS:true,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0});
-   if(!canvas.width||!canvas.height)throw new Error('EMPTY_CANVAS');
-   const pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
-   const pageW=210,pageH=297,margin=8;
-   const scale=Math.min((pageW-2*margin)/canvas.width,(pageH-2*margin)/canvas.height);
-   const imgW=canvas.width*scale,imgH=canvas.height*scale;
-   const x=(pageW-imgW)/2,y=(pageH-imgH)/2;
-   pdf.addImage(canvas.toDataURL('image/png'),'PNG',x,y,imgW,imgH,undefined,'FAST');
-   const fileName='Resume-'+value('fullName').replace(/[^a-z0-9अ-ह]/gi,'-')+'.pdf';
-   pdf.save(fileName);
+   const options={
+     margin:0,
+     filename:'Resume-'+value('fullName').replace(/[^a-z0-9अ-ह]/gi,'-')+'.pdf',
+     image:{type:'png',quality:1},
+     html2canvas:{scale:3,useCORS:true,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0},
+     jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
+     pagebreak:{mode:[]}
+   };
+   await html2pdf().set(options).from(source).save();
  }catch(err){
    alert('PDF डाउनलोड में समस्या आई। कृपया दोबारा प्रयास करें।');
-   console.error(err);
+   console.error('Resume PDF error:',err);
  }finally{
    if(oldStyle===null)source.removeAttribute('style');else source.setAttribute('style',oldStyle);
    btn.disabled=false;
    btn.textContent='⬇ PDF डाउनलोड करें';
  }
-}
+};
 $('clear').onclick=()=>{if(!confirm('क्या आप भरी हुई सभी जानकारी साफ करना चाहते हैं?'))return;watch.forEach(id=>$(id).value='');photoData='';$('photoInput').value='';$('photoPreview').removeAttribute('src');$('photoPreview').style.display='none';$('p-photo').removeAttribute('src');Object.keys(chosenSkills).forEach(k=>chosenSkills[k]=[]);$("skillType").value="technical";fillSkillOptions();$("skillSelect").value="";$("educationList").innerHTML="";$("experienceList").innerHTML="";$("templateSelect").value="blue";render()};
 $("resumeDate").value=new Date().toISOString().slice(0,10);render();
 </script>
