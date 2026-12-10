@@ -65,7 +65,8 @@ const rows = [
 ["📝","Online Form","अन्य","सरकारी एवं निजी ऑनलाइन फॉर्म","Manual"],
 ["🖨️","Print / Scan / PDF","अन्य","प्रिंट, स्कैन और PDF सेवाएँ","Manual"],
 ["📨","RTI / जनसुनवाई","अन्य","आवेदन एवं शिकायत दर्ज करने में सहायता","Manual"],
-["📄","Photo & PDF Tools","अन्य","JPG to PDF और PDF to JPG कन्वर्जन टूल","Automatic","photo-pdf.html"]
+["📄","Photo & PDF Tools","अन्य","JPG to PDF और PDF to JPG कन्वर्जन टूल","Automatic","photo-pdf.html"],
+["📝","Resume Maker","शिक्षा","अपना Professional Resume बनाएँ और PDF डाउनलोड करें","Automatic","resume-maker.html"]
 ];
 
 export const DEFAULT_PUBLIC_SERVICES = rows.map((r, i) => ({
