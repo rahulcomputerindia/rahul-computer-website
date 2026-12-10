@@ -93,7 +93,7 @@
 const $=id=>document.getElementById(id), value=id=>$(id).value.trim();
 function addEntry(container,fields,title){const n=$(container).children.length+1;const box=document.createElement('div');box.className='entry';box.innerHTML='<div class="entry-head"><span>'+title+' '+n+'</span><button type="button" class="btn red remove">हटाएँ</button></div><div class="fields">'+fields.map(f=>'<div class="field"><label>'+f.label+'</label><input data-key="'+f.key+'" placeholder="'+f.placeholder+'"></div>').join('')+'</div>';box.querySelector('.remove').onclick=()=>{box.remove();renumber(container,title);render()};box.querySelectorAll('input').forEach(x=>x.addEventListener('input',render));$(container).appendChild(box);render()}
 function renumber(container,title){[...$(container).children].forEach((e,i)=>e.querySelector('.entry-head span').textContent=title+' '+(i+1))}
-function entries(container){return [...$(container).children].map(e=>Object.fromEntries([...e.querySelectorAll('input')].map(i=>[i.dataset.key,i.value.trim()])).values()).map(a=>[...a].filter(Boolean).join(' | ')).filter(Boolean)}
+function entries(container){return [...$(container).children].map(e=>Object.values(Object.fromEntries([...e.querySelectorAll('input')].map(i=>[i.dataset.key,i.value.trim()]))).filter(Boolean).join(' | ')).filter(Boolean)}
 function setText(id,text,placeholder){const e=$(id);e.textContent=text||placeholder;e.classList.toggle('empty',!text)}
 function render(){
 setText('p-name',value('fullName'),'YOUR NAME');
