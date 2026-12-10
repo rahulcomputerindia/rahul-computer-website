@@ -187,7 +187,7 @@ async function saveFirebaseApplication(kind){
  const details=JSON.stringify({formType:kind,fields:dataFields});
  const appRef=doc(collection(db,'applications'));
  const batch=writeBatch(db);
- batch.set(appRef,{customerName:name||'ग्राहक',mobile,village:value(isChange?'village':'city'),service:'PAN Card',details,trackingId:id,status:'Pending',createdAt:serverTimestamp(),ownerUid:auth.currentUser.uid,customerEmail:auth.currentUser.email||'',documentDeliveryMethod:'WhatsApp',requiredDocuments:packed,documentSubmissionStatus:'WhatsApp पर दस्तावेज़ भेजने की प्रतीक्षा'});
+ batch.set(appRef,{customerName:name||'ग्राहक',mobile,village:value(isChange?'village':'city'),service:'PAN Card',details,trackingId:id,status:'Pending',createdAt:serverTimestamp(),ownerUid:auth.currentUser.uid,customerEmail:auth.currentUser.email||'',documentDeliveryMethod:'WhatsApp',requiredDocuments:packed,documentSubmissionStatus:'ग्राहक द्वारा WhatsApp पर भेजना बाकी'});
  batch.set(doc(db,'trackingOwners',id),{ownerUid:auth.currentUser.uid,createdAt:serverTimestamp()});
  batch.set(doc(db,'tracking',id),{trackingId:id,status:'Pending',service:'PAN Card',createdAt:serverTimestamp()});
  await batch.commit();
