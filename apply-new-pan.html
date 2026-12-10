@@ -88,65 +88,37 @@ const p=[v('pfirst'),v('pmiddle'),v('plast')].filter(Boolean).join(' ');
 document.getElementById('review').innerHTML='आवेदक: '+safeText([v('first'),v('middle'),v('last')].filter(Boolean).join(' '))+'<br>Parent: '+safeText(v('parent')+' '+p)+'<br>दस्तावेज़: '+safeText(selectedDocumentNames().join(', '))+'<br>मोबाइल: '+safeText(v('mobile'))+'<br>Email: '+safeText(v('email'))+'<br>राज्य: '+safeText(v('state'))+'<br>Village: '+safeText(v('city'))+'<br>City / Tehsil: '+safeText(v('tehsil'))+'<br>जिला: '+safeText(v('district'))+'<br>PIN: '+safeText(v('pin'));
 show(1);
 document.getElementById('saveStep').scrollIntoView({behavior:'smooth'});
-}let panApplicationId='',documentsReady=false;function safeText(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}function savePanApplication(){alert('आवेदन सेव करने के लिए Live Firebase कनेक्शन जरूरी है। कृपया पेज Refresh करें और फिर प्रयास करें।')}function buildUploadFields(){const box=document.getElementById('uploadFields');box.innerHTML='';selectedDocumentNames().forEach((name,i)=>{const wrap=document.createElement('div');wrap.className='doc-upload';const label=document.createElement('label');label.textContent=name+' की फाइल *';const input=document.createElement('input');input.type='file';input.accept='.pdf,.jpg,.jpeg,.png';input.dataset.doc=name;input.required=true;wrap.append(label,input);box.append(wrap)});[['नई Photo','newPanPhoto'],['नया Signature','newPanSignature']].forEach(([name,id])=>{const wrap=document.createElement('div');wrap.className='doc-upload';const label=document.createElement('label');label.htmlFor=id;label.textContent=name+' * (अनिवार्य)';const note=document.createElement('div');note.className='hint';note.textContent='केवल JPG, JPEG या PNG इमेज, अधिकतम 10 MB';const input=document.createElement('input');input.type='file';input.id=id;input.accept='image/jpeg,image/png,.jpg,.jpeg,.png';input.required=true;input.dataset.doc=name;wrap.append(label,note,input);box.append(wrap)})}function whatsappFallback(){const box=document.getElementById('whatsappShareStatus');box.textContent='इस फोन/ब्राउज़र में फाइल अटैच करके शेयर करने की सुविधा उपलब्ध नहीं है। कोई दस्तावेज़ WhatsApp पर नहीं भेजा गया। कृपया इस पेज को Android Chrome में खोलकर फिर कोशिश करें; यदि फिर भी शेयर विकल्प न आए, तो WhatsApp में फाइलें अलग से Attach करनी होंगी।';}function zipCrc32(bytes){
- let crc=0xffffffff;
- for(let i=0;i<bytes.length;i++){crc^=bytes[i];for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
- return (crc^0xffffffff)>>>0;
-}
-function zipDosDateTime(date){
- const year=Math.max(1980,date.getFullYear());
- return {time:(date.getHours()<<11)|(date.getMinutes()<<5)|Math.floor(date.getSeconds()/2),date:((year-1980)<<9)|((date.getMonth()+1)<<5)|date.getDate()};
-}
-async function makeDocumentsZip(files){
- const encoder=new TextEncoder(),localParts=[],centralParts=[];
- let offset=0;
- const stamp=zipDosDateTime(new Date());
- for(const file of files){
-  const name=encoder.encode(file.name||'document'),data=new Uint8Array(await file.arrayBuffer()),crc=zipCrc32(data);
-  const local=new Uint8Array(30+name.length),lv=new DataView(local.buffer);
-  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);
-  lv.setUint16(10,stamp.time,true);lv.setUint16(12,stamp.date,true);lv.setUint32(14,crc,true);
-  lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);
-  local.set(name,30);localParts.push(local,data);
-  const central=new Uint8Array(46+name.length),cv=new DataView(central.buffer);
-  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);
-  cv.setUint16(12,stamp.time,true);cv.setUint16(14,stamp.date,true);cv.setUint32(16,crc,true);
-  cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);
-  cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint32(36,0,true);cv.setUint32(40,offset,true);
-  central.set(name,46);centralParts.push(central);offset+=local.length+data.length;
- }
- const centralSize=centralParts.reduce((n,p)=>n+p.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);
- ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);
- ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);
- ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
- return new Blob([...localParts,...centralParts,end],{type:'application/zip'});
-}
-async function shareDocumentsToWhatsApp(){
+}let panApplicationId='',documentsReady=false;function safeText(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}function savePanApplication(){alert('आवेदन सेव करने के लिए Live Firebase कनेक्शन जरूरी है। कृपया पेज Refresh करें और फिर प्रयास करें।')}function buildUploadFields(){const box=document.getElementById('uploadFields');box.innerHTML='';selectedDocumentNames().forEach((name,i)=>{const wrap=document.createElement('div');wrap.className='doc-upload';const label=document.createElement('label');label.textContent=name+' की फाइल *';const input=document.createElement('input');input.type='file';input.accept='.pdf,.jpg,.jpeg,.png';input.dataset.doc=name;input.required=true;wrap.append(label,input);box.append(wrap)});[['नई Photo','newPanPhoto'],['नया Signature','newPanSignature']].forEach(([name,id])=>{const wrap=document.createElement('div');wrap.className='doc-upload';const label=document.createElement('label');label.htmlFor=id;label.textContent=name+' * (अनिवार्य)';const note=document.createElement('div');note.className='hint';note.textContent='केवल JPG, JPEG या PNG इमेज, अधिकतम 10 MB';const input=document.createElement('input');input.type='file';input.id=id;input.accept='image/jpeg,image/png,.jpg,.jpeg,.png';input.required=true;input.dataset.doc=name;wrap.append(label,note,input);box.append(wrap)})}function whatsappFallback(){const box=document.getElementById('whatsappShareStatus');box.textContent='इस फोन/ब्राउज़र में फाइल अटैच करके शेयर करने की सुविधा उपलब्ध नहीं है। कोई दस्तावेज़ WhatsApp पर नहीं भेजा गया। कृपया इस पेज को Android Chrome में खोलकर फिर कोशिश करें; यदि फिर भी शेयर विकल्प न आए, तो WhatsApp में फाइलें अलग से Attach करनी होंगी।';}function shareDocumentsToWhatsApp(){
  const box=document.getElementById('whatsappShareStatus');
  const inputs=[...document.querySelectorAll('#uploadFields input[type=file]')];
  if(!panApplicationId){alert('पहले Application ID बनाएं।');return}
  if(!inputs.length){alert('शेयर करने के लिए दस्तावेज़ नहीं मिले।');return}
  if(inputs.some(x=>!x.files||!x.files.length)){alert('पहले सभी अनिवार्य दस्तावेज़, Photo और Signature की फाइल चुनें।');return}
  for(const input of inputs){
-  const f=input.files[0],isImage=input.id==='newPanPhoto'||input.id==='newPanSignature',
-   extOK=isImage?/\.(jpe?g|png)$/i.test(f.name):/\.(pdf|jpe?g|png)$/i.test(f.name),
-   mimeOK=!f.type||(isImage?['image/jpeg','image/png'].includes(f.type.toLowerCase()):['application/pdf','image/jpeg','image/png'].includes(f.type.toLowerCase()));
+  const f=input.files[0],isImage=input.id==='newPanPhoto'||input.id==='newPanSignature';
+  const extOK=isImage?/\\.(jpe?g|png)$/i.test(f.name):/\\.(pdf|jpe?g|png)$/i.test(f.name);
+  const mimeOK=!f.type||(isImage?['image/jpeg','image/png'].includes(f.type.toLowerCase()):['application/pdf','image/jpeg','image/png'].includes(f.type.toLowerCase()));
   if(!extOK||!mimeOK){alert(isImage?'Photo और Signature के लिए केवल JPG, JPEG या PNG फाइल स्वीकार है।':'केवल PDF, JPG, JPEG या PNG फाइल स्वीकार है।');input.focus();return}
   if(f.size>10*1024*1024){alert('हर फाइल अधिकतम 10 MB हो सकती है।');input.focus();return}
  }
- if(!navigator.share||!navigator.canShare){box.textContent='यह ब्राउज़र फाइल शेयरिंग सपोर्ट नहीं करता। Android Chrome में खोलें।';return}
+ if(!navigator.share||!navigator.canShare){box.textContent='इस ब्राउज़र में कई फाइलें और संदेश एक साथ शेयर करने की सुविधा उपलब्ध नहीं है। कृपया Android Chrome में खोलें।';return}
+ const originals=inputs.map(x=>x.files[0]);
+ const shareData={
+  files:originals,
+  text:'RAHUL COMPUTER’S - Apply New PAN Application ID: '+panApplicationId+' | कृपया संलग्न दस्तावेज़, Photo और Signature प्राप्त करें।',
+  title:'RAHUL COMPUTER’S PAN Documents'
+ };
+ if(!navigator.canShare({files:originals})){box.textContent='यह डिवाइस एक साथ कई फाइलें शेयर नहीं कर पा रहा। कोई फाइल नहीं भेजी गई।';return}
  try{
-  box.textContent='सभी चुनी हुई फाइलों की ZIP तैयार की जा रही है…';
-  const originals=inputs.map(x=>x.files[0]);
-  const zipBlob=await makeDocumentsZip(originals);
-  const zipFile=new File([zipBlob],'RAHUL-COMPUTERS-PAN-'+panApplicationId+'.zip',{type:'application/zip',lastModified:Date.now()});
-  const shareData={files:[zipFile],text:'RAHUL COMPUTER’S - Apply New PAN Application ID: '+panApplicationId+' | कृपया संलग्न Identity Proof, DOB Proof, Address Proof, Photo और Signature प्राप्त करें।',title:'RAHUL COMPUTER’S PAN Documents'};
-  if(!navigator.canShare(shareData)){box.textContent='यह Chrome ZIP फाइल और संदेश एक साथ शेयर नहीं कर पा रहा। कोई फाइल नहीं भेजी गई।';return}
-  await navigator.share(shareData);
-  box.textContent='ZIP शेयर विंडो खुल गई। WhatsApp चुनें और भेजने से पहले ZIP तथा Application ID वाला संदेश जाँचें। ZIP के अंदर सभी '+originals.length+' मूल फाइलें हैं।';
+  box.textContent='शेयर विकल्प खुल रहा है… WhatsApp चुनें।';
+  navigator.share(shareData).then(()=>{
+   box.textContent='शेयर अनुरोध पूरा हुआ। WhatsApp में भेजने से पहले सभी फाइलें और Application ID वाला संदेश जाँचें।';
+  }).catch(e=>{
+   if(e&&e.name==='AbortError'){box.textContent='शेयर रद्द किया गया। कोई दस्तावेज़ नहीं भेजा गया।';return}
+   box.textContent='दस्तावेज़ शेयर नहीं हो सके: '+(e&&e.message?e.message:'कृपया Android Chrome में दोबारा प्रयास करें।');
+  });
  }catch(e){
-  if(e&&e.name==='AbortError'){box.textContent='शेयर रद्द किया गया। कोई ZIP या Message नहीं भेजा गया।';return}
-  box.textContent='ZIP और Message एक साथ शेयर नहीं हो सके: '+(e&&e.message?e.message:'कृपया Chrome में दोबारा प्रयास करें।');
+  box.textContent='दस्तावेज़ शेयर नहीं हो सके: '+(e&&e.message?e.message:'कृपया Android Chrome में दोबारा प्रयास करें।');
  }
 }
 function confirmPanDocuments(){const inputs=[...document.querySelectorAll('#uploadFields input[type=file]')];if(!inputs.length){alert('Step 2 में चुने गए दस्तावेज़ नहीं मिले।');return}const missing=inputs.filter(x=>!x.files||!x.files.length);if(missing.length){alert('कृपया सभी चुने गए दस्तावेज़, Photo और Signature की फाइल चुनें।');missing[0].focus();return}const invalid=inputs.find(x=>{const file=x.files[0],isImage=x.id==='newPanPhoto'||x.id==='newPanSignature',validName=isImage?/\.(jpe?g|png)$/i.test(file.name):/\.(pdf|jpe?g|png)$/i.test(file.name),validMime=!file.type||(isImage?['image/jpeg','image/png'].includes(file.type.toLowerCase()):['application/pdf','image/jpeg','image/png'].includes(file.type.toLowerCase()));return !validName||!validMime});if(invalid){const msg=(invalid.id==='newPanPhoto'||invalid.id==='newPanSignature')?'Photo और Signature के लिए केवल JPG, JPEG या PNG फाइल स्वीकार है।':'केवल PDF, JPG, JPEG या PNG फाइल स्वीकार है।';document.getElementById('uploadStatus').textContent=msg;alert(msg);invalid.value='';invalid.focus();return}const tooBig=inputs.find(x=>x.files[0].size>10*1024*1024);if(tooBig){alert('हर फाइल अधिकतम 10 MB हो सकती है।');tooBig.focus();return}documentsReady=true;document.getElementById('uploadStatus').textContent=inputs.length+' दस्तावेज़ों की फाइलें चुनी गई हैं। फाइलें Firebase Storage पर अपलोड नहीं हुईं; WhatsApp से भेजें।';document.getElementById('paymentApplication').textContent='Application ID: '+panApplicationId+' | Documents: '+inputs.length+' फाइलें चयनित। शुल्क और भुगतान Customer Account में देखें।';document.getElementById('paymentStep').hidden=false;document.getElementById('paymentStep').scrollIntoView({behavior:'smooth'})}</script>
