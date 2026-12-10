@@ -67,6 +67,13 @@
 }
 </style>
 
+<style>
+.welcome-modal-messages{display:grid;gap:9px;margin-bottom:13px}
+.welcome-admin-message{padding:12px 13px;border:1px solid #bfdbfe;border-left:4px solid #087fc8;border-radius:10px;background:#eff6ff;color:#173b70}
+.welcome-admin-message strong{display:block;margin-bottom:4px;color:#0751a4}
+.welcome-admin-message p{margin:0;white-space:pre-wrap;line-height:1.55;font-size:13px}
+@media(max-width:600px){#welcomeServiceChoices{grid-template-columns:1fr!important}}
+</style>
 </head>
 
 <body>
@@ -237,6 +244,7 @@ WhatsApp: <a href="https://wa.me/919752039020">चैट शुरू करे�
   </div>
   <div class="welcome-modal-body">
    <p class="welcome-modal-count" id="welcomeServiceCount">हमारी उपलब्ध सेवाएँ</p>
+   <div class="welcome-modal-messages" id="welcomeMessageList"></div>
    <div class="welcome-modal-list" id="welcomeServiceList"><p>सेवाएँ लोड हो रही हैं...</p></div>
    <div class="welcome-modal-note">हम एक स्वतंत्र डिजिटल सेवा सहायता पोर्टल हैं, सरकारी वेबसाइट नहीं। आवेदन संबंधित विभाग के नियमों और स्वीकृति के अधीन हैं। OTP, UPI PIN या बैंक PIN किसी के साथ साझा न करें।</div>
   </div>
