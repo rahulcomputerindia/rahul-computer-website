@@ -127,16 +127,16 @@ function addEntry(container,fields,title){
  const fieldsBox=box.querySelector('.fields'),save=box.querySelector('.save'),edit=box.querySelector('.edit'),status=box.querySelector('.entry-status');
  function setSaved(saved){box.classList.toggle('saved',saved);status.hidden=!saved;save.closest('.entry-controls').hidden=saved;edit.textContent=saved?'बदलें':'एडिट';}
  save.onclick=()=>{const hasValue=[...box.querySelectorAll('input')].some(i=>i.value.trim());if(!hasValue){alert('कृपया कम-से-कम एक जानकारी भरें।');return}setSaved(true);render()};
- edit.onclick=()=>{setSaved(false);};
- box.querySelector('.cancel').onclick=()=>{if(![...box.querySelectorAll('input')].some(i=>i.value.trim())){box.remove();renumber(container,title);render()}else if(box.dataset.saved==='true'){setSaved(true)}else{box.remove();renumber(container,title);render()}};
+ edit.onclick=()=>{box.dataset.wasSaved=box.dataset.saved==='true'?'true':'false';box.classList.remove('saved');status.hidden=true;save.closest('.entry-controls').hidden=false;};
+ box.querySelector('.cancel').onclick=()=>{if(box.dataset.wasSaved==='true'){setSaved(true)}else{box.remove();renumber(container,title);render()}};
  box.querySelector('.remove').onclick=()=>{box.remove();renumber(container,title);render()};
- box.querySelectorAll('input').forEach(x=>x.addEventListener('input',()=>{box.dataset.saved='false';render()}));
+ box.querySelectorAll('input').forEach(x=>x.addEventListener('input',()=>{box.dataset.edited='true'}));
  const originalSetSaved=setSaved;
- setSaved=(saved)=>{box.dataset.saved=saved?'true':'false';originalSetSaved(saved)};
+ setSaved=(saved)=>{box.dataset.saved=saved?'true':'false';box.dataset.wasSaved=saved?'true':'false';originalSetSaved(saved)};
  $(container).appendChild(box);render();
 }
 function renumber(container,title){[...$(container).children].forEach((e,i)=>e.querySelector('.entry-head span').textContent=title+' '+(i+1))}
-function entries(container){return [...$(container).children].map(e=>Object.values(Object.fromEntries([...e.querySelectorAll('input')].map(i=>[i.dataset.key,i.value.trim()]))).filter(Boolean).join(' | ')).filter(Boolean)}
+function entries(container){return [...$(container).children].filter(e=>e.dataset.saved==='true').map(e=>Object.values(Object.fromEntries([...e.querySelectorAll('input')].map(i=>[i.dataset.key,i.value.trim()]))).filter(Boolean).join(' | ')).filter(Boolean)}
 function setText(id,text,placeholder){const e=$(id);e.textContent=text||placeholder;e.classList.toggle('empty',!text)}
 function render(){
 setText('p-name',value('fullName'),'YOUR NAME');
