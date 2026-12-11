@@ -708,7 +708,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
-import { DEFAULT_PUBLIC_SERVICES, APPLICATION_SERVICE_NAMES } from './assets/service-catalogue.js?v=welcome-admin-20261210';
+import { DEFAULT_PUBLIC_SERVICES, APPLICATION_SERVICE_NAMES } from './assets/service-catalogue.js?v=resume-admin-20261211';
 
 import {
  getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
@@ -965,8 +965,20 @@ async function loadPublicCatalogue(){
  const body=$('publicServiceRows');
  body.innerHTML='<tr><td colspan="6">लोड हो रहा है...</td></tr>';
  const snap=await getDocs(collection(db,'publicServices'));
- const items=snap.docs.filter(d=>d.id!==WELCOME_SETTINGS_ID).map(d=>({id:d.id,...d.data()}))
-  .sort((a,b)=>(Number(a.sortOrder)||9999)-(Number(b.sortOrder)||9999)||String(a.name||'').localeCompare(String(b.name||''),'hi'));
+ const items=snap.docs.filter(d=>d.id!==WELCOME_SETTINGS_ID).map(d=>({id:d.id,...d.data()}));
+
+ // Add only the missing Resume Maker record; never overwrite or modify another service.
+ const resumeDefault=DEFAULT_PUBLIC_SERVICES.find(item=>item.name==='Resume Maker');
+ if(resumeDefault&&!items.some(item=>item.name==='Resume Maker')){
+  const resumeId=serviceDocId(resumeDefault.name);
+  const resumeRef=doc(db,'publicServices',resumeId);
+  const resumeSnap=await getDoc(resumeRef);
+  if(!resumeSnap.exists()){
+   await setDoc(resumeRef,{...resumeDefault,updatedAt:serverTimestamp()});
+   items.push({id:resumeId,...resumeDefault});
+  }
+ }
+ items.sort((a,b)=>(Number(a.sortOrder)||9999)-(Number(b.sortOrder)||9999)||String(a.name||'').localeCompare(String(b.name||''),'hi'));
  publicCatalogueItems=items;
  featuredServiceIds=items.filter(x=>Number(x.featuredOrder)>0).sort((a,b)=>Number(a.featuredOrder)-Number(b.featuredOrder)).map(x=>x.id);
  renderFeaturedServiceManager();
