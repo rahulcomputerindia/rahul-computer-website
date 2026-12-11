@@ -504,7 +504,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
  <div class="admin-box">
   <h2>🗂️ सार्वजनिक सेवा प्रबंधन</h2>
   <p class="muted">यह सूची Home, सभी सेवाएँ और आवेदन फॉर्म से जुड़ी है। शुल्क प्रबंधन अलग रहेगा। आवेदन विकल्प केवल पहले से तैयार फॉर्म वाली सेवाओं के लिए सक्रिय करें।</p>
-  <button class="btn outline" id="seedDefaultCatalogue" type="button">＋ शुरुआती 47 सेवाएँ जोड़ें</button>
+  <button class="btn outline" id="seedDefaultCatalogue" type="button">＋ शुरुआती 48 सेवाएँ जोड़ें</button>
   <p id="catalogueMsg" class="help">पहली बार उपयोग पर शुरुआती सूची जोड़ें। पहले से मौजूद रिकॉर्ड सुरक्षित रहेंगे।</p>
   <p class="history-note">⭐ यहाँ से आप ग्राहक वेबसाइट के Home Page पर एक साथ अधिकतम 15 पसंदीदा सेवाएँ चुनकर दिखा सकते हैं। उनका क्रम भी बदल सकते हैं।</p>
   <div class="admin-box" style="border:2px solid #bfdbfe;background:#f8fbff">
@@ -1079,7 +1079,7 @@ $('publicServiceForm').addEventListener('submit',async e=>{
 });
 
 $('seedDefaultCatalogue').addEventListener('click',async()=>{
- if(!confirm('शुरुआती 47 सेवाएँ publicServices में जोड़ें? यह केवल तभी होगा जब सूची खाली हो।'))return;
+ if(!confirm('शुरुआती 48 सेवाएँ publicServices में जोड़ें? यह केवल तभी होगा जब सूची खाली हो।'))return;
  $('seedDefaultCatalogue').disabled=true;
  try{
   const snap=await getDocs(collection(db,'publicServices'));
@@ -1094,7 +1094,7 @@ $('seedDefaultCatalogue').addEventListener('click',async()=>{
    batch.set(doc(db,'publicServices',id),{...item,updatedAt:serverTimestamp()});
   });
   await batch.commit();
-  $('catalogueMsg').textContent='शुरुआती 47 सेवाएँ सफलतापूर्वक जोड़ दी गईं।';
+  $('catalogueMsg').textContent='शुरुआती 48 सेवाएँ सफलतापूर्वक जोड़ दी गईं।';
   await loadPublicCatalogue();
  }catch(err){
   $('catalogueMsg').textContent='शुरुआती सूची नहीं जुड़ सकी: '+err.message;
