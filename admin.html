@@ -713,6 +713,7 @@ let serviceCharges={};
 let applicationRecords=[];
 let customerRecords=[];
 let paymentHistoryRecords=[];
+let resumeCatalogueCheckDone=false;
 
 function serviceDocId(name){
  return encodeURIComponent(name.trim());
@@ -873,6 +874,27 @@ $('resetPublicService').addEventListener('click',resetPublicServiceForm);
 async function loadPublicCatalogue(){
  const body=$('publicServiceRows');
  body.innerHTML='<tr><td colspan="6">लोड हो रहा है...</td></tr>';
+
+ // Add Resume Maker only when its own catalogue document is missing.
+ // Existing services and any existing Resume Maker settings are never overwritten.
+ if(!resumeCatalogueCheckDone){
+  resumeCatalogueCheckDone=true;
+  const resumeItem=DEFAULT_PUBLIC_SERVICES.find(item=>item.name==='Resume Maker');
+  if(resumeItem){
+   try{
+    const resumeRef=doc(db,'publicServices',serviceDocId(resumeItem.name));
+    const resumeSnap=await getDoc(resumeRef);
+    if(!resumeSnap.exists()){
+     await setDoc(resumeRef,{...resumeItem,updatedAt:serverTimestamp()});
+     $('catalogueMsg').textContent='Resume Maker सेवा सुरक्षित रूप से जोड़ दी गई। बाकी सेवाओं में कोई बदलाव नहीं किया गया।';
+    }
+   }catch(err){
+    console.warn('Resume Maker catalogue check failed:',err);
+    $('catalogueMsg').textContent='Resume Maker सेवा अपने-आप नहीं जुड़ सकी: '+err.message+'। बाकी सेवाएँ सुरक्षित हैं।';
+   }
+  }
+ }
+
  const snap=await getDocs(collection(db,'publicServices'));
  const items=snap.docs.map(d=>({id:d.id,...d.data()}))
   .sort((a,b)=>(Number(a.sortOrder)||9999)-(Number(b.sortOrder)||9999)||String(a.name||'').localeCompare(String(b.name||''),'hi'));
