@@ -63,11 +63,10 @@ export async function initCustomerManagement(db,auth,adminUid){
  }
  async function load(){
   body.innerHTML='<tr><td colspan="6">ग्राहक अकाउंट लोड हो रहे हैं...</td></tr>';
-  say("ग्राहक प्रोफाइल और पुराने आवेदन रिकॉर्ड जाँचे जा रहे हैं...");
+  say("Firebase के मौजूदा ग्राहक प्रोफाइल लोड किए जा रहे हैं...");
   try{
-   const [profileSnap,applicationSnap,deletedSnap]=await Promise.all([
+   const [profileSnap,deletedSnap]=await Promise.all([
     getDocs(collection(db,"users")),
-    getDocs(collection(db,"applications")),
     getDocs(collection(db,"deletedCustomers"))
    ]);
    const deletedIds=new Set(deletedSnap.docs.map(s=>s.id));
@@ -79,24 +78,8 @@ export async function initCustomerManagement(db,auth,adminUid){
     map.set(s.id,{customerId:s.id,...data});
    });
 
-   // Legacy customers are discovered from existing application ownership.
-   // Existing application, tracking and payment documents are never changed.
-   const legacy=new Map();
-   applicationSnap.forEach(s=>{
-    const d=s.data(),uid=d.ownerUid;
-    if(!uid||map.has(uid)||deletedIds.has(uid))return;
-    const current=legacy.get(uid)||{customerId:uid,name:d.customerName||"",mobile:d.mobile||"",email:d.customerEmail||"",accountStatus:"Active"};
-    if(!current.name&&d.customerName)current.name=d.customerName;
-    if(!current.mobile&&d.mobile)current.mobile=d.mobile;
-    if(!current.email&&d.customerEmail)current.email=d.customerEmail;
-    legacy.set(uid,current);
-   });
-   for(const [uid,profile] of legacy){
-    await setDoc(doc(db,"users",uid),{
-     ...profile,createdAt:serverTimestamp(),updatedAt:serverTimestamp()
-    },{merge:true});
-    map.set(uid,profile);
-   }
+   // Customer list uses only existing users/{uid} profiles.
+   // Old Applications remain untouched and never recreate a deleted profile.
    customers=Array.from(map.values()).map(c=>({
     customerId:c.customerId||c.uid||"",
     name:c.name||c.customerName||"",
@@ -105,7 +88,7 @@ export async function initCustomerManagement(db,auth,adminUid){
     accountStatus:c.accountStatus==="Blocked"?"Blocked":"Active"
    })).filter(c=>c.customerId).sort((a,b)=>a.name.localeCompare(b.name,"hi"));
    render();
-   say("कुल "+customers.length+" ग्राहक अकाउंट उपलब्ध हैं। पुराने आवेदन वाले ग्राहक भी सूची में जोड़े गए हैं।");
+   say("कुल "+customers.length+" ग्राहक प्रोफाइल उपलब्ध हैं।");
   }catch(error){
    console.error("Customer account management:",error);
    body.innerHTML='<tr><td colspan="6">ग्राहक अकाउंट लोड नहीं हुए: '+String(error.message||error)+'</td></tr>';
