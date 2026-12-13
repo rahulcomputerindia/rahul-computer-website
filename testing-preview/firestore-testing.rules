@@ -50,6 +50,10 @@ service cloud.firestore {
       allow update, delete: if isTestingAdmin();
     }
 
+    match /deletedCustomers/{uid} {
+      allow read, write: if isTestingAdmin();
+    }
+
     match /applications/{applicationId} {
       allow create: if isTestingAdmin() ||
         (signedIn() && customerIsActive() &&
