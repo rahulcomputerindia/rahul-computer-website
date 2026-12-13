@@ -15,10 +15,10 @@ service cloud.firestore {
     }
 
     function customerIsActive() {
-      return !signedIn() ||
-        !exists(customerProfilePath(request.auth.uid)) ||
-        !('accountStatus' in get(customerProfilePath(request.auth.uid)).data) ||
-        get(customerProfilePath(request.auth.uid)).data.accountStatus == "Active";
+      return signedIn() &&
+        exists(customerProfilePath(request.auth.uid)) &&
+        (!('accountStatus' in get(customerProfilePath(request.auth.uid)).data) ||
+         get(customerProfilePath(request.auth.uid)).data.accountStatus == "Active");
     }
 
     function trackingOwnerPath(trackingId) {
