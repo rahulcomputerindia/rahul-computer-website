@@ -66,7 +66,11 @@ export async function initCustomerManagement(db,auth,adminUid){
     getDocs(collection(db,"applications"))
    ]);
    const map=new Map();
-   profileSnap.forEach(s=>map.set(s.id,{customerId:s.id,...s.data()}));
+   profileSnap.forEach(s=>{
+    const data=s.data();
+    if(s.id==="profile"&&!data.customerId)return;
+    map.set(s.id,{customerId:s.id,...data});
+   });
 
    // Legacy customers are discovered from existing application ownership.
    // Existing application, tracking and payment documents are never changed.
