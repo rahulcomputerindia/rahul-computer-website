@@ -30,7 +30,7 @@ export async function initCustomerManagement(db,auth,adminUid){
   body.replaceChildren();
   if(!rows.length){
    const tr=document.createElement("tr"),td=document.createElement("td");
-   td.colSpan=7;td.textContent="कोई ग्राहक रिकॉर्ड नहीं मिला।";
+   td.colSpan=6;td.textContent="कोई ग्राहक रिकॉर्ड नहीं मिला।";
    tr.appendChild(td);body.appendChild(tr);return;
   }
   rows.forEach(c=>{
