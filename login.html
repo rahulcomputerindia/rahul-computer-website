@@ -257,13 +257,37 @@ registerTab.addEventListener("click",showRegister);
 
 let redirecting=false;
 let registrationInProgress=false;
+let loginInProgress=false;
+
+// पुराने Login Accounts की छूटी हुई Customer Profile सुरक्षित रूप से बनाएँ।
+async function ensureCustomerProfile(user){
+ const profileRef=doc(db,"users",user.uid);
+ let profile=await getDoc(profileRef);
+
+ if(!profile.exists()){
+  const email=user.email||"";
+  const name=(user.displayName||email.split("@")[0]||"ग्राहक").trim();
+  await setDoc(profileRef,{
+   customerId:user.uid,
+   name,
+   mobile:"",
+   email,
+   accountStatus:"Active",
+   createdAt:serverTimestamp(),
+   updatedAt:serverTimestamp()
+  });
+  profile=await getDoc(profileRef);
+ }
+
+ return profile;
+}
 
 onAuthStateChanged(auth,async user=>{
 
- // Registration के दौरान Auth listener को profile save होने से पहले redirect नहीं करना है।
- if(user && !redirecting && !registrationInProgress){
+ // Registration/Login के दौरान profile save होने से पहले redirect न करें।
+ if(user && !redirecting && !registrationInProgress && !loginInProgress){
   try{
-   const profile=await getDoc(doc(db,"users",user.uid));
+   const profile=await ensureCustomerProfile(user);
    if(profile.exists() && profile.data().accountStatus==="Blocked"){
     await signOut(auth);
     showMessage("आपका अकाउंट फिलहाल Blocked है। सहायता के लिए RAHUL COMPUTER'S से संपर्क करें।","error");
@@ -400,6 +424,7 @@ loginForm.addEventListener("submit",async event=>{
 
  loginButton.disabled=true;
  loginButton.textContent="Login हो रहा है...";
+ loginInProgress=true;
 
  try{
 
@@ -408,18 +433,27 @@ loginForm.addEventListener("submit",async event=>{
   if(!credential.user){
    throw new Error("Firebase ने User जानकारी नहीं दी।");
   }
-  const profile=await getDoc(doc(db,"users",credential.user.uid));
+  const profile=await ensureCustomerProfile(credential.user);
   if(profile.exists()&&profile.data().accountStatus==="Blocked"){
    await signOut(auth);
    showMessage("आपका अकाउंट फिलहाल Blocked है। सहायता के लिए RAHUL COMPUTER'S से संपर्क करें।","error");
    return;
   }
 
+  redirecting=true;
+  loginInProgress=false;
   location.replace(nextPage);
 
  }catch(error){
 
   console.error("Login error:",error);
+  // Profile save/read असफल होने पर अधूरा session redirect न करे।
+  try{
+   if(auth.currentUser && !redirecting) await signOut(auth);
+  }catch(signOutError){
+   console.error("Login cleanup error:",signOutError);
+  }
+  loginInProgress=false;
 
   let errorText="Login नहीं हो पाया।";
 
