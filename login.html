@@ -256,10 +256,12 @@ registerTab.addEventListener("click",showRegister);
 /* AUTH STATE - FIXED REDIRECT */
 
 let redirecting=false;
+let registrationInProgress=false;
 
 onAuthStateChanged(auth,async user=>{
 
- if(user && !redirecting){
+ // Registration के दौरान Auth listener को profile save होने से पहले redirect नहीं करना है।
+ if(user && !redirecting && !registrationInProgress){
   try{
    const profile=await getDoc(doc(db,"users",user.uid));
    if(profile.exists() && profile.data().accountStatus==="Blocked"){
@@ -323,6 +325,7 @@ registerForm.addEventListener("submit",async event=>{
 
  registerButton.disabled=true;
  registerButton.textContent="अकाउंट बनाया जा रहा है...";
+ registrationInProgress=true;
 
  try{
 
@@ -338,11 +341,21 @@ registerForm.addEventListener("submit",async event=>{
    createdAt:serverTimestamp(),
    updatedAt:serverTimestamp()
   });
+  // Profile सफलतापूर्वक सेव होने के बाद ही redirect की अनुमति दें।
+  redirecting=true;
+  registrationInProgress=false;
   location.replace(nextPage);
 
  }catch(error){
 
   console.error("Registration error:",error);
+  // अधूरी प्रोफाइल वाले Auth session को अपने-आप redirect होने से रोकें।
+  try{
+   if(auth.currentUser) await signOut(auth);
+  }catch(signOutError){
+   console.error("Registration cleanup error:",signOutError);
+  }
+  registrationInProgress=false;
 
   let errorText="अकाउंट नहीं बन पाया।";
 
