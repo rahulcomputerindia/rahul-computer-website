@@ -395,6 +395,12 @@ loginForm.addEventListener("submit",async event=>{
   if(!credential.user){
    throw new Error("Firebase ने User जानकारी नहीं दी।");
   }
+  const profile=await getDoc(doc(db,"users",credential.user.uid));
+  if(profile.exists()&&profile.data().accountStatus==="Blocked"){
+   await signOut(auth);
+   showMessage("आपका अकाउंट फिलहाल Blocked है। सहायता के लिए RAHUL COMPUTER'S से संपर्क करें।","error");
+   return;
+  }
 
   location.replace(nextPage);
 
