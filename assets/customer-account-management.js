@@ -1,5 +1,5 @@
 import {
- collection,getDocs,doc,setDoc,updateDoc,serverTimestamp
+ collection,getDocs,doc,setDoc,updateDoc,deleteDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 export async function initCustomerManagement(db,auth,adminUid){
@@ -43,6 +43,10 @@ export async function initCustomerManagement(db,auth,adminUid){
    status.style.fontWeight="700";
    status.style.color=(c.accountStatus||"Active")==="Blocked"?"#b91c1c":"#15803d";
    const actions=addCell(tr,"");
+   const remove=document.createElement("button");
+   remove.type="button";remove.className="small-btn reject-btn";remove.textContent="Delete";
+   remove.style.marginLeft="6px";remove.addEventListener("click",()=>removeCustomer(c));
+   actions.appendChild(remove);
    const edit=document.createElement("button");
    edit.type="button";edit.className="small-btn neutral-btn";edit.textContent="Edit Details";
    edit.addEventListener("click",()=>openEdit(c));
@@ -61,12 +65,15 @@ export async function initCustomerManagement(db,auth,adminUid){
   body.innerHTML='<tr><td colspan="6">ग्राहक अकाउंट लोड हो रहे हैं...</td></tr>';
   say("ग्राहक प्रोफाइल और पुराने आवेदन रिकॉर्ड जाँचे जा रहे हैं...");
   try{
-   const [profileSnap,applicationSnap]=await Promise.all([
+   const [profileSnap,applicationSnap,deletedSnap]=await Promise.all([
     getDocs(collection(db,"users")),
-    getDocs(collection(db,"applications"))
+    getDocs(collection(db,"applications")),
+    getDocs(collection(db,"deletedCustomers"))
    ]);
+   const deletedIds=new Set(deletedSnap.docs.map(s=>s.id));
    const map=new Map();
    profileSnap.forEach(s=>{
+    if(deletedIds.has(s.id))return;
     const data=s.data();
     if(s.id==="profile"&&!data.customerId)return;
     map.set(s.id,{customerId:s.id,...data});
@@ -77,7 +84,7 @@ export async function initCustomerManagement(db,auth,adminUid){
    const legacy=new Map();
    applicationSnap.forEach(s=>{
     const d=s.data(),uid=d.ownerUid;
-    if(!uid||map.has(uid))return;
+    if(!uid||map.has(uid)||deletedIds.has(uid))return;
     const current=legacy.get(uid)||{customerId:uid,name:d.customerName||"",mobile:d.mobile||"",email:d.customerEmail||"",accountStatus:"Active"};
     if(!current.name&&d.customerName)current.name=d.customerName;
     if(!current.mobile&&d.mobile)current.mobile=d.mobile;
@@ -137,6 +144,17 @@ export async function initCustomerManagement(db,auth,adminUid){
   }catch(error){say("विवरण अपडेट नहीं हुए: "+error.message);}
   finally{save.disabled=false;save.textContent="बदलाव सेव करें";}
  });
+ async function removeCustomer(customer){
+  const uid=customer.customerId;
+  if(!uid)return;
+  if(!confirm("क्या आप "+(customer.name||"इस ग्राहक")+" को Customer Account सूची से हटाना चाहते हैं? पुरानी Applications और Payment History सुरक्षित रहेंगी।"))return;
+  try{
+   await setDoc(doc(db,"deletedCustomers",uid),{customerId:uid,deletedAt:serverTimestamp(),deletedBy:auth.currentUser.uid},{merge:true});
+   await deleteDoc(doc(db,"users",uid));
+   customers=customers.filter(x=>x.customerId!==uid);
+   render();say("ग्राहक सूची से हटा दिया गया। पुराने आवेदन और भुगतान रिकॉर्ड सुरक्षित हैं।");
+  }catch(error){say("ग्राहक हटाया नहीं जा सका: "+(error.message||error));}
+ }
  async function changeStatus(customer){
   const next=customer.accountStatus==="Blocked"?"Active":"Blocked";
   const action=next==="Blocked"?"Block":"Unblock";
