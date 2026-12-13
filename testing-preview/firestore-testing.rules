@@ -17,6 +17,7 @@ service cloud.firestore {
     function customerIsActive() {
       return !signedIn() ||
         !exists(customerProfilePath(request.auth.uid)) ||
+        !('accountStatus' in get(customerProfilePath(request.auth.uid)).data) ||
         get(customerProfilePath(request.auth.uid)).data.accountStatus == "Active";
     }
 
@@ -95,6 +96,15 @@ service cloud.firestore {
          request.resource.data.transactionId is string &&
          request.resource.data.paymentStatus == 'Submitted');
       allow delete: if isTestingAdmin();
+    }
+
+    match /paymentHistory/{historyId} {
+      // Customers can read only their own payment verification history.
+      // Only the Admin can create or modify history records.
+      allow read: if isTestingAdmin() ||
+        (signedIn() && customerIsActive() &&
+         resource.data.ownerUid == request.auth.uid);
+      allow create, update, delete: if isTestingAdmin();
     }
 
     match /services/{serviceId} {
