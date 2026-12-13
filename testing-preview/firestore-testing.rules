@@ -10,38 +10,61 @@ service cloud.firestore {
         request.auth.uid == "lbcT4OAQ82f2hRXyACFtFbqp5ld2";
     }
 
+    function customerProfilePath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function customerIsActive() {
+      return !signedIn() ||
+        !exists(customerProfilePath(request.auth.uid)) ||
+        get(customerProfilePath(request.auth.uid)).data.accountStatus == "Active";
+    }
+
     function trackingOwnerPath(trackingId) {
       return /databases/$(database)/documents/trackingOwners/$(trackingId);
     }
 
     function ownsTracking(trackingId) {
       return signedIn() &&
+        customerIsActive() &&
         exists(trackingOwnerPath(trackingId)) &&
         get(trackingOwnerPath(trackingId)).data.ownerUid == request.auth.uid;
     }
 
     function ownsTrackingAfterWrite(trackingId) {
       return signedIn() &&
+        customerIsActive() &&
         getAfter(trackingOwnerPath(trackingId)).data.ownerUid == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow read: if isTestingAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if isTestingAdmin() ||
+        (signedIn() && request.auth.uid == uid &&
+         request.resource.data.keys().hasOnly([
+           'customerId','name','mobile','email','accountStatus','createdAt','updatedAt'
+         ]) &&
+         request.resource.data.customerId == uid &&
+         request.resource.data.accountStatus == 'Active');
+      allow update, delete: if isTestingAdmin();
     }
 
     match /applications/{applicationId} {
       allow create: if isTestingAdmin() ||
-        (signedIn() &&
+        (signedIn() && customerIsActive() &&
          request.resource.data.ownerUid == request.auth.uid &&
          request.resource.data.trackingId is string &&
          request.resource.data.trackingId.size() >= 12 &&
          request.resource.data.trackingId.size() <= 40);
       allow read: if isTestingAdmin() ||
-        (signedIn() && resource.data.ownerUid == request.auth.uid);
+        (signedIn() && customerIsActive() && resource.data.ownerUid == request.auth.uid);
       allow update, delete: if isTestingAdmin();
     }
 
     match /trackingOwners/{trackingId} {
       allow create: if isTestingAdmin() ||
-        (signedIn() && request.resource.data.ownerUid == request.auth.uid);
-      allow read: if isTestingAdmin() ||
-        (signedIn() && resource.data.ownerUid == request.auth.uid);
+        (signedIn() && customerIsActive() && request.resource.data.ownerUid == request.auth.uid);
+      allow read: if isTestingAdmin() || ownsTracking(trackingId);
       allow update, delete: if isTestingAdmin();
     }
 
@@ -53,7 +76,7 @@ service cloud.firestore {
 
     match /paymentInfo/{trackingId} {
       allow read, write: if isTestingAdmin();
-      allow get: if signedIn() && ownsTracking(trackingId);
+      allow get: if ownsTracking(trackingId);
     }
 
     match /paymentSubmissions/{trackingId} {
