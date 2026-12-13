@@ -596,9 +596,11 @@ onAuthStateChanged(auth,async user=>{
   location.replace("login.html");
   return;
  }
+ let profileData={};
  try{
   const profile=await getDoc(doc(db,"users",user.uid));
-  if(profile.exists()&&profile.data().accountStatus==="Blocked"){
+  profileData=profile.exists()?profile.data():{};
+  if(profileData.accountStatus==="Blocked"){
    await signOut(auth);
    location.replace("login.html?blocked=1");
    return;
@@ -610,10 +612,10 @@ onAuthStateChanged(auth,async user=>{
  }
 
  currentUser=user;
- const name=user.displayName||"ग्राहक";
+ const name=profileData.name||user.displayName||"ग्राहक";
  $("customerName").textContent=name;
  $("profileName").textContent=name;
- $("profileEmail").textContent=user.email||"उपलब्ध नहीं";
+ $("profileEmail").textContent=profileData.email||user.email||"उपलब्ध नहीं";
  $("profileUid").textContent=user.uid;
 
  await loadApplications(user);
