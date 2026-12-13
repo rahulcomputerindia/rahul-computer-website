@@ -286,7 +286,7 @@ from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
 import { loadActivePublicServices } from "./assets/service-catalogue.js";
 
 import {
-getFirestore,collection,doc,writeBatch,serverTimestamp
+getFirestore,collection,doc,writeBatch,serverTimestamp,getDoc
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 import {
@@ -736,14 +736,29 @@ form.style.display="none";
 
 let authStateResolved=false;
 
-onAuthStateChanged(auth,user=>{
+onAuthStateChanged(auth,async user=>{
 
 authStateResolved=true;
 
 if(user){
-showApplicationForm(user);
+ try{
+  const profile=await getDoc(doc(db,"users",user.uid));
+  if(profile.exists()&&profile.data().accountStatus==="Blocked"){
+   authStateResolved=false;
+   await (await import("https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js")).signOut(auth);
+   authMessage.textContent="आपका अकाउंट Blocked है। सहायता के लिए RAHUL COMPUTER'S से संपर्क करें।";
+   form.style.display="none";
+   return;
+  }
+  showApplicationForm(user);
+ }catch(statusError){
+  console.error("Account status check:",statusError);
+  authStateResolved=false;
+  authMessage.textContent="अकाउंट की स्थिति जाँची नहीं जा सकी। कृपया Refresh करें।";
+  form.style.display="none";
+ }
 }else{
-showLoginMessage();
+ showLoginMessage();
 }
 
 },error=>{
