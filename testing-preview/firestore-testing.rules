@@ -7,7 +7,7 @@ service cloud.firestore {
 
     function isTestingAdmin() {
       return signedIn() &&
-        request.auth.uid == "lbcT4OAQ82f2hRXyACFtFbqp5ld2";
+        request.auth.uid == "e4NaCDO5O3cTJ2zLpaOqUxrSqQf2";
     }
 
     function customerProfilePath(uid) {
