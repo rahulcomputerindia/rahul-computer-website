@@ -528,6 +528,38 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
  </div>
 </div></details>
 
+<details id="customerAccountsSection" class="admin-accordion sidebar-managed section-customer-accounts">
+<summary><span class="accordion-icon">🔐</span><span class="accordion-title">Customer Account Management<small>ग्राहक अकाउंट खोजें, विवरण बदलें और Block / Unblock करें</small></span></summary>
+<div class="admin-accordion-body">
+ <div class="admin-box">
+  <h2>🔐 ग्राहक अकाउंट प्रबंधन</h2>
+  <p class="muted">Customer ID स्थायी रहेगा। नाम, मोबाइल और Email संपादित किए जा सकते हैं। Block करने पर ग्राहक Login और नई सेवाओं का उपयोग नहीं कर पाएगा।</p>
+  <div class="toolbar" style="gap:10px;flex-wrap:wrap">
+   <input id="customerAccountSearch" type="search" placeholder="Customer ID / नाम / मोबाइल / Email खोजें" style="flex:1;min-width:220px">
+   <button class="btn outline" id="refreshCustomerAccounts" type="button">↻ Refresh</button>
+  </div>
+  <p id="customerAccountMessage" class="help" aria-live="polite">ग्राहक अकाउंट लोड होने की प्रतीक्षा करें।</p>
+  <div class="admin-table-wrap"><table class="admin-table">
+   <thead><tr><th>Customer ID</th><th>Customer Name</th><th>Mobile Number</th><th>Email ID</th><th>Account Status</th><th>कार्य</th></tr></thead>
+   <tbody id="customerAccountRows"><tr><td colspan="6">लोड हो रहा है...</td></tr></tbody>
+  </table></div>
+ </div>
+</div></details>
+
+<div id="customerEditModal" class="details-modal hide" style="z-index:10020">
+ <div class="details-content" style="max-width:560px">
+  <div class="details-header"><h2>ग्राहक विवरण संपादित करें</h2><button type="button" class="details-close" id="closeCustomerEdit">✕ बंद करें</button></div>
+  <form id="customerEditForm">
+   <label>Customer ID (बदला नहीं जा सकता)</label>
+   <input id="editCustomerId" readonly style="width:100%;padding:11px;margin:6px 0 12px;background:#f1f5f9">
+   <label>Customer Name</label><input id="editCustomerName" required minlength="2" style="width:100%;padding:11px;margin:6px 0 12px">
+   <label>Mobile Number</label><input id="editCustomerMobile" required inputmode="numeric" maxlength="10" style="width:100%;padding:11px;margin:6px 0 12px">
+   <label>Email ID</label><input id="editCustomerEmail" type="email" required style="width:100%;padding:11px;margin:6px 0 12px">
+   <button class="btn" id="saveCustomerEdit" type="submit">बदलाव सेव करें</button>
+  </form>
+ </div>
+</div>
+
 <details id="customersSection" class="admin-accordion sidebar-managed section-customers"><summary><span class="accordion-icon">👥</span><span class="accordion-title">Customer Records<small>ग्राहकों की सूची और आवेदन रिकॉर्ड देखें</small></span></summary><div class="admin-accordion-body">
 <!-- CUSTOMER DIRECTORY -->
 <div class="admin-section">
@@ -684,6 +716,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
 import { DEFAULT_PUBLIC_SERVICES, APPLICATION_SERVICE_NAMES } from './assets/service-catalogue.js';
+import { initCustomerManagement } from './assets/customer-account-management.js';
 
 import {
  getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
@@ -805,6 +838,7 @@ onAuthStateChanged(auth,user=>{
   $('dashboard').classList.remove('hide');
   $('sidebarToggle').classList.remove('hide');
   loadAll();
+  initCustomerManagement(db,auth,ADMIN_UID);
  }else{
   $('dashboard').classList.add('hide');
   $('sidebarToggle').classList.add('hide');
