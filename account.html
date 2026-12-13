@@ -596,6 +596,18 @@ onAuthStateChanged(auth,async user=>{
   location.replace("login.html");
   return;
  }
+ try{
+  const profile=await getDoc(doc(db,"users",user.uid));
+  if(profile.exists()&&profile.data().accountStatus==="Blocked"){
+   await signOut(auth);
+   location.replace("login.html?blocked=1");
+   return;
+  }
+ }catch(error){
+  console.error("Account status check:",error);
+  showMessage("अकाउंट की स्थिति जाँची नहीं जा सकी। कृपया Refresh करें।");
+  return;
+ }
 
  currentUser=user;
  const name=user.displayName||"ग्राहक";
