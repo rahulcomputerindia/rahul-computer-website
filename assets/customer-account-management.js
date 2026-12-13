@@ -122,7 +122,7 @@ export async function initCustomerManagement(db,auth,adminUid){
   const name=$("editCustomerName").value.trim();
   const mobile=$("editCustomerMobile").value.trim();
   const email=$("editCustomerEmail").value.trim();
-  if(name.length<2||!/^[6-9][0-9]{9}$/.test(mobile)||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+  if(name.length<2||!/^[6-9][0-9]{9}$/.test(mobile)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
    say("नाम, 10 अंकों का मोबाइल और सही Email दर्ज करें।");return;
   }
   const save=$("saveCustomerEdit");save.disabled=true;save.textContent="सेव हो रहा है...";
