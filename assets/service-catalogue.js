@@ -1,10 +1,10 @@
-const firebaseConfig = {
-  apiKey: "AIzaSyCkpdMXGe1jIsTglSHGinBvZOOtEFmjoKI",
-  authDomain: "rahul-computer-s.firebaseapp.com",
-  projectId: "rahul-computer-s",
-  storageBucket: "rahul-computer-s.firebasestorage.app",
-  messagingSenderId: "969449083821",
-  appId: "1:969449083821:web:4696bc1253fa97ea304724"
+const firebaseConfig={
+ apiKey:"AIzaSyDHy94aOUQy2frn2cXJbgqQWDuep_2nVXw",
+ authDomain:"rahul-computer-testing.firebaseapp.com",
+ projectId:"rahul-computer-testing",
+ storageBucket:"rahul-computer-testing.firebasestorage.app",
+ messagingSenderId:"437188624595",
+ appId:"1:437188624595:web:a840edfa59912c66c41426"
 };
 
 export const APPLICATION_SERVICE_NAMES = [
