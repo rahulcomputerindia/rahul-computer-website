@@ -156,8 +156,10 @@ import {
 import {
  getAuth,createUserWithEmailAndPassword,
  signInWithEmailAndPassword,sendPasswordResetEmail,
- updateProfile,onAuthStateChanged
+ updateProfile,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,serverTimestamp}
+ from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 
 const firebaseConfig={
@@ -171,6 +173,7 @@ const firebaseConfig={
 
 const app=getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth=getAuth(app);
+const db=getFirestore(app);
 
 
 /* SAFE RETURN PAGE */
@@ -254,15 +257,22 @@ registerTab.addEventListener("click",showRegister);
 
 let redirecting=false;
 
-onAuthStateChanged(auth,user=>{
+onAuthStateChanged(auth,async user=>{
 
  if(user && !redirecting){
-
-  redirecting=true;
-
-  // पहले से Login ग्राहक सीधे अपने माँगे गए पेज पर जाएगा।
-  location.replace(nextPage);
-
+  try{
+   const profile=await getDoc(doc(db,"users",user.uid));
+   if(profile.exists() && profile.data().accountStatus==="Blocked"){
+    await signOut(auth);
+    showMessage("आपका अकाउंट फिलहाल Blocked है। सहायता के लिए RAHUL COMPUTER'S से संपर्क करें।","error");
+    return;
+   }
+   redirecting=true;
+   location.replace(nextPage);
+  }catch(error){
+   console.error("Account status check:",error);
+   showMessage("अकाउंट की स्थिति जाँची नहीं जा सकी। Internet जाँचकर दोबारा Login करें।","error");
+  }
  }
 
 },error=>{
@@ -319,7 +329,15 @@ registerForm.addEventListener("submit",async event=>{
   const credential=await createUserWithEmailAndPassword(auth,email,password);
 
   await updateProfile(credential.user,{displayName:name});
-
+  await setDoc(doc(db,"users",credential.user.uid),{
+   customerId:credential.user.uid,
+   name,
+   mobile,
+   email,
+   accountStatus:"Active",
+   createdAt:serverTimestamp(),
+   updatedAt:serverTimestamp()
+  });
   location.replace(nextPage);
 
  }catch(error){
