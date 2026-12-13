@@ -599,7 +599,12 @@ onAuthStateChanged(auth,async user=>{
  let profileData={};
  try{
   const profile=await getDoc(doc(db,"users",user.uid));
-  profileData=profile.exists()?profile.data():{};
+  if(!profile.exists()){
+   await signOut(auth);
+   location.replace("login.html?removed=1");
+   return;
+  }
+  profileData=profile.data();
   if(profileData.accountStatus==="Blocked"){
    await signOut(auth);
    location.replace("login.html?blocked=1");
