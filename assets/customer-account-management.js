@@ -87,7 +87,7 @@ export async function initCustomerManagement(db,auth,adminUid){
    for(const [uid,profile] of legacy){
     await setDoc(doc(db,"users",uid),{
      ...profile,createdAt:serverTimestamp(),updatedAt:serverTimestamp()
-    });
+    },{merge:true});
     map.set(uid,profile);
    }
    customers=Array.from(map.values()).map(c=>({
