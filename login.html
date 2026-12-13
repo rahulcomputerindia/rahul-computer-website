@@ -259,27 +259,9 @@ let redirecting=false;
 let registrationInProgress=false;
 let loginInProgress=false;
 
-// पुराने Login Accounts की छूटी हुई Customer Profile सुरक्षित रूप से बनाएँ।
-async function ensureCustomerProfile(user){
- const profileRef=doc(db,"users",user.uid);
- let profile=await getDoc(profileRef);
-
- if(!profile.exists()){
-  const email=user.email||"";
-  const name=(user.displayName||email.split("@")[0]||"ग्राहक").trim();
-  await setDoc(profileRef,{
-   customerId:user.uid,
-   name,
-   mobile:"",
-   email,
-   accountStatus:"Active",
-   createdAt:serverTimestamp(),
-   updatedAt:serverTimestamp()
-  });
-  profile=await getDoc(profileRef);
- }
-
- return profile;
+// Login पर प्रोफाइल केवल पढ़ें। हटाई गई प्रोफाइल को दोबारा कभी न बनाएँ।
+async function getCustomerProfile(user){
+ return await getDoc(doc(db,"users",user.uid));
 }
 
 onAuthStateChanged(auth,async user=>{
@@ -287,8 +269,13 @@ onAuthStateChanged(auth,async user=>{
  // Registration/Login के दौरान profile save होने से पहले redirect न करें।
  if(user && !redirecting && !registrationInProgress && !loginInProgress){
   try{
-   const profile=await ensureCustomerProfile(user);
-   if(profile.exists() && profile.data().accountStatus==="Blocked"){
+   const profile=await getCustomerProfile(user);
+   if(!profile.exists()){
+    await signOut(auth);
+    showMessage("यह ग्राहक अकाउंट उपलब्ध नहीं है या हटाया जा चुका है। नया अकाउंट बनाएँ या सहायता लें।","error");
+    return;
+   }
+   if(profile.data().accountStatus==="Blocked"){
     await signOut(auth);
     showMessage("आपका अकाउंट फिलहाल Blocked है। सहायता के लिए RAHUL COMPUTER'S से संपर्क करें।","error");
     return;
@@ -433,8 +420,12 @@ loginForm.addEventListener("submit",async event=>{
   if(!credential.user){
    throw new Error("Firebase ने User जानकारी नहीं दी।");
   }
-  const profile=await ensureCustomerProfile(credential.user);
-  if(profile.exists()&&profile.data().accountStatus==="Blocked"){
+  const profile=await getCustomerProfile(credential.user);
+  if(!profile.exists()){
+   await signOut(auth);
+   throw new Error("CUSTOMER_PROFILE_MISSING");
+  }
+  if(profile.data().accountStatus==="Blocked"){
    await signOut(auth);
    showMessage("आपका अकाउंट फिलहाल Blocked है। सहायता के लिए RAHUL COMPUTER'S से संपर्क करें।","error");
    return;
@@ -457,7 +448,9 @@ loginForm.addEventListener("submit",async event=>{
 
   let errorText="Login नहीं हो पाया।";
 
-  if(error.code==="auth/invalid-credential" ||
+  if(error.message==="CUSTOMER_PROFILE_MISSING"){
+   errorText="यह ग्राहक अकाउंट Firebase Database में मौजूद नहीं है या हटाया जा चुका है। Login की अनुमति नहीं है।";
+  }else if(error.code==="auth/invalid-credential" ||
      error.code==="auth/wrong-password" ||
      error.code==="auth/user-not-found"){
    errorText="Email या Password गलत है।";
