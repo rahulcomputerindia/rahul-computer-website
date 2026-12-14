@@ -1,0 +1,222 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isTestingAdmin() {
+      return signedIn() &&
+        request.auth.uid == "e4NaCDO5O3cTJ2zLpaOqUxrSqQf2";
+    }
+
+    function customerProfilePath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function deletedCustomerPath(uid) {
+      return /databases/$(database)/documents/deletedCustomers/$(uid);
+    }
+
+    function customerIsActive() {
+      return signedIn() &&
+        exists(customerProfilePath(request.auth.uid)) &&
+        (!('accountStatus' in get(customerProfilePath(request.auth.uid)).data) ||
+         get(customerProfilePath(request.auth.uid)).data.accountStatus == "Active");
+    }
+
+    function trackingOwnerPath(trackingId) {
+      return /databases/$(database)/documents/trackingOwners/$(trackingId);
+    }
+
+    function ownsTracking(trackingId) {
+      return signedIn() &&
+        customerIsActive() &&
+        exists(trackingOwnerPath(trackingId)) &&
+        get(trackingOwnerPath(trackingId)).data.ownerUid == request.auth.uid;
+    }
+
+    function ownsTrackingAfterWrite(trackingId) {
+      return signedIn() &&
+        customerIsActive() &&
+        getAfter(trackingOwnerPath(trackingId)).data.ownerUid == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow read: if isTestingAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if isTestingAdmin() ||
+        (signedIn() && request.auth.uid == uid &&
+         !exists(deletedCustomerPath(uid)) &&
+         request.resource.data.keys().hasOnly([
+           'customerId','name','mobile','email','accountStatus','createdAt','updatedAt'
+         ]) &&
+         request.resource.data.keys().hasAll([
+           'customerId','name','mobile','email','accountStatus','createdAt','updatedAt'
+         ]) &&
+         request.resource.data.customerId == uid &&
+         request.resource.data.name is string &&
+         request.resource.data.name.size() >= 2 &&
+         request.resource.data.mobile is string &&
+         (request.resource.data.mobile == '' ||
+          request.resource.data.mobile.matches('^[6-9][0-9]{9};
+      allow update, delete: if isTestingAdmin();
+    }
+
+    match /deletedCustomers/{uid} {
+      allow read, write: if isTestingAdmin();
+    }
+
+    match /applications/{applicationId} {
+      allow create: if isTestingAdmin() ||
+        (signedIn() && customerIsActive() &&
+         request.resource.data.ownerUid == request.auth.uid &&
+         request.resource.data.trackingId is string &&
+         request.resource.data.trackingId.size() >= 12 &&
+         request.resource.data.trackingId.size() <= 40);
+      allow read: if isTestingAdmin() ||
+        (signedIn() && customerIsActive() && resource.data.ownerUid == request.auth.uid);
+      allow update, delete: if isTestingAdmin();
+    }
+
+    match /trackingOwners/{trackingId} {
+      allow create: if isTestingAdmin() ||
+        (signedIn() && customerIsActive() && request.resource.data.ownerUid == request.auth.uid);
+      allow read: if isTestingAdmin() || ownsTracking(trackingId);
+      allow update, delete: if isTestingAdmin();
+    }
+
+    match /tracking/{trackingId} {
+      allow create: if isTestingAdmin() || ownsTrackingAfterWrite(trackingId);
+      allow read: if isTestingAdmin() || ownsTracking(trackingId);
+      allow update, delete: if isTestingAdmin();
+    }
+
+    match /paymentInfo/{trackingId} {
+      allow read, write: if isTestingAdmin();
+      allow get: if ownsTracking(trackingId);
+    }
+
+    match /paymentSubmissions/{trackingId} {
+      allow read: if isTestingAdmin() || ownsTracking(trackingId);
+      allow create: if isTestingAdmin() ||
+        (ownsTracking(trackingId) &&
+         request.resource.data.keys().hasOnly(['transactionId', 'submittedAt']) &&
+         request.resource.data.transactionId is string &&
+         request.resource.data.transactionId.size() >= 6 &&
+         request.resource.data.transactionId.size() <= 100);
+      allow update: if isTestingAdmin() ||
+        (ownsTracking(trackingId) &&
+         resource.data.paymentStatus == 'Rejected' &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['transactionId', 'submittedAt', 'paymentStatus']) &&
+         request.resource.data.transactionId is string &&
+         request.resource.data.paymentStatus == 'Submitted');
+      allow delete: if isTestingAdmin();
+    }
+
+    match /paymentHistory/{historyId} {
+      // Customers can read only their own payment verification history.
+      // Only the Admin can create or modify history records.
+      allow read: if isTestingAdmin() ||
+        (signedIn() && customerIsActive() &&
+         resource.data.ownerUid == request.auth.uid);
+      allow create, update, delete: if isTestingAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isTestingAdmin();
+    }
+
+    match /publicServices/{serviceId} {
+      allow read: if true;
+      allow write: if isTestingAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if isTestingAdmin();
+    }
+  }
+})) &&
+         request.resource.data.email is string &&
+         request.resource.data.email.size() > 3 &&
+         request.resource.data.accountStatus == 'Active');
+      allow update, delete: if isTestingAdmin();
+    }
+
+    match /deletedCustomers/{uid} {
+      allow read, write: if isTestingAdmin();
+    }
+
+    match /applications/{applicationId} {
+      allow create: if isTestingAdmin() ||
+        (signedIn() && customerIsActive() &&
+         request.resource.data.ownerUid == request.auth.uid &&
+         request.resource.data.trackingId is string &&
+         request.resource.data.trackingId.size() >= 12 &&
+         request.resource.data.trackingId.size() <= 40);
+      allow read: if isTestingAdmin() ||
+        (signedIn() && customerIsActive() && resource.data.ownerUid == request.auth.uid);
+      allow update, delete: if isTestingAdmin();
+    }
+
+    match /trackingOwners/{trackingId} {
+      allow create: if isTestingAdmin() ||
+        (signedIn() && customerIsActive() && request.resource.data.ownerUid == request.auth.uid);
+      allow read: if isTestingAdmin() || ownsTracking(trackingId);
+      allow update, delete: if isTestingAdmin();
+    }
+
+    match /tracking/{trackingId} {
+      allow create: if isTestingAdmin() || ownsTrackingAfterWrite(trackingId);
+      allow read: if isTestingAdmin() || ownsTracking(trackingId);
+      allow update, delete: if isTestingAdmin();
+    }
+
+    match /paymentInfo/{trackingId} {
+      allow read, write: if isTestingAdmin();
+      allow get: if ownsTracking(trackingId);
+    }
+
+    match /paymentSubmissions/{trackingId} {
+      allow read: if isTestingAdmin() || ownsTracking(trackingId);
+      allow create: if isTestingAdmin() ||
+        (ownsTracking(trackingId) &&
+         request.resource.data.keys().hasOnly(['transactionId', 'submittedAt']) &&
+         request.resource.data.transactionId is string &&
+         request.resource.data.transactionId.size() >= 6 &&
+         request.resource.data.transactionId.size() <= 100);
+      allow update: if isTestingAdmin() ||
+        (ownsTracking(trackingId) &&
+         resource.data.paymentStatus == 'Rejected' &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['transactionId', 'submittedAt', 'paymentStatus']) &&
+         request.resource.data.transactionId is string &&
+         request.resource.data.paymentStatus == 'Submitted');
+      allow delete: if isTestingAdmin();
+    }
+
+    match /paymentHistory/{historyId} {
+      // Customers can read only their own payment verification history.
+      // Only the Admin can create or modify history records.
+      allow read: if isTestingAdmin() ||
+        (signedIn() && customerIsActive() &&
+         resource.data.ownerUid == request.auth.uid);
+      allow create, update, delete: if isTestingAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isTestingAdmin();
+    }
+
+    match /publicServices/{serviceId} {
+      allow read: if true;
+      allow write: if isTestingAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if isTestingAdmin();
+    }
+  }
+}
