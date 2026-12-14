@@ -2,9 +2,11 @@ import {
  collection,getDocs,doc,setDoc,updateDoc,deleteDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
+let initialized=false;
 export async function initCustomerManagement(db,auth,adminUid){
  const $=id=>document.getElementById(id);
- if(!auth.currentUser||auth.currentUser.uid!==adminUid)return;
+ if(initialized||!auth.currentUser||auth.currentUser.uid!==adminUid)return;
+ initialized=true;
  const body=$("customerAccountRows"),message=$("customerAccountMessage");
  const search=null,modal=$("customerEditModal"),form=$("customerEditForm");
  let customers=[],editingId="";
