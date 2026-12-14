@@ -412,7 +412,8 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
    <button type="button" class="sidebar-link" data-stat="Completed"><span>✅</span> Completed आवेदन</button>
    <button type="button" class="sidebar-link" data-stat="Rejected"><span>❌</span> Rejected आवेदन</button>
   </details>
-  <button type="button" class="sidebar-link" data-open-section="customersSection"><span>👥</span> ग्राहक प्रबंधन</button>
+  <button type="button" class="sidebar-link" data-open-section="customersSection"><span>👥</span> Customer Records</button>
+  <button type="button" class="sidebar-link" data-open-section="customerManagementSection"><span>🧑‍💼</span> Customer Management</button>
   <details class="sidebar-group"><summary><span>🛠️</span> सेवा प्रबंधन <span class="sidebar-chevron">⌄</span></summary>
    <button type="button" class="sidebar-link" data-open-section="chargesSection"><span>💰</span> Service Charges</button>
    <button type="button" class="sidebar-link" data-open-section="catalogueSection"><span>🗂️</span> Public Service Catalogue</button>
@@ -574,6 +575,25 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
   </div>
  </div>
 </div></div></div></details>
+<details id="customerManagementSection" class="admin-accordion sidebar-managed section-customers">
+<summary><span class="accordion-icon">🧑‍💼</span><span class="accordion-title">Customer Management<small>ग्राहक अकाउंट, विवरण और सुरक्षा प्रबंधित करें</small></span></summary>
+<div class="admin-accordion-body">
+ <div class="admin-box">
+  <div class="toolbar" style="justify-content:space-between;gap:10px;flex-wrap:wrap">
+   <div><h2 style="margin:0">🧑‍💼 Customer Management</h2><p class="muted">केवल Firebase Customer Profiles की सूची। पुराने आवेदन इस सूची को दोबारा नहीं बनाएँगे।</p></div>
+   <button class="btn outline" id="refreshCustomerAccounts" type="button">↻ Refresh Customers</button>
+  </div>
+  <p id="customerAccountMessage" class="help" aria-live="polite">ग्राहक अकाउंट लोड हो रहे हैं...</p>
+  <div class="admin-table-wrap">
+   <table class="admin-table" style="min-width:1050px">
+    <thead><tr><th>Customer UID</th><th>नाम</th><th>मोबाइल</th><th>Email</th><th>स्थिति</th><th>कार्य</th></tr></thead>
+    <tbody id="customerAccountRows"><tr><td colspan="6">लोड हो रहा है...</td></tr></tbody>
+   </table>
+  </div>
+  <p class="muted" style="margin-top:12px">Delete करने पर केवल Customer Profile हटेगा। पुराने Applications, Tracking IDs और Payment History सुरक्षित रहेंगे।</p>
+ </div>
+</div>
+</details>
 <details id="applicationsSection" class="admin-accordion sidebar-managed section-applications">
 <summary><span class="accordion-icon">A</span><span class="accordion-title">Applications & Payment Verification<small>Search applications, update status and verify payments</small></span></summary>
 <div class="admin-accordion-body">
@@ -654,6 +674,18 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
  </div>
 </div></div></div></details>
 
+<div id="customerEditModal" class="details-modal hide" role="dialog" aria-modal="true" aria-labelledby="customerEditTitle">
+ <div class="details-content" style="max-width:520px">
+  <div class="details-header"><h2 id="customerEditTitle">ग्राहक विवरण बदलें</h2><button type="button" class="details-close" id="closeCustomerEdit">✕ बंद करें</button></div>
+  <form id="customerEditForm" class="admin-form" style="display:grid;gap:10px">
+   <label>Customer UID<input id="editCustomerId" type="text" readonly></label>
+   <label>पूरा नाम<input id="editCustomerName" type="text" required maxlength="70"></label>
+   <label>मोबाइल नंबर<input id="editCustomerMobile" type="tel" required maxlength="10" inputmode="numeric"></label>
+   <label>Email Address<input id="editCustomerEmail" type="email" required maxlength="120"></label>
+   <button class="btn" id="saveCustomerEdit" type="submit">बदलाव सेव करें</button>
+  </form>
+ </div>
+</div>
 <!-- DASHBOARD STATISTICS LIST MODAL -->
 <div id="statListModal" class="details-modal hide" role="dialog" aria-modal="true" aria-labelledby="statListTitle">
  <div class="stat-list-content">
@@ -709,6 +741,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
 import { DEFAULT_PUBLIC_SERVICES, APPLICATION_SERVICE_NAMES } from './assets/service-catalogue.js?v=resume-admin-20261211';
+import { initCustomerManagement } from './assets/customer-account-management.js?v=customer-management-1';
 
 import {
  getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
@@ -719,12 +752,12 @@ import {
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 const firebaseConfig={
- apiKey:"AIzaSyCkpdMXGe1jIsTglSHGinBvZOOtEFmjoKI",
- authDomain:"rahul-computer-s.firebaseapp.com",
- projectId:"rahul-computer-s",
- storageBucket:"rahul-computer-s.firebasestorage.app",
- messagingSenderId:"969449083821",
- appId:"1:969449083821:web:4696bc1253fa97ea304724"
+ apiKey:"AIzaSyDHy94aOUQy2frn2cXJbgqQWDuep_2nVXw",
+ authDomain:"rahul-computer-testing.firebaseapp.com",
+ projectId:"rahul-computer-testing",
+ storageBucket:"rahul-computer-testing.firebasestorage.app",
+ messagingSenderId:"437188624595",
+ appId:"1:437188624595:web:a840edfa59912c66c41426"
 };
 
 const app=initializeApp(firebaseConfig);
@@ -1912,6 +1945,7 @@ async function loadAll(){
   renderStats();
   renderCustomers();
   renderApplications();
+  await initCustomerManagement(db,auth,ADMIN_UID);
  }catch(err){
   $('summary').textContent='डेटा लोड नहीं हुआ: '+err.message;
   $('rows').innerHTML='<tr><td colspan="10" class="empty-row">डेटा लोड करने में समस्या: '+err.message+'</td></tr>';
