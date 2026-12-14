@@ -147,12 +147,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 const firebaseConfig={
- apiKey:"AIzaSyCkpdMXGe1jIsTglSHGinBvZOOtEFmjoKI",
- authDomain:"rahul-computer-s.firebaseapp.com",
- projectId:"rahul-computer-s",
- storageBucket:"rahul-computer-s.firebasestorage.app",
- messagingSenderId:"969449083821",
- appId:"1:969449083821:web:4696bc1253fa97ea304724"
+ apiKey:"AIzaSyDHy94aOUQy2frn2cXJbgqQWDuep_2nVXw",
+ authDomain:"rahul-computer-testing.firebaseapp.com",
+ projectId:"rahul-computer-testing",
+ storageBucket:"rahul-computer-testing.firebasestorage.app",
+ messagingSenderId:"437188624595",
+ appId:"1:437188624595:web:a840edfa59912c66c41426"
 };
 
 const app=initializeApp(firebaseConfig);
@@ -619,11 +619,39 @@ onAuthStateChanged(auth,async user=>{
   return;
  }
 
+ let profileData={};
+ try{
+  const profileRef=doc(db,"users",user.uid);
+  let profileSnap=await getDoc(profileRef);
+  if(!profileSnap.exists()){
+   const email=user.email||"";
+   const fallbackName=(user.displayName||email.split("@")[0]||"ग्राहक").trim();
+   await setDoc(profileRef,{
+    customerId:user.uid,name:fallbackName.length>=2?fallbackName:"ग्राहक",
+    mobile:"",email,accountStatus:"Active",
+    createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+   });
+   profileSnap=await getDoc(profileRef);
+  }
+  if(!profileSnap.exists())throw new Error("CUSTOMER_PROFILE_MISSING");
+  profileData=profileSnap.data();
+  if(profileData.accountStatus==="Blocked"){
+   await signOut(auth);
+   location.replace("login.html?blocked=1");
+   return;
+  }
+ }catch(error){
+  console.error("Customer profile migration:",error);
+  await signOut(auth);
+  location.replace("login.html?removed=1");
+  return;
+ }
+
  currentUser=user;
- const name=user.displayName||"ग्राहक";
+ const name=profileData.name||user.displayName||"ग्राहक";
  $("customerName").textContent=name;
  $("profileName").textContent=name;
- $("profileEmail").textContent=user.email||"उपलब्ध नहीं";
+ $("profileEmail").textContent=profileData.email||user.email||"उपलब्ध नहीं";
  $("profileUid").textContent=user.uid;
 
  await loadApplications(user);
