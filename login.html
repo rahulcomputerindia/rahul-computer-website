@@ -156,8 +156,10 @@ import {
 import {
  getAuth,createUserWithEmailAndPassword,
  signInWithEmailAndPassword,sendPasswordResetEmail,
- updateProfile,onAuthStateChanged
+ updateProfile,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,serverTimestamp}
+ from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 
 const firebaseConfig={
@@ -171,6 +173,7 @@ const firebaseConfig={
 
 const app=getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth=getAuth(app);
+const db=getFirestore(app);
 
 
 /* SAFE RETURN PAGE */
@@ -253,18 +256,11 @@ registerTab.addEventListener("click",showRegister);
 /* AUTH STATE - FIXED REDIRECT */
 
 let redirecting=false;
-
-onAuthStateChanged(auth,user=>{
-
- if(user && !redirecting){
-
-  redirecting=true;
-
-  // पहले से Login ग्राहक सीधे अपने माँगे गए पेज पर जाएगा।
-  location.replace(nextPage);
-
- }
-
+let registrationInProgress=false,loginInProgress=false;
+function makeLegacyProfile(user){const email=user.email||"",fallbackName=(user.displayName||email.split("@")[0]||"ग्राहक").trim();return {customerId:user.uid,name:fallbackName.length>=2?fallbackName:"ग्राहक",mobile:"",email,accountStatus:"Active",createdAt:serverTimestamp(),updatedAt:serverTimestamp()};}
+async function ensureCustomerProfile(user){const ref=doc(db,"users",user.uid);let snap=await getDoc(ref);if(!snap.exists()){await setDoc(ref,makeLegacyProfile(user));snap=await getDoc(ref);}if(!snap.exists())throw new Error("CUSTOMER_PROFILE_MISSING");return snap.data();}
+onAuthStateChanged(auth,async user=>{
+ if(user&&!redirecting&&!registrationInProgress&&!loginInProgress){try{const profile=await ensureCustomerProfile(user);if(profile.accountStatus==="Blocked"){await signOut(auth);showMessage("आपका अकाउंट फिलहाल Blocked है। सहायता के लिए RAHUL COMPUTER'S से संपर्क करें।","error");return;}redirecting=true;location.replace(nextPage);}catch(error){console.error("Customer profile check:",error);try{if(auth.currentUser)await signOut(auth);}catch(signOutError){console.error(signOutError);}showMessage(error.message==="CUSTOMER_PROFILE_MISSING"?"यह ग्राहक अकाउंट उपलब्ध नहीं है या हटाया जा चुका है।":"अकाउंट की स्थिति जाँची नहीं जा सकी। Internet जाँचकर दोबारा प्रयास करें।","error");}}
 },error=>{
 
  console.error("Authentication state error:",error);
@@ -316,16 +312,17 @@ registerForm.addEventListener("submit",async event=>{
 
  try{
 
+  registrationInProgress=true;
   const credential=await createUserWithEmailAndPassword(auth,email,password);
-
   await updateProfile(credential.user,{displayName:name});
-
-  location.replace(nextPage);
+  await setDoc(doc(db,"users",credential.user.uid),{customerId:credential.user.uid,name,mobile,email,accountStatus:"Active",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  redirecting=true;registrationInProgress=false;location.replace(nextPage);
 
  }catch(error){
 
   console.error("Registration error:",error);
-
+  try{if(auth.currentUser)await signOut(auth);}catch(signOutError){console.error(signOutError);}
+  registrationInProgress=false;
   let errorText="अकाउंट नहीं बन पाया।";
 
   if(error.code==="auth/email-already-in-use"){
@@ -372,21 +369,25 @@ loginForm.addEventListener("submit",async event=>{
 
  try{
 
+  loginInProgress=true;
   const credential=await signInWithEmailAndPassword(auth,email,password);
-
-  if(!credential.user){
-   throw new Error("Firebase ने User जानकारी नहीं दी।");
-  }
-
-  location.replace(nextPage);
+  if(!credential.user)throw new Error("Firebase ने User जानकारी नहीं दी।");
+  const profile=await ensureCustomerProfile(credential.user);
+  if(profile.accountStatus==="Blocked"){await signOut(auth);loginInProgress=false;showMessage("आपका अकाउंट फिलहाल Blocked है। सहायता के लिए RAHUL COMPUTER'S से संपर्क करें।","error");return;}
+  redirecting=true;loginInProgress=false;location.replace(nextPage);
 
  }catch(error){
 
   console.error("Login error:",error);
-
+  try{if(auth.currentUser&&!redirecting)await signOut(auth);}catch(signOutError){console.error(signOutError);}
+  loginInProgress=false;
   let errorText="Login नहीं हो पाया।";
 
-  if(error.code==="auth/invalid-credential" ||
+  if(error.message==="CUSTOMER_PROFILE_MISSING"){
+   errorText="यह ग्राहक अकाउंट उपलब्ध नहीं है या हटाया जा चुका है।";
+  }else if(error.code==="auth/permission-denied" || error.code==="permission-denied"){
+   errorText="ग्राहक अकाउंट की सुरक्षा जाँच पूरी नहीं हो सकी। Admin से संपर्क करें।";
+  }else if(error.code==="auth/invalid-credential" ||
      error.code==="auth/wrong-password" ||
      error.code==="auth/user-not-found"){
    errorText="Email या Password गलत है।";
