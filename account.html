@@ -614,16 +614,14 @@ $("logoutBtn").addEventListener("click",async()=>{
 });
 
 onAuthStateChanged(auth,async user=>{
- if(!user){
-  location.replace("login.html");
-  return;
- }
-
+ if(!user){location.replace("login.html");return;}
+ let profileData={};
+ try{const profileRef=doc(db,"users",user.uid);let profileSnap=await getDoc(profileRef);if(!profileSnap.exists()){const email=user.email||"",fallbackName=(user.displayName||email.split("@")[0]||"ग्राहक").trim();await setDoc(profileRef,{customerId:user.uid,name:fallbackName.length>=2?fallbackName:"ग्राहक",mobile:"",email,accountStatus:"Active",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});profileSnap=await getDoc(profileRef);}if(!profileSnap.exists())throw new Error("CUSTOMER_PROFILE_MISSING");profileData=profileSnap.data();if(profileData.accountStatus==="Blocked"){await signOut(auth);location.replace("login.html");return;}}catch(error){console.error("Customer profile migration:",error);try{await signOut(auth);}catch(signOutError){console.error(signOutError);}location.replace("login.html");return;}
  currentUser=user;
- const name=user.displayName||"ग्राहक";
+ const name=profileData.name||user.displayName||"ग्राहक";
  $("customerName").textContent=name;
  $("profileName").textContent=name;
- $("profileEmail").textContent=user.email||"उपलब्ध नहीं";
+ $("profileEmail").textContent=profileData.email||user.email||"उपलब्ध नहीं";
  $("profileUid").textContent=user.uid;
 
  await loadApplications(user);
