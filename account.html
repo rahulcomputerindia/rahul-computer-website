@@ -632,6 +632,7 @@ async function loadApplications(user){
 
   if(!apps.length){
    payments.appendChild(el("div","empty","अभी कोई भुगतान रिकॉर्ड उपलब्ध नहीं है।"));
+   $("dashboardPaymentSummary").textContent="भुगतान सारांश: अभी कोई भुगतान रिकॉर्ड नहीं है।";
    return;
   }
 
@@ -661,6 +662,7 @@ async function loadApplications(user){
   console.error(error);
   $("applicationsList").textContent="आवेदन लोड नहीं हुए: "+error.message;
   $("paymentsList").textContent="भुगतान जानकारी लोड नहीं हुई: "+error.message;
+  $("dashboardPaymentSummary").textContent="भुगतान सारांश: अभी जानकारी उपलब्ध नहीं है।";
  }finally{
   loadingApplications=false;
   $("refreshBtn").disabled=false;
