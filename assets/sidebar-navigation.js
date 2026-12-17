@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const page=document.body.dataset.sidebarPage||location.pathname.split("/").pop().replace(".html","");
-if(page==="admin")return;
+if(page==="admin"||page==="index")return;
 const configs={
 index:[["▦","उपलब्ध सेवाएँ","#services"],["ℹ","हमारे बारे में","#about"],["☎","संपर्क करें","footer"]],
 account:[["▣","डैशबोर्ड","dashboard"],["▦","मेरी सेवाएँ","services"],["♙","मेरा प्रोफाइल","profile"],["₹","मेरे भुगतान","payments"],["▤","मेरे आवेदन और Tracking","applications"]],
