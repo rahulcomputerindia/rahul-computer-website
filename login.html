@@ -14,8 +14,8 @@ body{
  display:flex;flex-direction:column;
 }
 header{
- background:linear-gradient(120deg,#073b75,#087ac2);
- color:white;padding:18px;
+ background:#fff;
+ color:#102b52;padding:12px 18px;box-shadow:0 4px 18px rgba(16,43,82,.08);border-bottom:1px solid #e8eef6;
 }
 .wrap{max-width:900px;margin:auto}
 nav{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap;font-size:14px}
@@ -58,6 +58,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
  background:#eff6ff;color:#1e40af;font-size:13px;line-height:1.6;
 }
 footer{background:#073b75;color:white;text-align:center;padding:18px;font-size:13px}
+.brand-logo-image{width:46px;height:46px;object-fit:contain;display:block;flex:0 0 46px;background:transparent}
 </style>
 </head>
 
@@ -65,7 +66,7 @@ footer{background:#073b75;color:white;text-align:center;padding:18px;font-size:1
 
 <header>
 <div class="wrap">
-<strong>🔷 RAHUL COMPUTER'S</strong>
+<div style="display:flex;align-items:center;gap:12px"><img class="brand-logo-image" src="assets/rahul-computers-logo.jpg" alt="RAHUL COMPUTER&#39;S logo"><strong style="color:#102b52">RAHUL COMPUTER’S</strong></div>
 <nav>
 <a href="index.html">होम</a>
 <a href="services.html">सभी सेवाएँ</a>
