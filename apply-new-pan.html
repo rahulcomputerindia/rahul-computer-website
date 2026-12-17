@@ -145,7 +145,7 @@ gate.querySelector('#fbLogin').onclick=async()=>{try{await signInWithEmailAndPas
 gate.querySelector('#fbRegister').onclick=async()=>{try{await createUserWithEmailAndPassword(auth,gate.querySelector('#fbEmail').value.trim(),gate.querySelector('#fbPassword').value);msg('अकाउंट बन गया और लॉगिन हो गया।')}catch(e){msg('Register Error: '+e.message)}};
 const signout=document.createElement('button');signout.type='button';signout.textContent='Logout';signout.style.cssText='padding:9px 14px;margin:8px 0;background:#475569;color:#fff;border:0;border-radius:8px';
 gate.append(signout);signout.onclick=()=>signOut(auth);
-onAuthStateChanged(auth,user=>{form.hidden=!user;gate.hidden=!!user;gate.querySelector('#fbLogin').hidden=!!user;gate.querySelector('#fbRegister').hidden=!!user;gate.querySelector('#fbEmail').hidden=!!user;gate.querySelector('#fbPassword').hidden=!!user;signout.hidden=!user;msg(user?'':'कृपया लॉगिन करें या नया ग्राहक अकाउंट बनाएँ।')});
+onAuthStateChanged(auth,user=>{form.hidden=!user;gate.querySelector('#fbLogin').hidden=!!user;gate.querySelector('#fbRegister').hidden=!!user;gate.querySelector('#fbEmail').hidden=!!user;gate.querySelector('#fbPassword').hidden=!!user;signout.hidden=!user;msg(user?'':'कृपया लॉगिन करें या नया ग्राहक अकाउंट बनाएँ।')});
 function value(id){return document.getElementById(id)?.value?.trim()||''}
 function collectForm(){const d={};form.querySelectorAll('input,select,textarea').forEach(el=>{if(el.id&&el.type!=='file')d[el.id]=el.value});return d}
 function makeTrackingId(){const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()}
