@@ -68,8 +68,9 @@ footer{text-align:center;padding:22px;color:#667085;font-size:12px}
 @media(max-width:420px){.header-inner{align-items:flex-start}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}.section{padding:15px}}
 .account-brand{display:flex;align-items:center;gap:12px;min-width:0}.brand-logo-image{width:46px;height:46px;object-fit:contain;display:block;flex:0 0 46px;background:transparent}
 </style>
-<meta name="robots" content="noindex, nofollow"></head>
-<body>
+<meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="assets/sidebar-navigation.css">
+</head>
+<body data-sidebar-page="account">
 
 <header>
 <div class="header-inner">
@@ -631,5 +632,6 @@ onAuthStateChanged(auth,async user=>{
  await loadCustomerPaymentHistory(user);
 });
 </script>
+<script src="assets/sidebar-navigation.js"></script>
 </body>
  </html>
