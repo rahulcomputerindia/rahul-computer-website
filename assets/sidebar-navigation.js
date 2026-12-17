@@ -28,8 +28,9 @@ function open(){document.body.classList.add("rc-sidebar-open");btn.setAttribute(
 function activate(item){
 const target=item[2];
 if(page==="account"){
-const sections=[...document.querySelectorAll("main.container > section")];
-sections.forEach(s=>s.hidden=true);
+const allSections=[...document.querySelectorAll("main.container > section")];
+allSections.forEach(s=>s.hidden=true);
+const sections=[...document.querySelectorAll("main.container > section.section")];
 const welcome=document.querySelector("main.container > .welcome"),stats=document.querySelector("main.container > .stats");
 if(target==="dashboard"){if(welcome)welcome.hidden=false;if(stats)stats.hidden=false}
 else{
@@ -58,7 +59,7 @@ btn.addEventListener("click",open);close.addEventListener("click",shut);overlay.
 document.addEventListener("keydown",e=>{if(e.key==="Escape")shut()});
 document.body.append(btn,overlay,side);
 if(page==="account"){
-const sections=[...document.querySelectorAll("main.container > section")];sections.forEach(s=>s.hidden=true);
+const allSections=[...document.querySelectorAll("main.container > section")];allSections.forEach(s=>s.hidden=true);
 const w=document.querySelector("main.container > .welcome"),st=document.querySelector("main.container > .stats");if(w)w.hidden=false;if(st)st.hidden=false;
 }
 })();
