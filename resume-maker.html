@@ -86,6 +86,7 @@
 .brand-logo-image{width:46px;height:46px;object-fit:contain;display:block;flex:0 0 46px;background:transparent}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+ <link rel="stylesheet" href="assets/site-footer.css?v=footer-20261217">
 </head>
 <body>
 <header class="top"><div class="topin"><div style="display:flex;align-items:center;gap:12px"><img class="brand-logo-image" src="assets/rahul-computers-logo.jpg" alt="RAHUL COMPUTER&#39;S logo"><strong style="color:#102b52">RAHUL COMPUTER’S · Resume Maker</strong></div><a href="index.html">← वेबसाइट पर वापस जाएँ</a></div></header>
@@ -210,6 +211,22 @@ $('download').onclick=async()=>{if(!value('fullName')){alert('कृपया �
 $('clear').onclick=()=>{if(!confirm('क्या आप भरी हुई सभी जानकारी साफ करना चाहते हैं?'))return;watch.forEach(id=>$(id).value='');photoData='';$('photoInput').value='';$('photoPreview').removeAttribute('src');$('photoPreview').style.display='none';$('p-photo').removeAttribute('src');Object.keys(chosenSkills).forEach(k=>chosenSkills[k]=[]);chosenLanguages.length=0;$("languageSelect").value="";$("skillType").value="technical";fillSkillOptions();$("skillSelect").value="";$("educationList").innerHTML="";$("experienceList").innerHTML="";$("templateSelect").value="blue";render()};
 $("resumeDate").value=new Date().toISOString().slice(0,10);render();
 </script>
+<footer class="site-footer" aria-label="वेबसाइट फुटर">
+ <div class="site-footer-inner">
+  <div class="site-footer-top">
+   <div class="site-footer-brand"><strong>RAHUL COMPUTER’S</strong><span>Digital Seva • Online Services</span><p>अमिलिया, मैहर, मध्यप्रदेश</p></div>
+   <div class="site-footer-contact">
+    <a class="site-footer-contact-link" href="mailto:rahulsenhelp@gmail.com"><span class="site-footer-icon">✉</span><span>ईमेल करें<small>rahulsenhelp@gmail.com</small></span></a>
+    <a class="site-footer-contact-link" href="https://wa.me/919752039020" target="_blank" rel="noopener noreferrer"><span class="site-footer-icon">◉</span><span>WhatsApp सहायता<small>चैट शुरू करें</small></span></a>
+   </div>
+  </div>
+  <div class="site-footer-links-heading">महत्वपूर्ण लिंक</div>
+  <nav class="site-footer-links" aria-label="वेबसाइट के मुख्य पेज">
+   <a href="index.html"><span>⌂</span>होम</a><a href="services.html"><span>▦</span>सभी सेवाएँ</a><a href="apply.html"><span>✎</span>ऑनलाइन आवेदन</a><a href="apply-new-pan.html"><span>▣</span>नया PAN</a><a href="account.html"><span>♙</span>मेरा अकाउंट</a><a href="photo-pdf.html"><span>▧</span>Photo &amp; PDF Tools</a><a href="resume-maker.html"><span>▤</span>Resume Maker</a><a href="login.html"><span>↪</span>लॉगिन / रजिस्टर</a><a href="privacy.html"><span>◆</span>गोपनीयता नीति</a><a href="terms.html"><span>§</span>नियम एवं शर्तें</a>
+  </nav>
+  <div class="site-footer-bottom"><span>© 2026 RAHUL COMPUTER’S. सर्वाधिकार सुरक्षित।</span><span>Designed &amp; Managed by <strong>Rahul Sen</strong></span></div>
+ </div>
+</footer>
 </body></html>
 <style>
 /* Match Rahul_Sen_Resume_Updated.pdf contact and signature alignment */
