@@ -57,5 +57,6 @@ button{min-height:40px}
   .featured-services-panel .services-grid,.featured-services-panel .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 }
 
-/* Keep the homepage navigation toggle aligned to the right of the brand. */
-#menu{margin-left:auto}
+/* Pin the homepage mobile menu to the far-right corner of the header. */
+.header .wrap.nav{position:relative}
+.header #menu{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0!important;flex:0 0 auto;z-index:3}
