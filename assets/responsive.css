@@ -56,3 +56,6 @@ button{min-height:40px}
   .sidebar-link{font-size:13px;padding:10px}
   .featured-services-panel .services-grid,.featured-services-panel .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 }
+
+/* Keep the homepage navigation toggle aligned to the right of the brand. */
+#menu{margin-left:auto}
