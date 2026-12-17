@@ -2,9 +2,9 @@
 "use strict";
 const page=document.body.dataset.sidebarPage||location.pathname.split("/").pop().replace(".html","");
 const configs={
-index:[["▦","उपलब्ध सेवाएँ","#services"],["★","प्रमुख सेवाएँ","#featuredServicesSection"],["ℹ","हमारे बारे में","#about"],["☎","संपर्क करें","footer"]],
+index:[["▦","उपलब्ध सेवाएँ","#services"],["ℹ","हमारे बारे में","#about"],["☎","संपर्क करें","footer"]],
 account:[["▣","डैशबोर्ड","dashboard"],["▦","मेरी सेवाएँ","services"],["♙","मेरा प्रोफाइल","profile"],["₹","मेरे भुगतान","payments"],["▤","मेरे आवेदन और Tracking","applications"]],
-services:[["⌕","सेवा खोजें","#search"],["★","प्रमुख सेवाएँ","#featuredServicesSection"],["▦","सेवा श्रेणियाँ","#filters"],["▤","सभी सेवाएँ","#services"]],
+services:[["⌕","सेवा खोजें","#search"],["▦","सेवा श्रेणियाँ","#filters"],["▤","सभी सेवाएँ","#services"]],
 "apply-new-pan":[["1","आवेदन विवरण","#f",0],["2","आवेदन सेव करें और भुगतान","#f",1]],
 apply:[["▤","ऑनलाइन आवेदन फॉर्म",".hero"]],
 login:[["↪","Login","#loginTab"],["＋","नया अकाउंट","#registerTab"]],
