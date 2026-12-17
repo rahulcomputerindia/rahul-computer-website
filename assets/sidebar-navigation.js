@@ -27,7 +27,7 @@ toggle.setAttribute("aria-label","मेन्यू खोलें");toggle.se
 const overlay=document.createElement("div");overlay.className="sidebar-overlay";overlay.id="pageSidebarOverlay";
 const side=document.createElement("aside");side.className="admin-sidebar";side.id="pageAdminSidebar";side.setAttribute("aria-label","पेज नेविगेशन");side.setAttribute("aria-hidden","true");
 const head=document.createElement("div");head.className="sidebar-head";
-const identity=document.createElement("div");identity.innerHTML="<strong>RAHUL COMPUTER’S</strong><small>Page Navigation</small>";
+const identity=document.createElement("div");identity.innerHTML="<strong>RAHUL COMPUTER’S</strong><small>Admin Navigation</small>";
 const close=document.createElement("button");close.type="button";close.id="pageSidebarClose";close.setAttribute("aria-label","मेन्यू बंद करें");close.textContent="✕";
 head.append(identity,close);
 const nav=document.createElement("nav");nav.className="sidebar-nav";
@@ -66,7 +66,7 @@ const home=document.createElement("a");home.className="sidebar-link";home.href="
 const homeIcon=document.createElement("span");homeIcon.textContent="🏠";
 const homeText=document.createElement("span");homeText.textContent="होम पेज";
 home.append(homeIcon,homeText);nav.append(home);
-const foot=document.createElement("div");foot.className="sidebar-foot";foot.innerHTML="RAHUL COMPUTER’S<br><small>Digital Seva • Online Services</small>";
+const foot=document.createElement("div");foot.className="sidebar-foot";foot.innerHTML="🔐 सुरक्षित Admin Panel<br><small>केवल अधिकृत उपयोग के लिए</small>";
 side.append(head,nav,foot);
 toggle.addEventListener("click",open);close.addEventListener("click",shut);overlay.addEventListener("click",shut);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")shut()});
