@@ -87,8 +87,9 @@
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
+<link rel="stylesheet" href="assets/sidebar-navigation.css">
 </head>
-<body>
+<body data-sidebar-page="resume-maker">
 <header class="top"><div class="topin"><div style="display:flex;align-items:center;gap:12px"><img class="brand-logo-image" src="assets/rahul-computers-logo.jpg" alt="RAHUL COMPUTER&#39;S logo"><strong style="color:#102b52">RAHUL COMPUTER’S · Resume Maker</strong></div><a href="index.html">← वेबसाइट पर वापस जाएँ</a></div></header>
 <main class="wrap">
 <div class="intro"><h1>मुफ्त ऑनलाइन Resume Maker</h1><p>जानकारी भरें, अपना Resume देखें और PDF में सेव करें।</p></div>
@@ -212,6 +213,7 @@ $('clear').onclick=()=>{if(!confirm('क्या आप भरी हुई स
 $("resumeDate").value=new Date().toISOString().slice(0,10);render();
 </script>
 
+<script src="assets/sidebar-navigation.js"></script>
 </body></html>
 <style>
 /* Match Rahul_Sen_Resume_Updated.pdf contact and signature alignment */
