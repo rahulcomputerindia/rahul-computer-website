@@ -1,5 +1,8 @@
-/* Shared page sidebar navigation: layout only */
-#rcSidebarToggle{position:fixed;left:14px;top:88px;z-index:10020;width:46px;height:46px;border:0;border-radius:13px;background:#123b70;color:#fff;font-size:23px;box-shadow:0 5px 18px rgba(16,43,82,.22);cursor:pointer}
+/* Shared sidebar navigation: hamburger stays inside the page header; drawer is closed by default */
+header{position:relative}
+#rcSidebarToggle{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:10020;width:42px;height:42px;border:0;border-radius:11px;background:#123b70;color:#fff;font-size:22px;line-height:1;box-shadow:0 4px 13px rgba(16,43,82,.18);cursor:pointer;display:grid;place-items:center}
+.rc-menu-host{position:relative!important;padding-left:54px!important}
+header #menu{display:none!important}
 #rcSidebarOverlay{position:fixed;inset:0;background:rgba(8,24,45,.42);z-index:10021;opacity:0;visibility:hidden;transition:.2s}
 #rcSidebar{position:fixed;top:0;bottom:0;left:0;width:min(300px,84vw);background:#fff;z-index:10022;transform:translateX(-105%);transition:transform .24s ease;box-shadow:12px 0 32px rgba(13,39,72,.18);display:flex;flex-direction:column;padding:18px;overflow-y:auto}
 body.rc-sidebar-open #rcSidebar{transform:translateX(0)}
@@ -10,5 +13,5 @@ body.rc-sidebar-open #rcSidebarOverlay{opacity:1;visibility:visible}
 #rcSidebar .rc-side-link{display:flex;align-items:center;gap:11px;width:100%;padding:12px 13px;margin:3px 0;border:0;border-radius:10px;background:transparent;color:#263d59;text-decoration:none;text-align:left;font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;cursor:pointer}
 #rcSidebar .rc-side-link:hover,#rcSidebar .rc-side-link.active{background:#eaf2fc;color:#0b55a1}
 #rcSidebar .rc-side-home{margin-top:10px;border-top:1px solid #e8eef6;padding-top:12px}
-@media(min-width:900px){#rcSidebarToggle{top:100px}}
+@media(max-width:560px){#rcSidebarToggle{width:39px;height:39px}.rc-menu-host{padding-left:50px!important}}
 @media(prefers-reduced-motion:reduce){#rcSidebar,#rcSidebarOverlay{transition:none}}
