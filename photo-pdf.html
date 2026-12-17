@@ -140,13 +140,16 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 .tool-wrap{margin:16px auto 24px}
 @media(max-width:560px){.header{padding:9px 12px}.header .wrap.nav{gap:8px}.header .brand{gap:7px;max-width:calc(100% - 47px)}.header .brand>span{font-size:13px;line-height:1.15}.header .brand-logo-image{width:39px!important;height:39px!important;flex-basis:39px!important}.header .brand small{font-size:10px;line-height:1.2}.sidebar-toggle{width:39px;height:39px;font-size:21px}.photo-tools-hero{padding:7px 0 8px}.photo-tools-hero h1{font-size:17px}.photo-tools-hero p{font-size:11px}.tool-wrap{margin-top:13px}}
 
-.photo-tools-footer{margin-top:34px;background:linear-gradient(120deg,#102b52,#174b83);color:#fff;padding:22px 14px calc(22px + env(safe-area-inset-bottom));text-align:center;border-top:3px solid #2b8acb}
-.photo-tools-footer-inner{max-width:900px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:6px}
-.photo-tools-footer strong{font-size:16px;letter-spacing:.2px}
-.photo-tools-footer span{font-size:12px;line-height:1.5;color:#d9e8fa}
-.photo-tools-footer a{display:inline-block;margin-top:5px;padding:8px 15px;border:1px solid #8bbce8;border-radius:20px;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
-.photo-tools-footer a:active,.photo-tools-footer a:hover{background:#ffffff1c}
-@media(max-width:560px){.photo-tools-footer{margin-top:24px;padding:18px 12px calc(18px + env(safe-area-inset-bottom))}.photo-tools-footer strong{font-size:15px}.photo-tools-footer span{font-size:11px}}
+.photo-tools-footer{margin-top:34px;background:linear-gradient(120deg,#102b52,#174b83);color:#fff;padding:24px 14px calc(24px + env(safe-area-inset-bottom));text-align:center;border-top:3px solid #2b8acb}
+.photo-tools-footer-inner{max-width:900px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:7px}
+.photo-tools-footer strong{font-size:17px;letter-spacing:.25px}
+.photo-tools-footer .footer-tagline{font-size:12px;line-height:1.4;color:#d9e8fa}
+.photo-tools-footer .footer-location{font-size:12px;line-height:1.5;color:#d9e8fa}
+.photo-tools-footer .footer-contact-title{margin-top:7px;font-size:11px;font-weight:700;letter-spacing:.5px;color:#bcd9f5}
+.photo-tools-footer .footer-contact-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin-top:3px}
+.photo-tools-footer .footer-contact-links a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 16px;border:1px solid #8bbce8;border-radius:22px;background:#ffffff12;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
+.photo-tools-footer .footer-contact-links a:active,.photo-tools-footer .footer-contact-links a:hover{background:#ffffff28}
+@media(max-width:560px){.photo-tools-footer{margin-top:24px;padding:20px 12px calc(20px + env(safe-area-inset-bottom))}.photo-tools-footer strong{font-size:15px}.photo-tools-footer .footer-tagline,.photo-tools-footer .footer-location{font-size:11px}.photo-tools-footer .footer-contact-links{width:100%;gap:8px}.photo-tools-footer .footer-contact-links a{min-width:145px;flex:1 1 145px;padding:8px 10px}}
 </style>
 </head>
 <body>
@@ -295,10 +298,13 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 <footer class="photo-tools-footer">
  <div class="photo-tools-footer-inner">
   <strong>RAHUL COMPUTER’S</strong>
-  <span>Digital Seva • Online Services</span>
-  <span>अमिलिया, मैहर, मध्यप्रदेश</span>
-  <a href="mailto:rahulsenhelp@gmail.com">ईमेल: rahulsenhelp@gmail.com</a>
-  <a href="https://wa.me/919752039020" target="_blank" rel="noopener noreferrer">WhatsApp सहायता</a>
+  <span class="footer-tagline">Digital Seva • Online Services</span>
+  <span class="footer-location">अमिलिया, मैहर, मध्यप्रदेश</span>
+  <span class="footer-contact-title">सहायता एवं संपर्क</span>
+  <div class="footer-contact-links">
+   <a href="mailto:rahulsenhelp@gmail.com">✉ ईमेल करें</a>
+   <a href="https://wa.me/919752039020" target="_blank" rel="noopener noreferrer">WhatsApp पर संपर्क करें</a>
+  </div>
  </div>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
