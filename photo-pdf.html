@@ -111,10 +111,11 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
 
 <style id="photo-pdf-customer-menu">
 .header{position:relative;z-index:20;background:#fff!important;color:#102b52!important;padding:10px 20px;box-shadow:0 5px 22px rgba(21,55,92,.06)!important;border-bottom:1px solid #e8eef6!important}
-.header .wrap.nav{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.header .brand{display:flex;align-items:center;gap:11px;min-width:0;color:#102b52!important;text-decoration:none;font-weight:800;letter-spacing:-.5px}
+.header .wrap.nav{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:flex-start!important;gap:10px}
+.header .brand{display:flex;align-items:center;gap:8px;min-width:0;max-width:calc(100% - 54px);margin:0!important;flex:0 1 auto;color:#102b52!important;text-decoration:none;font-weight:800;letter-spacing:-.5px}
+.header .brand>span{display:flex;flex-direction:column;justify-content:center;min-width:0;font-size:16px;line-height:1.2;white-space:normal}
 .header .brand span,.header .brand small{color:#102b52!important}
-.header .brand small{display:block;font-size:12px;letter-spacing:0;color:#6b7d94!important;font-weight:500}
+.header .brand small{display:block;font-size:12px;line-height:1.25;letter-spacing:0;color:#6b7d94!important;font-weight:500}
 .header .brand-logo-image{width:44px!important;height:44px!important;object-fit:contain;display:block;flex:0 0 44px}
 .sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #c8dcf5;border-radius:11px;background:#fff;color:#075bd5;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px #123b7b12;flex:none}
 .sidebar-overlay{position:fixed;inset:0;background:rgba(13,35,67,.42);backdrop-filter:blur(2px);z-index:11990;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
@@ -137,7 +138,15 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 .photo-tools-hero h1{margin:0;color:#123b70;font-size:19px;line-height:1.25;font-weight:800}
 .photo-tools-hero p{margin:3px 0 0;color:#647b98;font-size:12px;line-height:1.35}
 .tool-wrap{margin:16px auto 24px}
-@media(max-width:560px){.header{padding:9px 12px}.header .wrap.nav{gap:8px}.header .brand-logo-image{width:39px!important;height:39px!important;flex-basis:39px!important}.header .brand small{font-size:10px}.sidebar-toggle{width:39px;height:39px;font-size:21px}.photo-tools-hero{padding:7px 0 8px}.photo-tools-hero h1{font-size:17px}.photo-tools-hero p{font-size:11px}.tool-wrap{margin-top:13px}}
+@media(max-width:560px){.header{padding:9px 12px}.header .wrap.nav{gap:8px}.header .brand{gap:7px;max-width:calc(100% - 47px)}.header .brand>span{font-size:13px;line-height:1.15}.header .brand-logo-image{width:39px!important;height:39px!important;flex-basis:39px!important}.header .brand small{font-size:10px;line-height:1.2}.sidebar-toggle{width:39px;height:39px;font-size:21px}.photo-tools-hero{padding:7px 0 8px}.photo-tools-hero h1{font-size:17px}.photo-tools-hero p{font-size:11px}.tool-wrap{margin-top:13px}}
+
+.photo-tools-footer{margin-top:34px;background:linear-gradient(120deg,#102b52,#174b83);color:#fff;padding:22px 14px calc(22px + env(safe-area-inset-bottom));text-align:center;border-top:3px solid #2b8acb}
+.photo-tools-footer-inner{max-width:900px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+.photo-tools-footer strong{font-size:16px;letter-spacing:.2px}
+.photo-tools-footer span{font-size:12px;line-height:1.5;color:#d9e8fa}
+.photo-tools-footer a{display:inline-block;margin-top:5px;padding:8px 15px;border:1px solid #8bbce8;border-radius:20px;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+.photo-tools-footer a:active,.photo-tools-footer a:hover{background:#ffffff1c}
+@media(max-width:560px){.photo-tools-footer{margin-top:24px;padding:18px 12px calc(18px + env(safe-area-inset-bottom))}.photo-tools-footer strong{font-size:15px}.photo-tools-footer span{font-size:11px}}
 </style>
 </head>
 <body>
@@ -283,7 +292,14 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
  <div id="message" role="status" aria-live="polite"></div>
  <div id="preview"></div>
 </main>
-<footer>RAHUL COMPUTER'S · अमिलिया, मैहर, मध्यप्रदेश · सहायता: 9752039020</footer>
+<footer class="photo-tools-footer">
+ <div class="photo-tools-footer-inner">
+  <strong>RAHUL COMPUTER’S</strong>
+  <span>Digital Seva • Online Services</span>
+  <span>अमिलिया, मैहर, मध्यप्रदेश</span>
+  <a href="tel:9752039020">सहायता: 9752039020</a>
+ </div>
+</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
