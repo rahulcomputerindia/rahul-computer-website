@@ -120,3 +120,22 @@
 .pan-launch-link{display:inline-block;color:#0755b8;font-weight:800;font-size:13px}
 .pan-coming-soon{align-self:flex-start;flex:none;padding:7px 10px;border-radius:30px;background:#fff2cc;color:#8a5700;font-size:11px;font-weight:900;white-space:nowrap}
 @media(max-width:560px){.pan-launch-panel{align-items:flex-start;gap:12px;padding:14px}.pan-launch-icon{width:48px;height:48px;font-size:27px;border-radius:13px}.pan-launch-copy h2{font-size:19px}.pan-coming-soon{position:absolute;right:10px;top:10px;font-size:9px}.pan-launch-copy{padding-right:72px}}
+
+
+/* Original RAHUL COMPUTER'S header logo */
+.brand-logo-image {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  object-position: center;
+  flex: 0 0 44px;
+}
+
+@media (max-width: 560px) {
+  .brand-logo-image {
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+  }
+}

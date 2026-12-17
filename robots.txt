@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rahul-computer-s.web.app/sitemap.xml
