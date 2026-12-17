@@ -1,17 +1,23 @@
-/* Shared sidebar navigation: hamburger stays inside the page header; drawer is closed by default */
-header{position:relative}
-#rcSidebarToggle{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:10020;width:42px;height:42px;border:0;border-radius:11px;background:#123b70;color:#fff;font-size:22px;line-height:1;box-shadow:0 4px 13px rgba(16,43,82,.18);cursor:pointer;display:grid;place-items:center}
-.rc-menu-host{position:relative!important;padding-left:54px!important}
-header #menu{display:none!important}
-#rcSidebarOverlay{position:fixed;inset:0;background:rgba(8,24,45,.42);z-index:10021;opacity:0;visibility:hidden;transition:.2s}
-#rcSidebar{position:fixed;top:0;bottom:0;left:0;width:min(300px,84vw);background:#fff;z-index:10022;transform:translateX(-105%);transition:transform .24s ease;box-shadow:12px 0 32px rgba(13,39,72,.18);display:flex;flex-direction:column;padding:18px;overflow-y:auto}
-body.rc-sidebar-open #rcSidebar{transform:translateX(0)}
-body.rc-sidebar-open #rcSidebarOverlay{opacity:1;visibility:visible}
-#rcSidebar .rc-side-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0 18px;border-bottom:1px solid #e8eef6;margin-bottom:12px}
-#rcSidebar .rc-side-title{font-weight:800;color:#12345b;font-size:16px}
-#rcSidebar .rc-side-close{border:0;background:#eef3f9;color:#183b65;border-radius:9px;width:36px;height:36px;font-size:21px;cursor:pointer}
-#rcSidebar .rc-side-link{display:flex;align-items:center;gap:11px;width:100%;padding:12px 13px;margin:3px 0;border:0;border-radius:10px;background:transparent;color:#263d59;text-decoration:none;text-align:left;font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;cursor:pointer}
-#rcSidebar .rc-side-link:hover,#rcSidebar .rc-side-link.active{background:#eaf2fc;color:#0b55a1}
-#rcSidebar .rc-side-home{margin-top:10px;border-top:1px solid #e8eef6;padding-top:12px}
-@media(max-width:560px){#rcSidebarToggle{width:39px;height:39px}.rc-menu-host{padding-left:50px!important}}
-@media(prefers-reduced-motion:reduce){#rcSidebar,#rcSidebarOverlay{transition:none}}
+/* Page navigation uses the same slide-out sidebar design as Admin Panel */
+.page-sidebar-header{display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important}
+.page-sidebar-header>.sidebar-toggle{order:-1}
+.sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #c8dcf5;border-radius:11px;background:#fff;color:#075bd5;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px #123b7b12;flex:none}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(13,35,67,.42);backdrop-filter:blur(2px);z-index:11990;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+.admin-sidebar{position:fixed;z-index:11995;top:0;bottom:0;left:0;width:min(86vw,330px);background:#fff;color:#17365f;box-shadow:12px 0 35px rgba(15,45,85,.18);transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;border-right:1px solid #d8e6f7}
+body.sidebar-open{overflow:hidden}
+body.sidebar-open .sidebar-overlay{opacity:1;visibility:visible}
+body.sidebar-open .admin-sidebar{transform:translateX(0)}
+.sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px 16px;border-bottom:1px solid #e2ecf8;background:linear-gradient(110deg,#f5f9ff,#eaf3ff)}
+.sidebar-head strong{display:block;color:#103b79;font-size:16px}
+.sidebar-head small{display:block;color:#66809f;font-size:11px;margin-top:3px}
+.sidebar-head button{width:35px;height:35px;border:0;border-radius:9px;background:#e3efff;color:#0756b8;font-size:19px;font-weight:800;cursor:pointer}
+.sidebar-nav{padding:12px;overflow-y:auto;flex:1;display:grid;align-content:start;gap:5px}
+.sidebar-link,.sidebar-group>summary{width:100%;display:flex;align-items:center;gap:11px;border:0;border-radius:10px;padding:12px 11px;background:#fff;color:#25466e;font-size:14px;font-weight:750;text-align:left;cursor:pointer;min-height:45px;text-decoration:none}
+.sidebar-link>span:first-child,.sidebar-group>summary>span:first-child{width:25px;text-align:center;font-size:18px;flex:none}
+.sidebar-link:hover,.sidebar-link:focus-visible,.sidebar-group>summary:hover{background:#edf5ff;color:#0756b8;outline:none}
+.sidebar-divider{height:1px;background:#e2eaf5;margin:8px 4px}
+.sidebar-foot{padding:14px 16px;border-top:1px solid #e2ecf8;background:#f8fbff;color:#24518a;font-size:12px;font-weight:800;line-height:1.7}
+.sidebar-foot small{font-weight:500;color:#7186a1}
+@media(max-width:600px){.sidebar-toggle{width:39px;height:39px;font-size:21px}}
+@media(min-width:601px){.admin-sidebar{width:310px}}
+@media(prefers-reduced-motion:reduce){.admin-sidebar,.sidebar-overlay{transition:none}}
