@@ -2,11 +2,11 @@
 "use strict";
 const page=document.body.dataset.sidebarPage||location.pathname.split("/").pop().replace(".html","");
 const configs={
-index:[["⌂","होम पेज","#top"],["▦","उपलब्ध सेवाएँ","#services"],["★","प्रमुख सेवाएँ","#featuredServicesSection"],["ℹ","हमारे बारे में","#about"],["☎","संपर्क करें","footer"]],
+index:[["▦","उपलब्ध सेवाएँ","#services"],["★","प्रमुख सेवाएँ","#featuredServicesSection"],["ℹ","हमारे बारे में","#about"],["☎","संपर्क करें","footer"]],
 account:[["▣","डैशबोर्ड","dashboard"],["▦","मेरी सेवाएँ","services"],["♙","मेरा प्रोफाइल","profile"],["₹","मेरे भुगतान","payments"],["▤","मेरे आवेदन और Tracking","applications"]],
-services:[["⌕","सेवा खोजें","#search"],["★","प्रमुख सेवाएँ","#featuredServicesSection"],["▦","सभी सेवाएँ","#filters"]],
-"apply-new-pan":[["1","Personal Information","#f",0],["2","Document & Address Details","#f",0],["3","Application Save & Upload","#f",1],["4","Payment & Receipt","#f",1]],
-apply:[["▤","ऑनलाइन आवेदन फॉर्म","#applyForm"]],
+services:[["⌕","सेवा खोजें","#search"],["★","प्रमुख सेवाएँ","#featuredServicesSection"],["▦","सेवा श्रेणियाँ","#filters"],["▤","सभी सेवाएँ","#services"]],
+"apply-new-pan":[["1","आवेदन विवरण","#f",0],["2","आवेदन सेव करें और भुगतान","#f",1]],
+apply:[["▤","ऑनलाइन आवेदन फॉर्म",".hero"]],
 login:[["↪","Login","#loginTab"],["＋","नया अकाउंट","#registerTab"]],
 "api-test":[["⚙","Firebase API Test","h3"]],
 "photo-pdf":[["▧","JPG से PDF","#tabJpg"],["✂","PAN Photo & Signature","#tabPan"],["▣","Advanced Photo Editor","#tabAdvanced"],["▤","PDF से JPG","#tabPdf"]],
@@ -48,7 +48,7 @@ if(target==="#previewPanel"){const b=document.getElementById("showPreview");if(b
 else if(target==="#formPanel"){const b=document.getElementById("editForm");if(b)b.click()}
 }else{
 let el=target.startsWith("#")?document.querySelector(target):document.querySelector(target);
-if(el){if(el.hidden)el.hidden=false;el.scrollIntoView({behavior:"smooth",block:"start"})}
+if(el&&!el.hidden){el.scrollIntoView({behavior:"smooth",block:"start"})}
 }
 shut();
 }
