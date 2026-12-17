@@ -7,7 +7,7 @@ body.rc-sidebar-open #rcSidebarOverlay{opacity:1;visibility:visible}
 #rcSidebar .rc-side-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0 18px;border-bottom:1px solid #e8eef6;margin-bottom:12px}
 #rcSidebar .rc-side-title{font-weight:800;color:#12345b;font-size:16px}
 #rcSidebar .rc-side-close{border:0;background:#eef3f9;color:#183b65;border-radius:9px;width:36px;height:36px;font-size:21px;cursor:pointer}
-#rcSidebar .rc-side-link{display:flex;align-items:center;gap:11px;width:100%;padding:12px 13px;margin:3px 0;border:0;border-radius:10px;background:transparent;color:#263d59;text-decoration:none;text-align:left;font:600 14px/1.4 inherit;cursor:pointer}
+#rcSidebar .rc-side-link{display:flex;align-items:center;gap:11px;width:100%;padding:12px 13px;margin:3px 0;border:0;border-radius:10px;background:transparent;color:#263d59;text-decoration:none;text-align:left;font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;cursor:pointer}
 #rcSidebar .rc-side-link:hover,#rcSidebar .rc-side-link.active{background:#eaf2fc;color:#0b55a1}
 #rcSidebar .rc-side-home{margin-top:10px;border-top:1px solid #e8eef6;padding-top:12px}
 @media(min-width:900px){#rcSidebarToggle{top:100px}}
