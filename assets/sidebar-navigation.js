@@ -16,7 +16,7 @@ privacy:[["♧","गोपनीयता नीति","main"]]
 };
 if(page==="admin")return;
 const items=configs[page]||[];
-const btn=document.createElement("button");btn.id="rcSidebarToggle";btn.type="button";btn.setAttribute("aria-label","मेन्यू खोलें");btn.setAttribute("aria-expanded","false");btn.textContent="☰";
+const header=document.querySelector("header");if(!header)return;const host=header.querySelector(".header-inner,.topin,.top,.brand-row,.nav,.wrap")||header;host.classList.add("rc-menu-host");const btn=document.createElement("button");btn.id="rcSidebarToggle";btn.type="button";btn.setAttribute("aria-label","मेन्यू खोलें");btn.setAttribute("aria-expanded","false");btn.textContent="☰";
 const overlay=document.createElement("div");overlay.id="rcSidebarOverlay";
 const side=document.createElement("nav");side.id="rcSidebar";side.setAttribute("aria-label","पेज मेन्यू");
 const head=document.createElement("div");head.className="rc-side-head";
@@ -57,7 +57,7 @@ items.forEach((item,i)=>{const b=document.createElement("button");b.type="button
 const home=document.createElement("a");home.className="rc-side-link rc-side-home";home.href="index.html";home.innerHTML="<span aria-hidden='true'>⌂</span><span>होम पेज पर जाएँ</span>";side.append(home);
 btn.addEventListener("click",open);close.addEventListener("click",shut);overlay.addEventListener("click",shut);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")shut()});
-document.body.append(btn,overlay,side);
+host.insertBefore(btn,host.firstChild);document.body.append(overlay,side);
 if(page==="account"){
 const allSections=[...document.querySelectorAll("main.container > section")];allSections.forEach(s=>s.hidden=true);
 const w=document.querySelector("main.container > .welcome"),st=document.querySelector("main.container > .stats");if(w)w.hidden=false;if(st)st.hidden=false;
