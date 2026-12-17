@@ -1,4 +1,4 @@
-/* Page navigation uses the same slide-out sidebar design as Admin Panel */
+/* Exact Admin Panel sidebar styling reused on non-admin pages */
 .page-sidebar-header{display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important}
 .page-sidebar-header>.sidebar-toggle{order:-1}
 .sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #c8dcf5;border-radius:11px;background:#fff;color:#075bd5;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px #123b7b12;flex:none}
@@ -10,14 +10,24 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 .sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px 16px;border-bottom:1px solid #e2ecf8;background:linear-gradient(110deg,#f5f9ff,#eaf3ff)}
 .sidebar-head strong{display:block;color:#103b79;font-size:16px}
 .sidebar-head small{display:block;color:#66809f;font-size:11px;margin-top:3px}
-.sidebar-head button{width:35px;height:35px;border:0;border-radius:9px;background:#e3efff;color:#0756b8;font-size:19px;font-weight:800;cursor:pointer}
+.sidebar-head button{width:35px;height:35px;border:0;border-radius:9px;background:#e3efff;color:#0756b8;font-size:19px;font-weight:800}
 .sidebar-nav{padding:12px;overflow-y:auto;flex:1;display:grid;align-content:start;gap:5px}
-.sidebar-link,.sidebar-group>summary{width:100%;display:flex;align-items:center;gap:11px;border:0;border-radius:10px;padding:12px 11px;background:#fff;color:#25466e;font-size:14px;font-weight:750;text-align:left;cursor:pointer;min-height:45px;text-decoration:none}
+.sidebar-link,.sidebar-group>summary{width:100%;display:flex;align-items:center;gap:11px;border:0;border-radius:10px;padding:12px 11px;background:#fff;color:#25466e;font-size:14px;font-weight:750;text-align:left;cursor:pointer;min-height:45px}
 .sidebar-link>span:first-child,.sidebar-group>summary>span:first-child{width:25px;text-align:center;font-size:18px;flex:none}
 .sidebar-link:hover,.sidebar-link:focus-visible,.sidebar-group>summary:hover{background:#edf5ff;color:#0756b8;outline:none}
+.sidebar-link.active{background:#e6f1ff;color:#0756b8}
+.sidebar-group{border:1px solid #e4edf8;border-radius:12px;background:#fbfdff;overflow:hidden;margin:3px 0}
+.sidebar-group>summary{list-style:none;background:#f5f9ff;color:#173e70}
+.sidebar-group>summary::-webkit-details-marker{display:none}
+.sidebar-chevron{margin-left:auto;color:#7590b1;font-size:18px;transition:transform .2s}
+.sidebar-group[open] .sidebar-chevron{transform:rotate(180deg)}
+.sidebar-group .sidebar-link{padding-left:20px;font-size:13px;min-height:40px}
 .sidebar-divider{height:1px;background:#e2eaf5;margin:8px 4px}
+.sidebar-link.sidebar-logout{background:#fff1f1;color:#b42318}
 .sidebar-foot{padding:14px 16px;border-top:1px solid #e2ecf8;background:#f8fbff;color:#24518a;font-size:12px;font-weight:800;line-height:1.7}
 .sidebar-foot small{font-weight:500;color:#7186a1}
-@media(max-width:600px){.sidebar-toggle{width:39px;height:39px;font-size:21px}}
+@media(max-width:600px){.sidebar-toggle{width:39px;height:39px;font-size:21px}.header .nav{gap:8px}.header .brand{flex:1}.header .brand small{font-size:10px}.admin-nav-actions .btn{display:none}}
 @media(min-width:601px){.admin-sidebar{width:310px}}
-@media(prefers-reduced-motion:reduce){.admin-sidebar,.sidebar-overlay{transition:none}}
+
+.admin-accordion.sidebar-managed{display:none}
+.admin-accordion.sidebar-managed.sidebar-current{display:block}
