@@ -2,11 +2,11 @@
 .site-footer{display:block!important;margin-top:34px;background:linear-gradient(125deg,#0b1f3b 0%,#123c6b 58%,#155487 100%);color:#dce9f8;padding:30px 16px calc(20px + env(safe-area-inset-bottom));border-top:3px solid #2b8acb;font-family:inherit}
 .site-footer *{box-sizing:border-box}
 .site-footer-inner{width:min(1080px,100%);margin:0 auto}
-.site-footer-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.9fr);gap:24px;align-items:center;padding-bottom:22px;border-bottom:1px solid #ffffff24}
+.site-footer-top{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center;padding-bottom:22px;border-bottom:1px solid #ffffff24}
 .site-footer-brand strong{display:block;color:#fff;font-size:19px;letter-spacing:.25px}
 .site-footer-brand>span{display:block;margin-top:4px;color:#c9def3;font-size:12px}
 .site-footer-brand p{margin:8px 0 0;color:#dce9f8;font-size:12px;line-height:1.6}
-.site-footer-contact{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.site-footer-contact{display:flex;justify-content:flex-start;gap:10px;flex-wrap:wrap}
 .site-footer-contact-link{display:flex;align-items:center;gap:9px;min-width:180px;padding:10px 12px;border:1px solid #ffffff38;border-radius:12px;background:#ffffff0d;color:#fff!important;text-decoration:none!important}
 .site-footer-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:9px;background:#ffffff1c;color:#fff;font-size:17px}
 .site-footer-contact-link span:last-child{font-size:12px;font-weight:700;line-height:1.35}
