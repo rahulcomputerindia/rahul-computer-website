@@ -108,26 +108,73 @@ header .brand small,header .brand-copy small{display:block;font-family:Arial,san
 header .brand-logo-image{display:block!important;width:44px!important;height:44px!important;object-fit:contain!important;object-position:center!important;flex:0 0 44px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 @media(max-width:560px){header .brand-logo-image{width:39px!important;height:39px!important;flex-basis:39px!important}}
 </style>
+
+<style id="photo-pdf-customer-menu">
+.header{position:relative;z-index:20;background:#fff!important;color:#102b52!important;padding:10px 20px;box-shadow:0 5px 22px rgba(21,55,92,.06)!important;border-bottom:1px solid #e8eef6!important}
+.header .wrap.nav{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.header .brand{display:flex;align-items:center;gap:11px;min-width:0;color:#102b52!important;text-decoration:none;font-weight:800;letter-spacing:-.5px}
+.header .brand span,.header .brand small{color:#102b52!important}
+.header .brand small{display:block;font-size:12px;letter-spacing:0;color:#6b7d94!important;font-weight:500}
+.header .brand-logo-image{width:44px!important;height:44px!important;object-fit:contain;display:block;flex:0 0 44px}
+.sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #c8dcf5;border-radius:11px;background:#fff;color:#075bd5;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px #123b7b12;flex:none}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(13,35,67,.42);backdrop-filter:blur(2px);z-index:11990;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+.admin-sidebar{position:fixed;z-index:11995;top:0;bottom:auto;left:0;width:min(86vw,330px);max-height:100vh;max-height:100dvh;height:auto;background:#fff;color:#17365f;box-shadow:12px 0 35px rgba(15,45,85,.18);transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;border:1px solid #d8e6f7;border-left:0;border-radius:0 14px 14px 0;overflow:hidden}
+body.sidebar-open{overflow:hidden}
+body.sidebar-open .sidebar-overlay{opacity:1;visibility:visible}
+body.sidebar-open .admin-sidebar{transform:translateX(0)}
+.sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;border-bottom:1px solid #e2ecf8;background:linear-gradient(110deg,#f5f9ff,#eaf3ff)}
+.sidebar-head strong{display:block;color:#103b79;font-size:16px}
+.sidebar-head small{display:block;color:#66809f;font-size:11px;margin-top:3px}
+.sidebar-head button{width:35px;height:35px;border:0;border-radius:9px;background:#e3efff;color:#0756b8;font-size:19px;font-weight:800;cursor:pointer}
+.sidebar-nav{padding:12px;overflow-y:auto;flex:0 1 auto;display:grid;align-content:start;gap:5px}
+.sidebar-link{width:100%;display:flex;align-items:center;gap:11px;border:0;border-radius:10px;padding:11px;background:#fff;color:#25466e;font-size:14px;font-weight:750;text-align:left;cursor:pointer;min-height:44px;text-decoration:none}
+.sidebar-link>span:first-child{width:25px;text-align:center;font-size:18px;flex:none}
+.sidebar-link:hover,.sidebar-link:focus-visible{background:#edf5ff;color:#0756b8;outline:none}
+.sidebar-link.active{background:#e6f1ff;color:#0756b8}
+.sidebar-divider{height:1px;background:#e2eaf5;margin:7px 4px}
+.tool-tabs-engine{display:none!important}
+.photo-tools-hero{background:#f5f9ff;border-bottom:1px solid #e5edf7;padding:8px 0 9px}
+.photo-tools-hero h1{margin:0;color:#123b70;font-size:19px;line-height:1.25;font-weight:800}
+.photo-tools-hero p{margin:3px 0 0;color:#647b98;font-size:12px;line-height:1.35}
+.tool-wrap{margin:16px auto 24px}
+@media(max-width:560px){.header{padding:9px 12px}.header .wrap.nav{gap:8px}.header .brand-logo-image{width:39px!important;height:39px!important;flex-basis:39px!important}.header .brand small{font-size:10px}.sidebar-toggle{width:39px;height:39px;font-size:21px}.photo-tools-hero{padding:7px 0 8px}.photo-tools-hero h1{font-size:17px}.photo-tools-hero p{font-size:11px}.tool-wrap{margin-top:13px}}
+</style>
 </head>
 <body>
 <header class="header">
  <div class="wrap nav">
-  <a class="brand" href="index.html"><img class="brand-logo-image" src="assets/rahul-computers-logo.jpg" alt="RAHUL COMPUTER&#39;S logo"><span>RAHUL COMPUTER'S<small>Photo & PDF Tools</small></span></a>
-  <nav class="links"><a href="index.html">होम</a><a href="services.html">सभी सेवाएँ</a><a href="account.html">मेरा अकाउंट</a></nav>
+  <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-label="मेन्यू खोलें" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html">
+   <img class="brand-logo-image" src="assets/rahul-computers-logo.jpg" alt="RAHUL COMPUTER&#39;S logo">
+   <span>RAHUL COMPUTER’S<small>Digital Seva • Online Services</small></span>
+  </a>
  </div>
 </header>
-<section class="page-hero"><div class="wrap"><h1>📄 Photo & PDF Tools</h1><p>JPG to PDF और PDF to JPG – आसान ऑनलाइन टूल</p></div></section>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="admin-sidebar" id="adminSidebar" aria-label="Photo and PDF tools menu" aria-hidden="true">
+ <div class="sidebar-head"><div><strong>RAHUL COMPUTER’S</strong><small>Photo &amp; PDF Tools</small></div><button type="button" id="sidebarClose" aria-label="मेन्यू बंद करें">✕</button></div>
+ <nav class="sidebar-nav">
+  <button type="button" class="sidebar-link active" data-tool-view="jpg"><span>🖼️</span> JPG to PDF</button>
+  <button type="button" class="sidebar-link" data-tool-view="pdf"><span>📑</span> PDF to JPG</button>
+  <button type="button" class="sidebar-link" data-tool-view="pan"><span>🪪</span> PAN Photo &amp; Signature</button>
+  <button type="button" class="sidebar-link" data-tool-view="advanced"><span>🎨</span> Advanced Photo Editor</button>
+  <div class="sidebar-divider"></div>
+  <a class="sidebar-link" href="index.html"><span>⌂</span> Home</a>
+ </nav>
+</aside>
+<section class="photo-tools-hero">
+ <div class="wrap">
+  <h1>Photo &amp; PDF Tools</h1>
+  <p>फोटो और PDF के आसान टूल</p>
+ </div>
+</section>
 <main class="tool-wrap">
- <section class="tool-intro">
-  <strong>आपकी फाइल की गोपनीयता</strong>
-  <p class="hint">फोटो और PDF इसी ब्राउज़र में प्रोसेस होती हैं। इस टूल में आपकी चुनी हुई फाइल हमारे सर्वर पर अपलोड नहीं की जाती। बड़ी फाइलों के लिए मोबाइल में पर्याप्त खाली मेमोरी रखें।</p>
-  <div class="tool-tabs">
-   <button id="tabJpg" type="button" aria-pressed="true">JPG to PDF</button>
-   <button id="tabPdf" type="button" aria-pressed="false">PDF to JPG</button>
-   <button id="tabPan" type="button" aria-pressed="false">PAN Photo & Signature</button>
-   <button id="tabAdvanced" type="button" aria-pressed="false">Advanced Photo Editor</button>
-  </div>
- </section>
+ <div class="tool-tabs tool-tabs-engine" aria-hidden="true">
+  <button id="tabJpg" type="button" aria-pressed="true">JPG to PDF</button>
+  <button id="tabPdf" type="button" aria-pressed="false">PDF to JPG</button>
+  <button id="tabPan" type="button" aria-pressed="false">PAN Photo &amp; Signature</button>
+  <button id="tabAdvanced" type="button" aria-pressed="false">Advanced Photo Editor</button>
+ </div>
  <section id="jpgPanel" class="tool-panel">
   <h2>🖼️ JPG से PDF बनाएँ</h2>
   <div class="field"><label for="jpgFiles">एक या अधिक JPG/JPEG फोटो चुनें</label><input id="jpgFiles" type="file" accept="image/jpeg,.jpg,.jpeg" multiple></div>
@@ -645,5 +692,26 @@ let advBlobUrl=null;$("advDownload").onclick=()=>{if(!advBlob)return;const ext=$
 
 updateCropRatio();applyPanPreset();
 </script>
+
+<script id="photo-pdf-menu-controller">
+const photoSidebar=document.getElementById("adminSidebar");
+const photoOverlay=document.getElementById("sidebarOverlay");
+const photoToggle=document.getElementById("sidebarToggle");
+function openPhotoSidebar(){document.body.classList.add("sidebar-open");photoSidebar.setAttribute("aria-hidden","false");photoToggle.setAttribute("aria-expanded","true");}
+function closePhotoSidebar(){document.body.classList.remove("sidebar-open");photoSidebar.setAttribute("aria-hidden","true");photoToggle.setAttribute("aria-expanded","false");}
+photoToggle.addEventListener("click",openPhotoSidebar);
+document.getElementById("sidebarClose").addEventListener("click",closePhotoSidebar);
+photoOverlay.addEventListener("click",closePhotoSidebar);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePhotoSidebar();});
+const photoTabIds={jpg:"tabJpg",pdf:"tabPdf",pan:"tabPan",advanced:"tabAdvanced"};
+document.querySelectorAll("[data-tool-view]").forEach(item=>item.addEventListener("click",()=>{
+ const key=item.dataset.toolView;
+ document.getElementById(photoTabIds[key]).click();
+ document.querySelectorAll("[data-tool-view]").forEach(x=>x.classList.toggle("active",x===item));
+ closePhotoSidebar();
+ window.scrollTo({top:0,behavior:"smooth"});
+}));
+</script>
+
 </body>
 </html>
