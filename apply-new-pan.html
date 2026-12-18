@@ -132,24 +132,21 @@ function whatsappFallback(){const box=document.getElementById('whatsappShareStat
 function confirmPanDocuments(){const inputs=[...document.querySelectorAll('#uploadFields input[type=file]')];if(!inputs.length){alert('Step 2 में चुने गए दस्तावेज़ नहीं मिले।');return}const missing=inputs.filter(x=>!x.files||!x.files.length);if(missing.length){alert('कृपया सभी चुने गए दस्तावेज़, Photo और Signature की फाइल चुनें।');missing[0].focus();return}const invalid=inputs.find(x=>{const file=x.files[0],isImage=x.id==='newPanPhoto'||x.id==='newPanSignature',validName=isAllowedPanFile(file,isImage),validMime=true;return !validName||!validMime});if(invalid){const msg=(invalid.id==='newPanPhoto'||invalid.id==='newPanSignature')?'Photo और Signature के लिए केवल JPG, JPEG या PNG फाइल स्वीकार है।':'केवल PDF, JPG, JPEG या PNG फाइल स्वीकार है।';document.getElementById('uploadStatus').textContent=msg;alert(msg);invalid.value='';invalid.focus();return}const tooBig=inputs.find(x=>x.files[0].size>10*1024*1024);if(tooBig){alert('हर फाइल अधिकतम 10 MB हो सकती है।');tooBig.focus();return}documentsReady=true;document.getElementById('uploadStatus').textContent=inputs.length+' दस्तावेज़ों की फाइलें चुनी गई हैं। फाइलें Firebase Storage पर अपलोड नहीं हुईं; WhatsApp से भेजें।';document.getElementById('paymentApplication').textContent='Application ID: '+panApplicationId+' | Documents: '+inputs.length+' फाइलें चयनित। शुल्क और भुगतान Customer Account में देखें।';document.getElementById('paymentStep').hidden=false;document.getElementById('paymentStep').scrollIntoView({behavior:'smooth'})}</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getAuth,onAuthStateChanged,browserLocalPersistence,setPersistence } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore,collection,doc,writeBatch,serverTimestamp,getDoc,setDoc,updateDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 const app=initializeApp({"apiKey":"AIzaSyCkpdMXGe1jIsTglSHGinBvZOOtEFmjoKI","authDomain":"rahul-computer-s.firebaseapp.com","projectId":"rahul-computer-s","storageBucket":"rahul-computer-s.firebasestorage.app","messagingSenderId":"969449083821","appId":"1:969449083821:web:4696bc1253fa97ea304724"});
-const auth=getAuth(app),db=getFirestore(app);
+const auth=getAuth(app);
+await setPersistence(auth,browserLocalPersistence);
+const db=getFirestore(app);
 const form=document.querySelector('form');
 form.hidden=true;
 const gate=document.createElement('section');
 gate.className='card';
 gate.style.cssText='max-width:620px;margin:14px auto;padding:16px;background:#fff;border:1px solid #bfd5f0;border-radius:13px';
-gate.innerHTML='<h3 style="margin:0 0 12px;color:#075bd5">ग्राहक Login / नया अकाउंट</h3><p class="hint">आवेदन सेव करने के लिए अपने ग्राहक अकाउंट से लॉगिन करें।</p><label>Email ID</label><input id="fbEmail" type="email" autocomplete="username" required><label>Password</label><input id="fbPassword" type="password" autocomplete="current-password" required><div class="actions"><button type="button" id="fbLogin">Login करें</button><button type="button" id="fbRegister">नया अकाउंट बनाएँ</button></div><p id="fbAuthMsg" class="hint" aria-live="polite"></p>';
+gate.innerHTML='<h3 style="margin:0 0 12px;color:#075bd5">ग्राहक अकाउंट</h3><p class="hint">इस सेवा के लिए Profile में एक बार Login करें। Login होने के बाद दोबारा यहाँ Login नहीं करना पड़ेगा।</p>';
 form.parentNode.insertBefore(gate,form);
-const accountLink=document.createElement('a');accountLink.href='account.html';accountLink.textContent='Customer Account खोलें';accountLink.style.cssText='display:inline-block;margin:8px 0;padding:10px 14px;background:#075bd5;color:#fff;border-radius:8px;text-decoration:none';gate.append(accountLink);
-function msg(t){gate.querySelector('#fbAuthMsg').textContent=t}
-gate.querySelector('#fbLogin').onclick=async()=>{try{await signInWithEmailAndPassword(auth,gate.querySelector('#fbEmail').value.trim(),gate.querySelector('#fbPassword').value);msg('लॉगिन सफल।')}catch(e){msg('Login Error: '+e.message)}};
-gate.querySelector('#fbRegister').onclick=async()=>{try{await createUserWithEmailAndPassword(auth,gate.querySelector('#fbEmail').value.trim(),gate.querySelector('#fbPassword').value);msg('अकाउंट बन गया और लॉगिन हो गया।')}catch(e){msg('Register Error: '+e.message)}};
-const signout=document.createElement('button');signout.type='button';signout.textContent='Logout';signout.style.cssText='padding:9px 14px;margin:8px 0;background:#475569;color:#fff;border:0;border-radius:8px';
-gate.append(signout);signout.onclick=()=>signOut(auth);
-onAuthStateChanged(auth,user=>{form.hidden=!user;gate.hidden=!!user;gate.querySelector('#fbLogin').hidden=!!user;gate.querySelector('#fbRegister').hidden=!!user;gate.querySelector('#fbEmail').hidden=!!user;gate.querySelector('#fbPassword').hidden=!!user;signout.hidden=!user;msg(user?'लॉगिन: '+user.email+' | Live Website से जुड़ा हुआ है।':'कृपया लॉगिन करें या नया ग्राहक अकाउंट बनाएँ।')});
+const accountLink=document.createElement('a');accountLink.href='login.html?next='+encodeURIComponent('apply-new-pan.html');accountLink.textContent='Login / Profile खोलें';accountLink.style.cssText='display:inline-block;margin:8px 0;padding:10px 14px;background:#075bd5;color:#fff;border-radius:8px;text-decoration:none';gate.append(accountLink);
+onAuthStateChanged(auth,user=>{form.hidden=!user;gate.hidden=!!user});
 function value(id){return document.getElementById(id)?.value?.trim()||''}
 function collectForm(){const d={};form.querySelectorAll('input,select,textarea').forEach(el=>{if(el.id&&el.type!=='file')d[el.id]=el.value});return d}
 function makeTrackingId(){const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()}
