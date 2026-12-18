@@ -306,6 +306,10 @@ WhatsApp पर बात करें ↗
    d.addEventListener("submit",()=>{});
   }catch(err){console.warn("SPA frame navigation:",err);}
  });
+ const directRoute=new URLSearchParams(location.search).get("spa-route");
+ if(directRoute){
+  try{const target=new URL(directRoute,location.origin);if(target.origin===location.origin&&!isSpecial(target)){history.replaceState({spa:"page",url:target.pathname+target.search+target.hash},"",target.pathname+target.search+target.hash);navigate(target.href,false);}}catch(error){console.warn("Invalid SPA direct route:",error);}
+ }
  window.addEventListener("popstate",e=>{
   const u=new URL(location.href);
   if(u.pathname.endsWith("/index.html")||u.pathname==="/"){home.hidden=false;frameView.hidden=true;}
