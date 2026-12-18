@@ -7,6 +7,7 @@
 - Status: Baseline record
 
 ## v1.0.1
-- Reserved for the next successful Production Hosting deployment.
+- Date: 2026-12-18
+- Source Commit: 83f3cad
 - Changes: Website version display system.
-- Status: Pending deployment
+- Status: Pending Production deployment
