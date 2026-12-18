@@ -229,8 +229,6 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
 
 <div class="panel">
 
-<div class="auth-note" id="genericApplyUnavailable">PAN Card को छोड़कर अन्य सेवाओं के ऑनलाइन Apply Form फिलहाल उपलब्ध नहीं हैं। संबंधित सेवा की जानकारी के लिए WhatsApp पर संपर्क करें।</div>
-
 <div class="auth-note" id="authMessage">
 आपका Login जाँचा जा रहा है। कृपया प्रतीक्षा करें...
 </div>
@@ -402,12 +400,6 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
 </form>
 </div>
 
-
-<div class="side">
-<strong>सहायता:</strong>
-<a href="tel:9752039020">9752039020</a><br>
-<a href="https://wa.me/919752039020">WhatsApp पर संपर्क करें</a>
-</div>
 
 </main>
 
@@ -1176,7 +1168,7 @@ nameField.value=user.displayName;
 
 /* WAIT FOR FIREBASE AUTH STATE */
 
-authMessage.textContent="आपका Login जाँचा जा रहा है। कृपया प्रतीक्षा करें...";
+authMessage.replaceChildren();
 form.style.display="none";
 
 let authStateResolved=false;
