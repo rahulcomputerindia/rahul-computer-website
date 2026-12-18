@@ -86,40 +86,51 @@
  <link rel="stylesheet" href="assets/site-footer.css?v=footer-20261217">
   <link rel="stylesheet" href="assets/responsive.css?v=responsive-20261217-menu-fix-2">
 
+
+<style id="spa-layout-style">
+.spa-header{position:sticky;top:0;z-index:12010}.spa-header .nav{display:flex;justify-content:space-between;align-items:center}
+.spa-sidebar{position:fixed;z-index:12020;inset:0 auto 0 0;width:min(84vw,300px);padding:70px 14px 20px;background:#fff;box-shadow:12px 0 35px #102b5230;display:flex;flex-direction:column;gap:5px;transform:translateX(-110%);transition:transform .22s;overflow:auto}
+.spa-sidebar a{padding:13px 14px;border-radius:10px;color:#173b69;text-decoration:none;font-weight:700;border-bottom:1px solid #edf2f8}
+.spa-sidebar a:active,.spa-sidebar a:hover{background:#eaf3ff}
+.spa-close{position:absolute;right:14px;top:12px;border:0;background:#edf4fc;border-radius:9px;width:40px;height:40px;font-size:25px;color:#164779}
+.spa-backdrop{position:fixed;inset:0;background:#0b1f3b80;z-index:12015;display:none}
+body.spa-menu-open .spa-sidebar{transform:translateX(0)}body.spa-menu-open .spa-backdrop{display:block}
+.spa-frame-view{min-height:70vh;background:#f1f5f9}.spa-frame-view iframe{display:block;width:100%;height:calc(100vh - 74px);min-height:680px;border:0;background:#fff}
+#spaFrameView[hidden]{display:none!important}
+@media(max-width:700px){.spa-frame-view iframe{height:calc(100dvh - 64px);min-height:650px}.spa-sidebar{width:min(88vw,320px)}}
+</style>
 </head>
 
 <body>
 
-<!-- HEADER / NAVIGATION -->
-<header class="header">
-<div class="wrap nav">
-
-<a class="brand" href="index.html">
-<img class="brand-logo-image" src="assets/rahul-computers-logo.jpg" alt="RAHUL COMPUTER’S logo">
-<span>
-RAHUL COMPUTER'S
-<small>Digital Seva • Online Services</small>
-</span>
-</a>
-
-<button class="menu" id="menu">☰</button>
-
-<nav class="links" id="links">
-<a href="index.html">होम</a>
-<a href="services.html">सभी सेवाएँ</a>
-<a href="services.html#search">सेवा खोजें</a>
-<a href="account.html">आवेदन ट्रैक करें</a>
-<a href="account.html">मेरा अकाउंट</a>
-<a href="resume-maker.html">Resume Maker</a>
-<a href="#about">हमारे बारे में</a>
-<a class="btn" href="services.html#search">ऑनलाइन आवेदन</a>
-<a class="btn outline" href="admin.html">🔐 Admin Login</a>
-</nav>
-
-</div>
+<!-- Persistent SPA header -->
+<header class="header spa-header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" data-spa-home>
+      <img class="brand-logo-image" src="assets/rahul-computers-logo.jpg" alt="RAHUL COMPUTER’S logo">
+      <span>RAHUL COMPUTER'S<small>Digital Seva • Online Services</small></span>
+    </a>
+    <button class="menu" id="spaMenuToggle" type="button" aria-label="मेन्यू">☰</button>
+  </div>
 </header>
+<aside class="spa-sidebar" id="spaSidebar" aria-label="मुख्य नेविगेशन">
+  <button type="button" class="spa-close" id="spaClose">×</button>
+  <a href="index.html" data-spa-home>🏠 होम</a>
+  <a href="services.html">▦ सभी सेवाएँ</a>
+  <a href="services.html#search">🔎 सेवा खोजें</a>
+  <a href="apply.html">📝 ऑनलाइन आवेदन</a>
+  <a href="apply-new-pan.html">▣ नया PAN</a>
+  <a href="account.html">♙ मेरा अकाउंट / Tracking</a>
+  <a href="login.html">↪ लॉगिन / रजिस्टर</a>
+  <a href="resume-maker.html">▤ Resume Maker</a>
+  <a href="photo-pdf.html">▧ Photo &amp; PDF Tools</a>
+  <a href="privacy.html">गोपनीयता नीति</a>
+  <a href="terms.html">नियम एवं शर्तें</a>
+  <a href="admin.html" target="_blank" rel="noopener">🔐 Admin Panel</a>
+</aside>
+<div class="spa-backdrop" id="spaBackdrop"></div>
 
-<section class="poster-section" aria-label="स्वागत और सेवा पोस्टर"><div class="poster-slider" id="posterSlider"><div class="poster-track" id="posterTrack"><article class="poster-slide poster-welcome"><div class="poster-content"><span class="poster-kicker">RAHUL COMPUTER'S • DIGITAL SEVA</span><h1>आपका हार्दिक स्वागत है!</h1><h2>आपकी डिजिटल जरूरतों का आसान समाधान</h2><p>ऑनलाइन आवेदन • दस्तावेज़ सहायता • आवेदन की स्थिति</p><a class="poster-cta" href="#services">उपलब्ध सेवाएँ देखें →</a></div><div class="poster-side-mark">RC</div></article></div><div class="poster-dots" id="posterDots"></div></div></section><!-- SERVICES SECTION -->
+<main id="spaHomeView"><section class="poster-section" aria-label="स्वागत और सेवा पोस्टर"><div class="poster-slider" id="posterSlider"><div class="poster-track" id="posterTrack"><article class="poster-slide poster-welcome"><div class="poster-content"><span class="poster-kicker">RAHUL COMPUTER'S • DIGITAL SEVA</span><h1>आपका हार्दिक स्वागत है!</h1><h2>आपकी डिजिटल जरूरतों का आसान समाधान</h2><p>ऑनलाइन आवेदन • दस्तावेज़ सहायता • आवेदन की स्थिति</p><a class="poster-cta" href="#services">उपलब्ध सेवाएँ देखें →</a></div><div class="poster-side-mark">RC</div></article></div><div class="poster-dots" id="posterDots"></div></div></section><!-- SERVICES SECTION -->
 <section class="section" id="services">
 <div class="wrap">
 
@@ -196,6 +207,8 @@ WhatsApp पर बात करें ↗
 </div>
 </section>
 
+</main>
+<section id="spaFrameView" class="spa-frame-view" hidden><iframe id="spaFrame" title="वेबसाइट सामग्री"></iframe></section>
 <!-- FOOTER -->
 <footer class="site-footer" aria-label="वेबसाइट फुटर">
  <div class="site-footer-inner">
@@ -252,5 +265,50 @@ WhatsApp पर बात करें ↗
 <script type="module" src="assets/app.js?v=welcome-admin-20261210"></script>
 
 
+
+<script>
+(()=>{
+ const frame=document.getElementById("spaFrame"),home=document.getElementById("spaHomeView"),frameView=document.getElementById("spaFrameView");
+ const sidebar=document.getElementById("spaSidebar");
+ const close=()=>document.body.classList.remove("spa-menu-open");
+ document.getElementById("spaMenuToggle")?.addEventListener("click",()=>document.body.classList.toggle("spa-menu-open"));
+ document.getElementById("spaClose")?.addEventListener("click",close);
+ document.getElementById("spaBackdrop")?.addEventListener("click",close);
+ function isSpecial(url){return url.pathname.endsWith("/admin.html")||url.pathname.endsWith("/admin");}
+ function navigate(href,push=true){
+  const u=new URL(href,location.href);
+  if(u.origin!==location.origin){window.open(u.href,"_blank","noopener");return;}
+  if(isSpecial(u)){location.href=u.href;return;}
+  if(u.pathname.endsWith("/index.html")||u.pathname=== "/" ){home.hidden=false;frameView.hidden=true;close();if(push)history.pushState({spa:"home"},"",u.pathname+u.search+u.hash);return;}
+  home.hidden=true;frameView.hidden=false;frame.src=u.pathname+u.search+u.hash;close();
+  if(push)history.pushState({spa:"page",url:u.pathname+u.search+u.hash},"",u.pathname+u.search+u.hash);
+ }
+ document.addEventListener("click",e=>{
+  const a=e.target.closest("a[href]");if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==="_blank")return;
+  const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;
+  if(a.hasAttribute("data-spa-home")||u.pathname!==location.pathname||u.pathname.endsWith(".html")){e.preventDefault();navigate(u.href);}
+ });
+ frame.addEventListener("load",()=>{
+  try{
+   const d=frame.contentDocument;if(!d)return;
+   const style=d.createElement("style");
+   style.textContent="body{padding-top:0!important}body>header:first-of-type,body>footer,.site-footer{display:none!important}html,body{min-height:100%;}";
+   d.head.appendChild(style);
+   d.addEventListener("click",e=>{
+    const a=e.target.closest("a[href]");if(!a||a.target==="_blank"||a.hasAttribute("download"))return;
+    const u=new URL(a.href,d.location.href);if(u.origin!==location.origin)return;
+    if(u.pathname.endsWith("/admin.html"))return;
+    if(u.pathname.endsWith(".html")||u.pathname==="/"){e.preventDefault();navigate(u.href);}
+   });
+   d.addEventListener("submit",()=>{});
+  }catch(err){console.warn("SPA frame navigation:",err);}
+ });
+ window.addEventListener("popstate",e=>{
+  const u=new URL(location.href);
+  if(u.pathname.endsWith("/index.html")||u.pathname==="/"){home.hidden=false;frameView.hidden=true;}
+  else{home.hidden=true;frameView.hidden=false;if(frame.src!==u.href)frame.src=u.href;}
+ });
+})();
+</script>
 </body>
   </html>
