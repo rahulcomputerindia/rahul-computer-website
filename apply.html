@@ -233,7 +233,7 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
 </div>
 
 <form id="applyForm" style="display:none">
-<div class="wizard-top" id="wizardTop" hidden>
+<div class="wizard-top" id="wizardTop">
  <div class="wizard-caption"><strong id="stepLabel">चरण 1: सेवा चुनें</strong><span id="stepCount">1 / 4</span></div>
  <div class="wizard-track" id="wizardTrack"><span class="active"></span><span></span><span></span><span></span></div>
 </div>
@@ -711,8 +711,8 @@ const submitButton=document.getElementById("send");
 
 /* ONE-STEP-AT-A-TIME APPLICATION WIZARD */
 let currentStep=0;
-const wizardSteps=[...form.querySelectorAll(".wizard-step")];
-const stepNames=["सेवा का चयन","व्यक्तिगत जानकारी","दस्तावेज़ एवं जानकारी","Preview एवं Submit"];
+const wizardSteps=[...form.querySelectorAll(".wizard-step")].filter(section=>section.dataset.step!=="0");
+const stepNames=["व्यक्तिगत जानकारी","जरूरी दस्तावेज़ और अन्य जानकारी","समीक्षा और सबमिट"];
 function showWizardStep(index){
  currentStep=Math.max(0,Math.min(index,wizardSteps.length-1));
  wizardSteps.forEach((section,i)=>{section.hidden=i!==currentStep;});
@@ -763,11 +763,11 @@ function buildReview(){
  });
 }
 document.getElementById("next0").addEventListener("click",()=>{if(validateWizardStep(0))showWizardStep(1);});
-document.getElementById("next1").addEventListener("click",()=>{if(validateWizardStep(1))showWizardStep(2);});
-document.getElementById("next2").addEventListener("click",()=>{if(validateWizardStep(2))showWizardStep(3);});
-document.getElementById("prev1").addEventListener("click",()=>showWizardStep(0));
-document.getElementById("prev2").addEventListener("click",()=>showWizardStep(1));
-document.getElementById("prev3").addEventListener("click",()=>showWizardStep(2));
+document.getElementById("next1").addEventListener("click",()=>{if(validateWizardStep(0))showWizardStep(1);});
+document.getElementById("next2").addEventListener("click",()=>{if(validateWizardStep(1))showWizardStep(2);});
+document.getElementById("prev1").hidden=true;
+document.getElementById("prev2").addEventListener("click",()=>showWizardStep(0));
+document.getElementById("prev3").addEventListener("click",()=>showWizardStep(1));
 document.getElementById("previewButton").addEventListener("click",()=>{
  const panel=document.getElementById("fullPreview");
  panel.style.display=panel.style.display==="block"?"none":"block";
@@ -1095,7 +1095,8 @@ function updateService(){
  const serviceHeading=document.getElementById("serviceStepHeading");
  if(serviceHeading&&selected)serviceHeading.textContent=selected+" के लिए आवेदन";
 if(String(selected).trim().toLowerCase().includes("pan")){window.location.replace("/apply-new-pan.html?v=20261209");return;}
-workType.innerHTML='<option value="">काम चुनें</option>';
+workType.innerHTML='<option value="सामान्य आवेदन">सामान्य आवेदन</option>';
+ workType.value="सामान्य आवेदन";
 
 if(!services[selected]){
 info.textContent="सेवा चुनने पर उसकी जानकारी यहाँ दिखाई देगी।";
