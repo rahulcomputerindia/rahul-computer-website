@@ -60,6 +60,21 @@ footer{background:#073b75;color:white;text-align:center;padding:20px;font-size:1
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .brand-logo-image{width:46px;height:46px;object-fit:contain;display:block;flex:0 0 46px;background:transparent}
+
+/* Services page sidebar and single-panel navigation */
+.services-header-inner{display:flex;align-items:center;gap:12px}
+.services-menu-toggle{width:44px;height:44px;flex:none;border:1px solid #c8dcf5;border-radius:11px;background:#fff;color:#075bd5;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px #123b7b12}
+.services-sidebar-overlay{position:fixed;inset:0;background:rgba(13,35,67,.42);backdrop-filter:blur(2px);z-index:11990;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+.services-sidebar{position:fixed;z-index:11995;top:0;left:0;width:min(86vw,330px);height:100vh;height:100dvh;background:#fff;color:#17365f;box-shadow:12px 0 35px rgba(15,45,85,.18);transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;border:1px solid #d8e6f7;border-left:0;border-radius:0 14px 14px 0;overflow:hidden}
+body.services-sidebar-open{overflow:hidden}body.services-sidebar-open .services-sidebar-overlay{opacity:1;visibility:visible}body.services-sidebar-open .services-sidebar{transform:translateX(0)}
+.services-sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;border-bottom:1px solid #e2ecf8;background:linear-gradient(110deg,#f5f9ff,#eaf3ff)}
+.services-sidebar-head strong{display:block;color:#103b79;font-size:16px}.services-sidebar-head small{display:block;color:#66809f;font-size:11px;margin-top:3px}
+.services-sidebar-head button{width:35px;height:35px;border:0;border-radius:9px;background:#e3efff;color:#0756b8;font-size:19px;font-weight:800}
+.services-sidebar-nav{padding:12px;overflow-y:auto;display:grid;align-content:start;gap:5px}
+.services-menu-link{width:100%;display:flex;align-items:center;gap:11px;border:0;border-radius:10px;padding:12px;background:#fff;color:#25466e;font-size:14px;font-weight:750;text-align:left;cursor:pointer;min-height:46px}
+.services-menu-link>span:first-child{width:25px;text-align:center;font-size:18px;flex:none}.services-menu-link:hover,.services-menu-link:focus-visible{background:#edf5ff;color:#0756b8;outline:none}.services-menu-link.active{background:#e6f1ff;color:#0756b8}
+.services-view{display:none}.services-view.services-current{display:block}.services-view .panel-heading{margin:0 0 15px;color:#123b70;font-size:20px}
+@media(max-width:560px){.services-menu-toggle{width:39px;height:39px;font-size:21px}.services-header-inner{gap:8px}}
 </style>
  <link rel="stylesheet" href="assets/site-footer.css?v=footer-20261217">
   <link rel="stylesheet" href="assets/responsive.css?v=responsive-20261217">
@@ -69,7 +84,8 @@ footer{background:#073b75;color:white;text-align:center;padding:20px;font-size:1
 <body>
 <header>
 <div class="wrap">
-<div class="top">
+<div class="top services-header-inner">
+<button type="button" id="servicesMenuToggle" class="services-menu-toggle" aria-label="मेन्यू खोलें" aria-expanded="false">☰</button>
 <div class="brand"><img class="brand-logo-image" src="assets/rahul-computers-logo.jpg" alt="RAHUL COMPUTER&#39;S logo"><span>RAHUL COMPUTER’S</span></div>
 <div>☎ <a href="tel:9752039020">9752039020</a></div>
 </div>
@@ -82,21 +98,37 @@ footer{background:#073b75;color:white;text-align:center;padding:20px;font-size:1
 </nav>
 </div>
 </header>
-
-<section class="hero">
-<div class="wrap">
-<h1>हमारी सभी डिजिटल सेवाएँ</h1>
-<p>अपनी जरूरत की सेवा चुनें और आवेदन भेजें।</p>
-</div>
-</section>
+<div class="services-sidebar-overlay" id="servicesSidebarOverlay"></div>
+<aside class="services-sidebar" id="servicesSidebar" aria-label="Services menu" aria-hidden="true">
+ <div class="services-sidebar-head"><div><strong>RAHUL COMPUTER’S</strong><small>Services Menu</small></div><button type="button" id="servicesMenuClose" aria-label="मेन्यू बंद करें">✕</button></div>
+ <nav class="services-sidebar-nav">
+  <button type="button" class="services-menu-link active" data-services-view="hero"><span>🏠</span> परिचय</button>
+  <button type="button" class="services-menu-link" data-services-view="search"><span>🔍</span> सेवा खोजें</button>
+  <button type="button" class="services-menu-link" data-services-view="featured"><span>⭐</span> हमारी प्रमुख सेवाएँ</button>
+  <button type="button" class="services-menu-link" data-services-view="categories"><span>🗂️</span> सेवा श्रेणियाँ</button>
+  <button type="button" class="services-menu-link" data-services-view="all"><span>▦</span> सभी सेवाएँ</button>
+  <div style="height:1px;background:#e2eaf5;margin:7px 4px"></div>
+  <a class="services-menu-link" href="index.html"><span>⌂</span> Home</a>
+ </nav>
+</aside>
 
 <main class="wrap">
-<input class="search" id="search" placeholder="🔍 सेवा खोजें..." aria-label="डिजिटल सेवा खोजें">
-
-<section id="featuredServicesSection" class="featured-services-panel" hidden>
+<section id="services-view-hero" class="services-view services-current">
+ <section class="hero"><div class="wrap"><h1>हमारी सभी डिजिटल सेवाएँ</h1><p>अपनी जरूरत की सेवा चुनें और आवेदन भेजें।</p></div></section>
+</section>
+<section id="services-view-search" class="services-view">
+ <h2 class="panel-heading">🔍 सेवा खोजें</h2>
+ <input class="search" id="search" placeholder="🔍 सेवा खोजें..." aria-label="डिजिटल सेवा खोजें">
+ <div class="grid" id="searchResults"></div>
+</section>
+<section id="services-view-featured" class="services-view">
+ <section id="featuredServicesSection" class="featured-services-panel">
  <div class="featured-services-heading"><div><span>⭐ RAHUL COMPUTER'S</span><h2>हमारी प्रमुख सेवाएँ</h2><p>आपकी सुविधा के लिए चुनी गई खास सेवाएँ</p></div><b>TOP SERVICES</b></div>
  <div class="grid" id="featuredServiceGrid"></div>
+ </section>
 </section>
+<section id="services-view-categories" class="services-view">
+ <h2 class="panel-heading">🗂️ सेवा श्रेणियाँ</h2>
 <div class="filters" id="filters">
 <button class="chip active" data-cat="all">सभी सेवाएँ</button>
 <button class="chip" data-cat="पहचान">पहचान</button>
@@ -109,8 +141,12 @@ footer{background:#073b75;color:white;text-align:center;padding:20px;font-size:1
 <button class="chip" data-cat="बैंकिंग">बैंकिंग</button>
 <button class="chip" data-cat="अन्य">अन्य</button>
 </div>
-
-<div class="grid" id="services"></div>
+<div class="grid" id="categoryServices"></div>
+</section>
+<section id="services-view-all" class="services-view">
+ <h2 class="panel-heading">▦ सभी सेवाएँ</h2>
+ <div class="grid" id="services"></div>
+</section>
 
 </main>
 
@@ -147,8 +183,27 @@ import { loadActivePublicServices } from "./assets/service-catalogue.js";
 import { createServiceIcon } from "./assets/service-icons.js?v=photo-icons-20261206-fix1";
 
 const grid=document.getElementById("services");
+const categoryGrid=document.getElementById("categoryServices");
+const searchGrid=document.getElementById("searchResults");
 let category="all";
 let catalogue=[];
+
+const sidebar=document.getElementById("servicesSidebar");
+const overlay=document.getElementById("servicesSidebarOverlay");
+const menuToggle=document.getElementById("servicesMenuToggle");
+function closeServicesMenu(){document.body.classList.remove("services-sidebar-open");menuToggle.setAttribute("aria-expanded","false");sidebar.setAttribute("aria-hidden","true");}
+function openServicesMenu(){document.body.classList.add("services-sidebar-open");menuToggle.setAttribute("aria-expanded","true");sidebar.setAttribute("aria-hidden","false");}
+menuToggle.addEventListener("click",()=>document.body.classList.contains("services-sidebar-open")?closeServicesMenu():openServicesMenu());
+document.getElementById("servicesMenuClose").addEventListener("click",closeServicesMenu);
+overlay.addEventListener("click",closeServicesMenu);
+function showServicesView(view){
+ const target=document.getElementById("services-view-"+view);if(!target)return;
+ document.querySelectorAll(".services-view").forEach(x=>x.classList.remove("services-current"));
+ target.classList.add("services-current");
+ document.querySelectorAll("[data-services-view]").forEach(x=>x.classList.toggle("active",x.dataset.servicesView===view));
+ closeServicesMenu();window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-services-view]").forEach(btn=>btn.addEventListener("click",()=>showServicesView(btn.dataset.servicesView)));
 
 function makeServiceCard(s,isFeatured=false){
  const card=document.createElement("article");
@@ -174,24 +229,16 @@ function render(){
  const q=document.getElementById("search").value.trim().toLowerCase();
  const featured=catalogue.filter(s=>Number(s.featuredOrder)>0).sort((a,b)=>Number(a.featuredOrder)-Number(b.featuredOrder)).slice(0,15);
  const featuredGrid=document.getElementById("featuredServiceGrid");
- const featuredSection=document.getElementById("featuredServicesSection");
- if(featuredGrid&&featuredSection){
-  featuredSection.hidden=!featured.length;
-  featuredGrid.replaceChildren();
-  featured.forEach(s=>featuredGrid.appendChild(makeServiceCard(s,true)));
- }
+ featuredGrid.replaceChildren();
+ featured.forEach(s=>featuredGrid.appendChild(makeServiceCard(s,true)));
  const featuredIds=new Set(featured.map(s=>s.id||s.name));
- const filtered=catalogue.filter(s=>
-  !featuredIds.has(s.id||s.name)&&
-  (category==="all"||s.category===category)&&
-  [s.icon,s.name,s.category,s.description,s.status].join(" ").toLowerCase().includes(q)
- );
- grid.innerHTML="";
- if(!filtered.length){
-  grid.innerHTML='<div class="empty">कोई सक्रिय सेवा नहीं मिली।</div>';
-  return;
- }
- filtered.forEach(s=>grid.appendChild(makeServiceCard(s)));
+ const allFiltered=catalogue.filter(s=>[s.icon,s.name,s.category,s.description,s.status].join(" ").toLowerCase().includes(q));
+ const categoryFiltered=catalogue.filter(s=>!featuredIds.has(s.id||s.name)&&(category==="all"||s.category===category)&&[s.icon,s.name,s.category,s.description,s.status].join(" ").toLowerCase().includes(q));
+ const searchFiltered=q?allFiltered:[];
+ function fill(target,items,emptyText){target.replaceChildren();if(!items.length){const e=document.createElement("div");e.className="empty";e.textContent=emptyText;target.appendChild(e);return;}items.forEach(item=>target.appendChild(makeServiceCard(item)));}
+ fill(grid,catalogue,"कोई सक्रिय सेवा नहीं मिली।");
+ fill(categoryGrid,categoryFiltered,"इस श्रेणी में कोई सक्रिय सेवा नहीं मिली।");
+ fill(searchGrid,searchFiltered,"सेवा खोजने के लिए ऊपर नाम लिखें।");
 }
 
 document.querySelectorAll(".chip").forEach(b=>{
