@@ -442,7 +442,7 @@ getFirestore,collection,doc,writeBatch,serverTimestamp,getDoc,getDocs,query,wher
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 import {
-getAuth,onAuthStateChanged
+getAuth,onAuthStateChanged,browserLocalPersistence,setPersistence
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js';
 
 
@@ -463,6 +463,7 @@ appId:"1:969449083821:web:4696bc1253fa97ea304724"
 const app=getApps().length?getApp():initializeApp(firebaseConfig);
 const db=getFirestore(app);
 const auth=getAuth(app);
+await setPersistence(auth,browserLocalPersistence);
 
 
 /* SERVICES */
