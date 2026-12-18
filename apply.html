@@ -1177,6 +1177,10 @@ authStateResolved=true;
 
 if(user){
 showApplicationForm(user);
+}else if(new URLSearchParams(location.search).get("service")==="Voter ID"){
+authMessage.replaceChildren();
+authMessage.style.display="none";
+form.style.display="block";
 }else{
 showLoginMessage();
 }
@@ -1199,6 +1203,9 @@ if(panMode){return;}
 
 const user=auth.currentUser;
 
+if(new URLSearchParams(location.search).get("service")==="Voter ID"){
+return;
+}
 if(!authStateResolved||!user){
 showLoginMessage();
 return;
