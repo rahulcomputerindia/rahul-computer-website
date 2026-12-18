@@ -62,7 +62,7 @@ footer{background:#073b75;color:white;text-align:center;padding:20px;font-size:1
 .brand-logo-image{width:46px;height:46px;object-fit:contain;display:block;flex:0 0 46px;background:transparent}
 
 /* Services page sidebar and single-panel navigation */
-.services-header-inner{display:flex;align-items:center;gap:12px}
+.services-header-inner{display:flex;align-items:center;justify-content:flex-start!important;gap:12px}
 .services-menu-toggle{width:44px;height:44px;flex:none;border:1px solid #c8dcf5;border-radius:11px;background:#fff;color:#075bd5;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px #123b7b12}
 .services-sidebar-overlay{position:fixed;inset:0;background:rgba(13,35,67,.42);backdrop-filter:blur(2px);z-index:11990;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
 .services-sidebar{position:fixed;z-index:11995;top:0;left:0;width:min(86vw,330px);height:100vh;height:100dvh;background:#fff;color:#17365f;box-shadow:12px 0 35px rgba(15,45,85,.18);transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;border:1px solid #d8e6f7;border-left:0;border-radius:0 14px 14px 0;overflow:hidden}
@@ -71,6 +71,7 @@ body.services-sidebar-open{overflow:hidden}body.services-sidebar-open .services-
 .services-sidebar-head strong{display:block;color:#103b79;font-size:16px}.services-sidebar-head small{display:block;color:#66809f;font-size:11px;margin-top:3px}
 .services-sidebar-head button{width:35px;height:35px;border:0;border-radius:9px;background:#e3efff;color:#0756b8;font-size:19px;font-weight:800}
 .services-sidebar-nav{padding:12px;overflow-y:auto;display:grid;align-content:start;gap:5px}
+.services-menu-group-title{padding:8px 10px 3px;color:#7890aa;font-size:11px;font-weight:800;letter-spacing:.03em}
 .services-menu-link{width:100%;display:flex;align-items:center;gap:11px;border:0;border-radius:10px;padding:12px;background:#fff;color:#25466e;font-size:14px;font-weight:750;text-align:left;cursor:pointer;min-height:46px}
 .services-menu-link>span:first-child{width:25px;text-align:center;font-size:18px;flex:none}.services-menu-link:hover,.services-menu-link:focus-visible{background:#edf5ff;color:#0756b8;outline:none}.services-menu-link.active{background:#e6f1ff;color:#0756b8}
 .services-view{display:none}.services-view.services-current{display:block}.services-view .panel-heading{margin:0 0 15px;color:#123b70;font-size:20px}
@@ -94,14 +95,15 @@ body.services-sidebar-open{overflow:hidden}body.services-sidebar-open .services-
 <aside class="services-sidebar" id="servicesSidebar" aria-label="Services menu" aria-hidden="true">
  <div class="services-sidebar-head"><div><strong>RAHUL COMPUTER’S</strong><small>Services Menu</small></div><button type="button" id="servicesMenuClose" aria-label="मेन्यू बंद करें">✕</button></div>
  <nav class="services-sidebar-nav">
+  <div class="services-menu-group-title">इस पेज के सेक्शन</div>
   <button type="button" class="services-menu-link active" data-services-view="hero"><span>🏠</span> परिचय</button>
   <button type="button" class="services-menu-link" data-services-view="search"><span>🔍</span> सेवा खोजें</button>
   <button type="button" class="services-menu-link" data-services-view="featured"><span>⭐</span> हमारी प्रमुख सेवाएँ</button>
   <button type="button" class="services-menu-link" data-services-view="categories"><span>🗂️</span> सेवा श्रेणियाँ</button>
   <button type="button" class="services-menu-link" data-services-view="all"><span>▦</span> सभी सेवाएँ</button>
   <div style="height:1px;background:#e2eaf5;margin:7px 4px"></div>
+  <div class="services-menu-group-title">वेबसाइट के अन्य पेज</div>
   <a class="services-menu-link" href="index.html"><span>⌂</span> होम</a>
-  <a class="services-menu-link" href="services.html"><span>▦</span> सभी सेवाएँ</a>
   <a class="services-menu-link" href="account.html"><span>⌖</span> आवेदन ट्रैक करें</a>
   <a class="services-menu-link" href="apply.html"><span>✎</span> ऑनलाइन आवेदन</a>
   <a class="services-menu-link" href="resume-maker.html"><span>▤</span> Resume Maker</a>
