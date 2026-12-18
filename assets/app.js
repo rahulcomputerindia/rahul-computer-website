@@ -71,8 +71,33 @@ function renderDynamicServices(items){
 }
 search?.addEventListener('input',filterCards);
 
+function buildSpaServiceMenu(items){
+ const host=document.getElementById("spaServiceMenu");if(!host)return;
+ host.replaceChildren();
+ const groups=new Map();
+ const groupFor=name=>{
+  if(/samagra|समग्र/i.test(name))return "समग्र";
+  if(/\bpan\b/i.test(name))return "PAN Card";
+  if(/aadhaar|आधार/i.test(name))return "Aadhaar";
+  if(/voter|मतदाता/i.test(name))return "Voter ID";
+  return name;
+ };
+ items.forEach(item=>{const key=groupFor(item.name||"अन्य सेवाएँ");if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);});
+ groups.forEach((list,label)=>{
+  if(list.length===1){
+   const a=document.createElement("a");a.className="spa-service-link";a.href=serviceHref(list[0]);a.textContent=list[0].name||label;
+   if(list[0].status==="Coming Soon"){a.href="#";a.setAttribute("aria-disabled","true");a.addEventListener("click",e=>e.preventDefault());}
+   host.appendChild(a);return;
+  }
+  const group=document.createElement("details");group.className="spa-service-group";
+  const summary=document.createElement("summary");summary.textContent=label+" ("+list.length+")";group.appendChild(summary);
+  list.forEach(item=>{const a=document.createElement("a");a.href=serviceHref(item);a.textContent=item.name||"सेवा";if(item.status==="Coming Soon"){a.href="#";a.addEventListener("click",e=>e.preventDefault());}group.appendChild(a);});
+  host.appendChild(group);
+ });
+}
 loadActivePublicServices().then(async items=>{
  renderDynamicServices(items);setupPosters(items);
+ buildSpaServiceMenu(items);
  let settings=null;
  try{settings=await loadWelcomePopupSettings();}catch(error){console.error("Welcome popup settings unavailable:",error);}
  setupWelcomePopup(items,settings);
