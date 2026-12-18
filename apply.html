@@ -12,7 +12,7 @@
 <meta name="robots" content="index, follow">
 
 <link rel="canonical" href="https://rahul-computer-s.web.app/apply.html">
-<script>(function(){const q=new URLSearchParams(window.location.search);const serviceName=(q.get("service")||"").trim().toLowerCase();if(serviceName.includes("pan")){window.location.replace("/apply-new-pan.html?v=20261209");}})();</script>
+<script>(function(){const q=new URLSearchParams(window.location.search);const serviceName=(q.get("service")||"").trim().toLowerCase();if(!serviceName){window.location.replace("/services.html");return;}if(serviceName.includes("pan")){window.location.replace("/apply-new-pan.html?v=20261209");}})();</script>
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="ऑनलाइन आवेदन | RAHUL COMPUTER'S">
@@ -224,25 +224,16 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
  </nav>
 </div>
 </header>
-<section class="hero">
-<div class="wrap">
- <div><h1>ऑनलाइन आवेदन फॉर्म</h1><p>सरकारी सेवा के लिए आवेदन करें - घर बैठे, आसानी से</p></div>
- <div class="hero-mark" aria-hidden="true">🏛️</div>
-</div>
-</section>
-
 <main class="wrap">
 
 <div class="panel">
-<h2 style="margin-top:0">आवेदन फॉर्म</h2>
-<p style="color:#64748b;font-size:13px">* वाले सभी विवरण भरना जरूरी है।</p>
 
 <div class="auth-note" id="authMessage">
 आपका Login जाँचा जा रहा है। कृपया प्रतीक्षा करें...
 </div>
 
 <form id="applyForm" style="display:none">
-<div class="wizard-top" id="wizardTop">
+<div class="wizard-top" id="wizardTop" hidden>
  <div class="wizard-caption"><strong id="stepLabel">चरण 1: सेवा चुनें</strong><span id="stepCount">1 / 4</span></div>
  <div class="wizard-track" id="wizardTrack"><span class="active"></span><span></span><span></span><span></span></div>
 </div>
@@ -364,12 +355,10 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
 </div>
 
 <section class="wizard-step" data-step="0">
- <h3 class="step-heading">सेवा और काम का प्रकार चुनें</h3>
- <p class="step-subtitle">जिस सरकारी या डिजिटल सेवा के लिए आवेदन करना है, उसे चुनें।</p>
- <label>सेवा चुनें *</label>
- <select id="service" required><option value="">सेवा चुनें</option></select>
- <div class="info" id="serviceInfo">सेवा चुनने पर उसकी जानकारी यहाँ दिखाई देगी।</div>
- <label>किस प्रकार का काम है? *</label>
+ <h3 class="step-heading" id="serviceStepHeading">सेवा के लिए आवेदन</h3>
+ <select id="service" required hidden><option value="">सेवा</option></select>
+ <div class="info" id="serviceInfo" hidden></div>
+ <label>काम चुनें *</label>
  <select id="workType" required><option value="">पहले सेवा चुनें</option></select>
  <div class="step-actions"><button type="button" class="secondary" disabled>पिछला चरण</button><button type="button" id="next0">अगला चरण →</button></div>
 </section>
@@ -411,10 +400,6 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
 </form>
 </div>
 
-<div class="side">
-<strong>जरूरी सूचना</strong><br>
-यह फॉर्म आपकी सेवा-अनुरोध जानकारी दर्ज करता है। इससे सरकारी आवेदन अपने-आप जमा नहीं होता। वास्तविक प्रक्रिया संबंधित सरकारी पोर्टल, अधिकृत सेवा या अनुमति पर निर्भर करेगी।
-</div>
 
 <div class="side">
 <strong>सहायता:</strong>
@@ -1106,8 +1091,9 @@ async function resumePanApplication(user){
 /* SERVICE CHANGE */
 
 function updateService(){
-
-const selected=service.value;
+ const selected=service.value;
+ const serviceHeading=document.getElementById("serviceStepHeading");
+ if(serviceHeading&&selected)serviceHeading.textContent=selected+" के लिए आवेदन";
 if(String(selected).trim().toLowerCase().includes("pan")){window.location.replace("/apply-new-pan.html?v=20261209");return;}
 workType.innerHTML='<option value="">काम चुनें</option>';
 
@@ -1172,10 +1158,7 @@ function showApplicationForm(user){
 panCurrentUser=user;
 
 authMessage.replaceChildren();
-authMessage.textContent="Login सफल है। अब आप अपना आवेदन भर सकते हैं।";
-authMessage.style.background="#ecfdf5";
-authMessage.style.color="#065f46";
-authMessage.style.borderColor="#a7f3d0";
+ authMessage.style.display="none";
 
 form.style.display="block";
 resumePanApplication(user);
