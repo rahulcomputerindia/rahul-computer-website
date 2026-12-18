@@ -755,7 +755,7 @@ function buildReview(){
   const p=document.createElement("p");p.style.margin="5px 0";p.textContent=label+": "+(value||"—");preview.append(p);
  });
 }
-document.getElementById("next0").addEventListener("click",()=>{if(validateWizardStep(0))showWizardStep(1);});
+document.getElementById("next0")?.addEventListener("click",()=>{if(validateWizardStep(0))showWizardStep(1);});
 document.getElementById("next1").addEventListener("click",()=>{if(validateWizardStep(0))showWizardStep(1);});
 document.getElementById("next2").addEventListener("click",()=>{if(validateWizardStep(1))showWizardStep(2);});
 document.getElementById("prev1").hidden=true;
