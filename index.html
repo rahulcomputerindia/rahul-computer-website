@@ -292,6 +292,8 @@ WhatsApp पर बात करें ↗
  frame.addEventListener("load",()=>{
   try{
    const d=frame.contentDocument;if(!d)return;
+   const current=d.location.pathname+d.location.search+d.location.hash;
+   if(current&&current!=="/index.html"&&current!=="/")history.replaceState({spa:"page",url:current},"",current);
    const style=d.createElement("style");
    style.textContent="body{padding-top:0!important}body>header:first-of-type,body>footer,.site-footer{display:none!important}html,body{min-height:100%;}";
    d.head.appendChild(style);
