@@ -364,7 +364,7 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
 </section>
 
 <section class="wizard-step" data-step="1" hidden>
- <h3 class="step-heading">आवेदक की व्यक्तिगत जानकारी</h3>
+ <h3 class="step-heading" id="applicationServiceHeading">आवेदन</h3>
  <p class="step-subtitle">आवेदक की सही जानकारी भरें। अगला चरण खोलने से पहले इसे जाँच लें।</p>
  <div class="grid">
   <div><label>पूरा नाम *</label><input id="name" required maxlength="70" placeholder="अपना पूरा नाम"></div>
@@ -719,7 +719,7 @@ function showWizardStep(index){
  document.getElementById("stepLabel").textContent="चरण "+(currentStep+1)+": "+stepNames[currentStep];
  document.getElementById("stepCount").textContent=(currentStep+1)+" / "+wizardSteps.length;
  [...document.querySelectorAll("#wizardTrack span")].forEach((bar,i)=>bar.classList.toggle("active",i<=currentStep));
- if(currentStep===3) buildReview();
+ if(currentStep===2) buildReview();
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function validateWizardStep(index){
@@ -1092,7 +1092,7 @@ async function resumePanApplication(user){
 
 function updateService(){
  const selected=service.value;
- const serviceHeading=document.getElementById("serviceStepHeading");
+ const serviceHeading=document.getElementById("applicationServiceHeading");
  if(serviceHeading&&selected)serviceHeading.textContent=selected+" के लिए आवेदन";
 if(String(selected).trim().toLowerCase().includes("pan")){window.location.replace("/apply-new-pan.html?v=20261209");return;}
 workType.innerHTML='<option value="सामान्य आवेदन">सामान्य आवेदन</option>';
