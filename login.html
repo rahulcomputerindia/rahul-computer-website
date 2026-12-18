@@ -191,7 +191,7 @@ import {
 import {
  getAuth,createUserWithEmailAndPassword,
  signInWithEmailAndPassword,sendPasswordResetEmail,
- updateProfile,onAuthStateChanged
+ updateProfile,onAuthStateChanged,browserLocalPersistence,setPersistence
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 
 
@@ -206,6 +206,7 @@ const firebaseConfig={
 
 const app=getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth=getAuth(app);
+await setPersistence(auth,browserLocalPersistence);
 
 
 /* SAFE RETURN PAGE */
@@ -220,8 +221,8 @@ function getSafeNext(){
   const url=new URL(next,location.origin);
 
   const allowedPages=[
-   "/apply.html","/account.html","/services.html",
-   "/index.html","/account.html"
+   "/apply.html","/apply-new-pan.html","/account.html","/services.html",
+   "/index.html"
   ];
 
   if(url.origin===location.origin && allowedPages.includes(url.pathname)){
