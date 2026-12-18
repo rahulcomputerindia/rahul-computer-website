@@ -297,7 +297,7 @@ WhatsApp पर बात करें ↗
    d.addEventListener("click",e=>{
     const a=e.target.closest("a[href]");if(!a||a.target==="_blank"||a.hasAttribute("download"))return;
     const u=new URL(a.href,d.location.href);if(u.origin!==location.origin)return;
-    if(u.pathname.endsWith("/admin.html"))return;
+    if(u.pathname.endsWith("/admin.html")){e.preventDefault();window.open(u.href,"_blank","noopener");return;}
     if(u.pathname.endsWith(".html")||u.pathname==="/"){e.preventDefault();navigate(u.href);}
    });
    d.addEventListener("submit",()=>{});
