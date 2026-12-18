@@ -74,6 +74,12 @@ body.services-sidebar-open{overflow:hidden}body.services-sidebar-open .services-
 .services-menu-group-title{padding:8px 10px 3px;color:#7890aa;font-size:11px;font-weight:800;letter-spacing:.03em}
 .services-menu-link{width:100%;display:flex;align-items:center;gap:11px;border:0;border-radius:10px;padding:12px;background:#fff;color:#25466e;font-size:14px;font-weight:750;text-align:left;cursor:pointer;min-height:46px}
 .services-menu-link>span:first-child{width:25px;text-align:center;font-size:18px;flex:none}.services-menu-link:hover,.services-menu-link:focus-visible{background:#edf5ff;color:#0756b8;outline:none}.services-menu-link.active{background:#e6f1ff;color:#0756b8}
+.services-menu-category-toggle small{margin-left:auto;font-size:11px;color:#7890aa;background:#edf4fc;border-radius:20px;padding:2px 7px}
+.services-menu-subcategories{padding:3px 0 5px 17px;border-left:2px solid #d9e8fb;margin:0 0 5px 14px}
+.services-menu-link.services-menu-subcategory{min-height:38px;padding:9px 11px;font-size:13px;font-weight:600;background:#f7faff;margin:3px 0}
+.services-menu-link.services-menu-subcategory:before{content:"↳";color:#7b9abe;margin-right:2px}
+.services-menu-link.services-menu-leaf{gap:10px}
+.services-menu-link.services-menu-leaf>span:first-child{font-size:20px;color:#6d91b9}
 .services-view{display:none}.services-view.services-current{display:block}.services-view .panel-heading{margin:0 0 15px;color:#123b70;font-size:20px}
 @media(max-width:560px){.services-menu-toggle{width:39px;height:39px;font-size:21px}.services-header-inner{gap:8px}}
 </style>
@@ -95,12 +101,8 @@ body.services-sidebar-open{overflow:hidden}body.services-sidebar-open .services-
 <aside class="services-sidebar" id="servicesSidebar" aria-label="Services menu" aria-hidden="true">
  <div class="services-sidebar-head"><div><strong>RAHUL COMPUTER’S</strong><small>Services Menu</small></div><button type="button" id="servicesMenuClose" aria-label="मेन्यू बंद करें">✕</button></div>
  <nav class="services-sidebar-nav">
-  <div class="services-menu-group-title">इस पेज के सेक्शन</div>
-  <button type="button" class="services-menu-link active" data-services-view="hero"><span>🏠</span> परिचय</button>
-  <button type="button" class="services-menu-link" data-services-view="search"><span>🔍</span> सेवा खोजें</button>
-  <button type="button" class="services-menu-link" data-services-view="featured"><span>⭐</span> हमारी प्रमुख सेवाएँ</button>
-  <button type="button" class="services-menu-link" data-services-view="categories"><span>🗂️</span> सेवा श्रेणियाँ</button>
-  <button type="button" class="services-menu-link" data-services-view="all"><span>▦</span> सभी सेवाएँ</button>
+  <div class="services-menu-group-title">सभी सेवाओं की श्रेणियाँ</div>
+  <div id="servicesCategoryMenu"></div>
   <div style="height:1px;background:#e2eaf5;margin:7px 4px"></div>
   <div class="services-menu-group-title">वेबसाइट के अन्य पेज</div>
   <a class="services-menu-link" href="index.html"><span>⌂</span> होम</a>
@@ -195,6 +197,64 @@ function openServicesMenu(){document.body.classList.add("services-sidebar-open")
 menuToggle.addEventListener("click",()=>document.body.classList.contains("services-sidebar-open")?closeServicesMenu():openServicesMenu());
 document.getElementById("servicesMenuClose").addEventListener("click",closeServicesMenu);
 overlay.addEventListener("click",closeServicesMenu);
+function buildServicesCategoryMenu(items){
+ const host=document.getElementById("servicesCategoryMenu");
+ if(!host)return;
+ host.replaceChildren();
+ const groups=new Map();
+ const groupFor=name=>{
+  if(/samagra|समग्र/i.test(name))return "Samagra";
+  if(/\bpan\b/i.test(name))return "PAN Card";
+  if(/aadhaar|आधार/i.test(name))return "Aadhaar";
+  if(/voter/i.test(name))return "Voter ID";
+  return name;
+ };
+ items.forEach(item=>{
+  const key=groupFor(item.name||"सेवा");
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(item);
+ });
+ groups.forEach((services,label)=>{
+  if(services.length===1){
+   const item=services[0];
+   const btn=document.createElement("button");
+   btn.type="button";btn.className="services-menu-link services-menu-leaf";
+   btn.innerHTML='<span>•</span>';
+   const name=document.createElement("span");name.textContent=item.name||label;
+   btn.appendChild(name);
+   btn.addEventListener("click",()=>openServiceFromMenu(item.name));
+   host.appendChild(btn);
+   return;
+  }
+  const group=document.createElement("div");group.className="services-menu-category";
+  const toggle=document.createElement("button");toggle.type="button";
+  toggle.className="services-menu-link services-menu-category-toggle";
+  toggle.setAttribute("aria-expanded","false");
+  const icon=document.createElement("span");icon.textContent="▸";
+  const title=document.createElement("span");title.textContent=label;
+  const count=document.createElement("small");count.textContent=String(services.length);
+  toggle.append(icon,title,count);
+  const sub=document.createElement("div");sub.className="services-menu-subcategories";sub.hidden=true;
+  toggle.addEventListener("click",()=>{
+   const expanded=toggle.getAttribute("aria-expanded")==="true";
+   toggle.setAttribute("aria-expanded",String(!expanded));sub.hidden=expanded;
+   icon.textContent=expanded?"▸":"▾";
+  });
+  services.forEach(item=>{
+   const leaf=document.createElement("button");leaf.type="button";
+   leaf.className="services-menu-link services-menu-subcategory";
+   leaf.textContent=item.name||"सेवा";
+   leaf.addEventListener("click",()=>openServiceFromMenu(item.name));
+   sub.appendChild(leaf);
+  });
+  group.append(toggle,sub);host.appendChild(group);
+ });
+}
+function openServiceFromMenu(serviceName){
+ const search=document.getElementById("search");
+ if(search){search.value=serviceName;render();}
+ showServicesView("search");
+}
 function showServicesView(view){
  const target=document.getElementById("services-view-"+view);if(!target)return;
  document.querySelectorAll(".services-view").forEach(x=>x.classList.remove("services-current"));
@@ -252,6 +312,7 @@ document.getElementById("search").addEventListener("input",render);
 
 try{
  catalogue=await loadActivePublicServices();
+ buildServicesCategoryMenu(catalogue);
  render();
 }catch(error){
  grid.innerHTML='<div class="empty">सेवाएँ लोड नहीं हो सकीं। इंटरनेट कनेक्शन जाँचकर दोबारा प्रयास करें।</div>';
