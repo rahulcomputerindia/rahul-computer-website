@@ -297,8 +297,7 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
   <p class="step-subtitle">संपर्क विवरण और माता-पिता/प्रतिनिधि की जानकारी भरें।</p>
   <div class="grid">
    <div><label>Mobile Number *</label><input id="panMobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required></div>
-   <div><label>Email Address</label><input id="panEmail" type="email" maxlength="100"></div>
-   <div><label>Alternate Mobile</label><input id="panAltMobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}"></div>
+   <div><label>Email Address</label><input id="panEmail" type="email" maxlength="100"></div>   <div><label>Alternate Mobile</label><input id="panAltMobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}"></div>
    <div><label>Applicant is Minor? *</label><select id="panMinor" required><option value="">चुनें</option><option value="No">No</option><option value="Yes">Yes</option></select></div>
    <div><label>Father's Full Name</label><input id="panFather" maxlength="100"></div>
    <div><label>Mother's Full Name</label><input id="panMother" maxlength="100"></div>
@@ -442,7 +441,7 @@ getFirestore,collection,doc,writeBatch,serverTimestamp,getDoc,getDocs,query,wher
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 import {
-getAuth,onAuthStateChanged,browserLocalPersistence,setPersistence
+getAuth,onAuthStateChanged
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js';
 
 
@@ -463,7 +462,7 @@ appId:"1:969449083821:web:4696bc1253fa97ea304724"
 const app=getApps().length?getApp():initializeApp(firebaseConfig);
 const db=getFirestore(app);
 const auth=getAuth(app);
-await setPersistence(auth,browserLocalPersistence);
+
 
 
 /* SERVICES */
@@ -597,8 +596,7 @@ docs:"फसल, भूमि और किसान पंजीयन की �
 
 "खसरा / B-1":{
 work:["खसरा प्रति","B-1 प्रति","नक्शा सहायता"],
-docs:"जिला, तहसील, ग्राम और खसरा नंबर।"
-},
+docs:"जिला, तहसील, ग्राम और खसरा नंबर।"},
 
 "Ayushman Card":{
 work:["पात्रता जाँच सहायता","कार्ड सहायता","परिवार सदस्य सहायता"],
@@ -897,8 +895,7 @@ function collectPanData(){
  };
 }
 function buildPanReview(){
- const d=collectPanData(),box=document.getElementById("panReview");box.replaceChildren();
- const rows=[
+ const d=collectPanData(),box=document.getElementById("panReview");box.replaceChildren(); const rows=[
   ["Application Type",d.applicationType],["Applicant",d.title+" "+[d.firstName,d.middleName,d.lastName].filter(Boolean).join(" ")],
   ["DOB",d.dob],["Gender",d.gender],["PAN Printed Name",d.printedName],
   ["Existing PAN",d.existingPan?("******"+d.existingPan.slice(-4)):"नया PAN"],
@@ -1197,7 +1194,6 @@ form.style.display="none";
 /* FORM SUBMISSION */
 
 form.addEventListener("submit",async event=>{
-
 event.preventDefault();
 if(panMode){return;}
 
