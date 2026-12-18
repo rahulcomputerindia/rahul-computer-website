@@ -90,7 +90,7 @@
 <style id="spa-layout-style">
 .spa-header{position:sticky;top:0;z-index:12010}.spa-header .nav{display:flex;justify-content:space-between;align-items:center}
 .spa-sidebar{position:fixed;z-index:12020;inset:0 auto 0 0;width:min(84vw,300px);padding:70px 14px 20px;background:#fff;box-shadow:12px 0 35px #102b5230;display:flex;flex-direction:column;gap:5px;transform:translateX(-110%);transition:transform .22s;overflow:auto}
-.spa-sidebar a{padding:13px 14px;border-radius:10px;color:#173b69;text-decoration:none;font-weight:700;border-bottom:1px solid #edf2f8}
+.spa-service-menu{padding:0 0 8px 12px;display:grid;gap:3px}.spa-service-menu button{width:100%;border:0;background:#f7faff;border-radius:8px;padding:9px 10px;text-align:left;color:#315477;font-size:13px;font-weight:650}.spa-service-menu .spa-group{background:#edf4fc;color:#164779;font-weight:800}.spa-sidebar a{padding:13px 14px;border-radius:10px;color:#173b69;text-decoration:none;font-weight:700;border-bottom:1px solid #edf2f8}
 .spa-sidebar a:active,.spa-sidebar a:hover{background:#eaf3ff}
 .spa-close{position:absolute;right:14px;top:12px;border:0;background:#edf4fc;border-radius:9px;width:40px;height:40px;font-size:25px;color:#164779}
 .spa-backdrop{position:fixed;inset:0;background:#0b1f3b80;z-index:12015;display:none}
@@ -117,6 +117,7 @@ body.spa-menu-open .spa-sidebar{transform:translateX(0)}body.spa-menu-open .spa-
   <button type="button" class="spa-close" id="spaClose">×</button>
   <a href="index.html" data-spa-home>🏠 होम</a>
   <a href="services.html">▦ सभी सेवाएँ</a>
+  <div id="spaServiceMenu" class="spa-service-menu" aria-label="सेवा श्रेणियाँ"><small>सेवा श्रेणियाँ लोड हो रही हैं...</small></div>
   <a href="services.html#search">🔎 सेवा खोजें</a>
   <a href="apply.html">📝 ऑनलाइन आवेदन</a>
   <a href="apply-new-pan.html">▣ नया PAN</a>
