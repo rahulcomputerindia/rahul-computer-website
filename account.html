@@ -107,6 +107,12 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 .dashboard-quick-summary p{margin:5px 0;font-size:13px;color:#526985;line-height:1.55}
 @media(max-width:560px){.header{padding:9px 12px}.header .wrap.nav{gap:8px}.header .brand-logo-image{width:39px;height:39px;flex-basis:39px}.header .brand small{font-size:10px}.sidebar-toggle{width:39px;height:39px;font-size:21px}}
 
+#account-dashboard .profile-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;gap:6px!important}
+#account-dashboard .profile-item{min-width:0;min-height:68px;padding:6px;gap:2px}
+#account-dashboard .profile-item .profile-icon{width:20px;height:20px;font-size:12px}
+#account-dashboard .profile-item span:not(.profile-icon){font-size:11px;line-height:1.2}
+#account-dashboard .profile-item strong{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+
 </style>
 <meta name="robots" content="noindex, nofollow">
  <link rel="stylesheet" href="assets/site-footer.css?v=footer-20261217">
@@ -701,12 +707,6 @@ async function loadApplications(user){
  }
 }
 
-
-#account-dashboard .profile-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;gap:6px!important}
-#account-dashboard .profile-item{min-width:0;min-height:68px;padding:6px;gap:2px}
-#account-dashboard .profile-item .profile-icon{width:20px;height:20px;font-size:12px}
-#account-dashboard .profile-item span:not(.profile-icon){font-size:11px;line-height:1.2}
-#account-dashboard .profile-item strong{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
 
 /* CUSTOMER MENU — same drawer behavior as Admin Panel */
 const customerSidebar=$("adminSidebar"),customerOverlay=$("sidebarOverlay"),customerToggle=$("sidebarToggle");
