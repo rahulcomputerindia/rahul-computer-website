@@ -145,8 +145,13 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
   <h2>नमस्ते, <span id="customerName">ग्राहक</span> जी! 👋</h2>
   <div class="muted">आपके Customer Account में आपका स्वागत है।</div>
  </section>
- <section class="section">
-  <h3>Profile Information</h3><div class="profile-grid">
+ <section class="section profile-section">
+  <div class="profile-head">
+   <a class="profile-back" href="index.html" aria-label="Back to Home">← Back</a>
+   <div class="profile-avatar" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.4 3.2-5.2 7-5.2s6.3 1.8 7 5.2"></path></svg></div>
+   <h3>My Profile</h3><small>Customer Account Information</small>
+  </div>
+  <div class="profile-grid">
    <div class="profile-item"><span>पूरा नाम</span><strong id="profileName">—</strong></div>
    <div class="profile-item"><span>Customer ID / Login ID</span><strong id="profileUid">—</strong></div>
    <div class="profile-item"><span>मोबाइल नंबर</span><strong id="profileMobile">—</strong></div>
@@ -768,9 +773,9 @@ onAuthStateChanged(auth,async user=>{
  $("profileMobile").textContent=customerProfile.mobile||"—";
  $("profileEmail").textContent=user.email||"—";
  $("profileCreated").textContent=user.metadata.creationTime?new Date(user.metadata.creationTime).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"—";
- const name=user.displayName||"ग्राहक";
+ const name=user.displayName||customerProfile.name||customerProfile.customerName||"ग्राहक";
  $("customerName").textContent=name;
- $("profileName").textContent=name;
+ $("profileName").textContent=name==="ग्राहक"?"—":name;
  $("profileEmail").textContent=user.email||"उपलब्ध नहीं";
  $("profileUid").textContent=user.uid;
 
