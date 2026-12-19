@@ -93,7 +93,7 @@
 .spa-header .brand{order:1;display:flex;align-items:center;gap:8px;flex:1;min-width:0;max-width:none}
 .spa-header .brand>span{min-width:0}
 .spa-account-link{order:2;flex:0 0 42px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#edf4fc;color:#164779;text-decoration:none;font-size:22px;font-weight:800}
-.spa-sidebar{position:fixed;z-index:12020;top:var(--spa-header-height,74px);bottom:0;left:0;width:min(84vw,320px);padding:58px 12px 18px;background:#fff;box-shadow:12px 0 35px #102b5230;display:flex;flex-direction:column;gap:8px;transform:translateX(-110%);transition:transform .22s;overflow-y:auto;overscroll-behavior:contain}
+.spa-sidebar{position:fixed;z-index:12000;top:0;bottom:0;left:0;width:min(84vw,320px);padding:calc(var(--spa-header-height,74px) + 12px) 12px 18px;background:#fff;box-shadow:12px 0 35px #102b5230;display:flex;flex-direction:column;gap:8px;transform:translateX(-110%);transition:transform .22s;overflow-y:auto;overscroll-behavior:contain}
 .spa-account-menu{display:grid;gap:5px;padding-bottom:10px;border-bottom:1px solid #e5edf6}
 .spa-account-menu a,.spa-account-menu button,.spa-service-link{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:9px;background:#f7faff;color:#173b69;text-decoration:none;text-align:left;font:inherit;font-size:13px;font-weight:700;line-height:1.35;cursor:pointer}
 .spa-menu-icon{flex:0 0 24px;width:24px;text-align:center;font-size:17px}
@@ -107,8 +107,7 @@
 .spa-subservice-link{display:flex;align-items:center;gap:8px;min-height:36px;padding:7px 8px;border-radius:7px;color:#315477;text-decoration:none;font-size:12px;font-weight:650}
 .spa-account-menu a:hover,.spa-account-menu button:hover,.spa-service-link:hover,.spa-service-group summary:hover,.spa-subservice-link:hover{background:#eaf3ff}
 .spa-account-menu .spa-logout{background:#fff1f1;color:#b42318}
-.spa-close{position:absolute;right:12px;top:9px;z-index:1;border:0;background:#edf4fc;border-radius:9px;width:38px;height:38px;font-size:24px;color:#164779;cursor:pointer}
-.spa-backdrop{position:fixed;top:var(--spa-header-height,74px);right:0;bottom:0;left:0;background:#0b1f3b80;z-index:12005;display:none}
+.spa-backdrop{position:fixed;top:var(--spa-header-height,74px);right:0;bottom:0;left:0;background:#0b1f3b80;z-index:11995;display:none}
 body.spa-menu-open .spa-sidebar{transform:translateX(0)}body.spa-menu-open .spa-backdrop{display:block}
 .spa-frame-view{min-height:70vh;background:#f1f5f9}.spa-frame-view iframe{display:block;width:100%;height:calc(100vh - 74px);min-height:680px;border:0;background:#fff}
 #spaFrameView[hidden]{display:none!important}
@@ -130,7 +129,6 @@ body.spa-menu-open .spa-sidebar{transform:translateX(0)}body.spa-menu-open .spa-
   </div>
 </header>
 <aside class="spa-sidebar" id="spaSidebar" aria-label="मुख्य नेविगेशन">
-  <button type="button" class="spa-close" id="spaClose" aria-label="मेन्यू बंद करें">×</button>
   <nav id="spaAccountMenu" class="spa-account-menu" aria-label="अकाउंट मेन्यू">
     <small>अकाउंट विकल्प लोड हो रहे हैं...</small>
   </nav>
@@ -276,10 +274,10 @@ WhatsApp पर बात करें ↗
 (()=>{
  const frame=document.getElementById("spaFrame"),home=document.getElementById("spaHomeView"),frameView=document.getElementById("spaFrameView");
  const sidebar=document.getElementById("spaSidebar");
- const close=()=>document.body.classList.remove("spa-menu-open");
- document.getElementById("spaMenuToggle")?.addEventListener("click",()=>document.body.classList.toggle("spa-menu-open"));
- document.getElementById("spaClose")?.addEventListener("click",close);
- document.getElementById("spaBackdrop")?.addEventListener("click",close);
+ const menuToggle=document.getElementById("spaMenuToggle");
+ const close=()=>{document.body.classList.remove("spa-menu-open");menuToggle?.setAttribute("aria-expanded","false");};
+ menuToggle?.setAttribute("aria-expanded","false");
+ menuToggle?.addEventListener("click",()=>{const opened=document.body.classList.toggle("spa-menu-open");menuToggle.setAttribute("aria-expanded",String(opened));});
  function isSpecial(url){return url.pathname.endsWith("/admin.html")||url.pathname.endsWith("/admin");}
  function navigate(href,push=true){
   const u=new URL(href,location.href);
