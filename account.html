@@ -702,7 +702,13 @@ async function loadApplications(user){
 }
 
 
-#account-dashboard .profile-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;gap:6px!important}\n#account-dashboard .profile-item{min-width:0;min-height:68px;padding:6px;gap:2px}\n#account-dashboard .profile-item .profile-icon{width:20px;height:20px;font-size:12px}\n#account-dashboard .profile-item span:not(.profile-icon){font-size:11px;line-height:1.2}\n#account-dashboard .profile-item strong{font-size:12px;line-height:1.25;overflow-wrap:anywhere}\n\n/* CUSTOMER MENU — same drawer behavior as Admin Panel */
+#account-dashboard .profile-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;gap:6px!important}
+#account-dashboard .profile-item{min-width:0;min-height:68px;padding:6px;gap:2px}
+#account-dashboard .profile-item .profile-icon{width:20px;height:20px;font-size:12px}
+#account-dashboard .profile-item span:not(.profile-icon){font-size:11px;line-height:1.2}
+#account-dashboard .profile-item strong{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+
+/* CUSTOMER MENU — same drawer behavior as Admin Panel */
 const customerSidebar=$("adminSidebar"),customerOverlay=$("sidebarOverlay"),customerToggle=$("sidebarToggle");
 function openCustomerSidebar(){document.body.classList.add("sidebar-open");customerSidebar.setAttribute("aria-hidden","false");customerToggle.setAttribute("aria-expanded","true");}
 function closeCustomerSidebar(){document.body.classList.remove("sidebar-open");customerSidebar.setAttribute("aria-hidden","true");customerToggle.setAttribute("aria-expanded","false");}
