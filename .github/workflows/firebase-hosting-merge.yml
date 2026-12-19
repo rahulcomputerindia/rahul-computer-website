@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - footer-compact-contact-below-links-20261217
 
 jobs:
   deploy:
