@@ -139,6 +139,24 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
   <h2>नमस्ते, <span id="customerName">ग्राहक</span> जी! 👋</h2>
   <div class="muted">आपके Customer Account में आपका स्वागत है।</div>
  </section>
+ <section class="section">
+  <h3>मेरा प्रोफाइल</h3><div class="profile-grid">
+   <div class="profile-item"><span>पूरा नाम</span><strong id="profileName">—</strong></div>
+   <div class="profile-item"><span>Customer ID / Login ID</span><strong id="profileUid">—</strong></div>
+   <div class="profile-item"><span>मोबाइल नंबर</span><strong id="profileMobile">—</strong></div>
+   <div class="profile-item"><span>Email Address</span><strong id="profileEmail">—</strong></div>
+   <div class="profile-item"><span>Account Created</span><strong id="profileCreated">—</strong></div>
+  </div>
+  <button type="button" class="pay-button" id="changePasswordToggle">Change Password</button>
+  <form id="changePasswordForm" class="payment-form" hidden>
+   <label>Current Password</label><input id="currentPassword" type="password" required autocomplete="current-password">
+   <label>New Password</label><input id="newPassword" type="password" required minlength="6" autocomplete="new-password">
+   <label>Confirm New Password</label><input id="confirmNewPassword" type="password" required minlength="6" autocomplete="new-password">
+   <button type="submit" class="pay-button" id="changePasswordSubmit">Update Password</button>
+   <p id="changePasswordMessage" class="payment-message"></p>
+   <button type="button" class="pay-button" id="passwordBack">Back</button>
+  </form>
+ </section>
  <section class="stats">
   <div class="stat"><span>कुल आवेदन</span><strong id="totalCount">0</strong></div>
   <div class="stat"><span>Pending</span><strong id="pendingCount">0</strong></div>
@@ -155,24 +173,6 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
   </div>
  </div>
 </section>
-
-<section id="account-profile" class="section account-view">
-<h3>मेरा प्रोफाइल</h3><div class="profile-grid">
-<div class="profile-item"><span>पूरा नाम</span><strong id="profileName">—</strong></div>
-<div class="profile-item"><span>Customer ID / Login ID</span><strong id="profileUid">—</strong></div>
-<div class="profile-item"><span>मोबाइल नंबर</span><strong id="profileMobile">—</strong></div>
-<div class="profile-item"><span>Email Address</span><strong id="profileEmail">—</strong></div>
-<div class="profile-item"><span>Account Created</span><strong id="profileCreated">—</strong></div>
-</div><button type="button" class="pay-button" id="changePasswordToggle">Change Password</button>
-<button type="button" class="pay-button" id="profileBack">Back</button></section>
-<section id="account-change-password" class="section account-view">
-<h3>Change Password</h3><form id="changePasswordForm" class="payment-form">
-<label>Current Password</label><input id="currentPassword" type="password" required autocomplete="current-password">
-<label>New Password</label><input id="newPassword" type="password" required minlength="6" autocomplete="new-password">
-<label>Confirm New Password</label><input id="confirmNewPassword" type="password" required minlength="6" autocomplete="new-password">
-<button type="submit" class="pay-button" id="changePasswordSubmit">Update Password</button>
-<p id="changePasswordMessage" class="payment-message"></p></form>
-<button type="button" class="pay-button" id="passwordBack">Back</button></section>
 
 <section id="account-payments" class="section account-view">
  <h3>💳 मेरे भुगतान और हिस्ट्री</h3>
@@ -703,10 +703,8 @@ customerToggle.addEventListener("click",openCustomerSidebar);
 $("sidebarClose").addEventListener("click",closeCustomerSidebar);
 customerOverlay.addEventListener("click",closeCustomerSidebar);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCustomerSidebar();});
-let activeAccountView="dashboard"; let profileReturnView="dashboard";
 function showAccountView(view){
-if(view==="profile" && activeAccountView!=="profile") profileReturnView=activeAccountView; activeAccountView=view;
- const ids={dashboard:"account-dashboard",profile:"account-profile",payments:"account-payments",applications:"account-applications",changePassword:"account-change-password"};
+ const ids={dashboard:"account-dashboard",payments:"account-payments",applications:"account-applications"};
  const target=$(ids[view]);if(!target)return;
  document.querySelectorAll(".account-view").forEach(x=>x.classList.remove("account-current"));
  target.classList.add("account-current");
@@ -715,9 +713,8 @@ if(view==="profile" && activeAccountView!=="profile") profileReturnView=activeAc
  window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("[data-account-view]").forEach(btn=>btn.addEventListener("click",()=>showAccountView(btn.dataset.accountView)));
-$("profileBack").addEventListener("click",()=>showAccountView(profileReturnView));
-$("passwordBack").addEventListener("click",()=>showAccountView("profile"));
-$("changePasswordToggle").addEventListener("click",()=>showAccountView("changePassword"));
+$("changePasswordToggle").addEventListener("click",()=>{$("changePasswordForm").hidden=!$("changePasswordForm").hidden;});
+$("passwordBack").addEventListener("click",()=>{$("changePasswordForm").hidden=true;$("changePasswordForm").reset();$("changePasswordMessage").textContent="";});
 $("changePasswordForm").addEventListener("submit",async e=>{
 e.preventDefault();
 const current=$("currentPassword").value,next=$("newPassword").value,confirm=$("confirmNewPassword").value,msg=$("changePasswordMessage"),btn=$("changePasswordSubmit");
