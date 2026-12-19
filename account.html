@@ -157,13 +157,22 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 </section>
 
 <section id="account-profile" class="section account-view">
- <h3>मेरा प्रोफाइल</h3>
- <div class="profile-grid">
-  <div class="profile-item"><span>पूरा नाम</span><strong id="profileName">लोड हो रहा है...</strong></div>
-  <div class="profile-item"><span>Email Address</span><strong id="profileEmail">लोड हो रहा है...</strong></div>
-  <div class="profile-item"><span>Account UID</span><strong id="profileUid">लोड हो रहा है...</strong></div>
- </div>
-</section>
+<h3>मेरा प्रोफाइल</h3><div class="profile-grid">
+<div class="profile-item"><span>पूरा नाम</span><strong id="profileName">—</strong></div>
+<div class="profile-item"><span>Customer ID / Login ID</span><strong id="profileUid">—</strong></div>
+<div class="profile-item"><span>मोबाइल नंबर</span><strong id="profileMobile">—</strong></div>
+<div class="profile-item"><span>Email Address</span><strong id="profileEmail">—</strong></div>
+<div class="profile-item"><span>Account Created</span><strong id="profileCreated">—</strong></div>
+</div><button type="button" class="pay-button" id="changePasswordToggle">Change Password</button>
+<button type="button" class="pay-button" id="profileBack">Back</button></section>
+<section id="account-change-password" class="section account-view">
+<h3>Change Password</h3><form id="changePasswordForm" class="payment-form">
+<label>Current Password</label><input id="currentPassword" type="password" required autocomplete="current-password">
+<label>New Password</label><input id="newPassword" type="password" required minlength="6" autocomplete="new-password">
+<label>Confirm New Password</label><input id="confirmNewPassword" type="password" required minlength="6" autocomplete="new-password">
+<button type="submit" class="pay-button" id="changePasswordSubmit">Update Password</button>
+<p id="changePasswordMessage" class="payment-message"></p></form>
+<button type="button" class="pay-button" id="passwordBack">Back</button></section>
 
 <section id="account-payments" class="section account-view">
  <h3>💳 मेरे भुगतान और हिस्ट्री</h3>
@@ -214,7 +223,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
-import {getAuth,onAuthStateChanged,signOut,browserLocalPersistence,setPersistence} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signOut,browserLocalPersistence,setPersistence, EmailAuthProvider, reauthenticateWithCredential, updatePassword} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 import {
  getFirestore,collection,query,where,getDocs,doc,getDoc,
  setDoc,updateDoc,serverTimestamp
@@ -694,8 +703,10 @@ customerToggle.addEventListener("click",openCustomerSidebar);
 $("sidebarClose").addEventListener("click",closeCustomerSidebar);
 customerOverlay.addEventListener("click",closeCustomerSidebar);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCustomerSidebar();});
+let activeAccountView="dashboard"; let profileReturnView="dashboard";
 function showAccountView(view){
- const ids={dashboard:"account-dashboard",profile:"account-profile",payments:"account-payments",applications:"account-applications"};
+if(view==="profile" && activeAccountView!=="profile") profileReturnView=activeAccountView; activeAccountView=view;
+ const ids={dashboard:"account-dashboard",profile:"account-profile",payments:"account-payments",applications:"account-applications",changePassword:"account-change-password"};
  const target=$(ids[view]);if(!target)return;
  document.querySelectorAll(".account-view").forEach(x=>x.classList.remove("account-current"));
  target.classList.add("account-current");
@@ -704,6 +715,24 @@ function showAccountView(view){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("[data-account-view]").forEach(btn=>btn.addEventListener("click",()=>showAccountView(btn.dataset.accountView)));
+$("profileBack").addEventListener("click",()=>showAccountView(profileReturnView));
+$("passwordBack").addEventListener("click",()=>showAccountView("profile"));
+$("changePasswordToggle").addEventListener("click",()=>showAccountView("changePassword"));
+$("changePasswordForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const current=$("currentPassword").value,next=$("newPassword").value,confirm=$("confirmNewPassword").value,msg=$("changePasswordMessage"),btn=$("changePasswordSubmit");
+msg.textContent="";
+if(next!==confirm){msg.textContent="New passwords do not match.";return;}
+if(next.length<6){msg.textContent="Password must be at least 6 characters.";return;}
+if(!currentUser||!currentUser.email){msg.textContent="Please sign in again.";return;}
+btn.disabled=true;
+try{
+await reauthenticateWithCredential(currentUser,EmailAuthProvider.credential(currentUser.email,current));
+await updatePassword(currentUser,next);
+$("changePasswordForm").reset();msg.textContent="Password changed successfully.";
+}catch(error){msg.textContent=error.code==="auth/wrong-password"||error.code==="auth/invalid-credential"?"Current password is incorrect.":error.message;}
+finally{btn.disabled=false;}
+});
 
 $("refreshBtn").addEventListener("click",()=>{
  if(currentUser){
@@ -729,6 +758,13 @@ onAuthStateChanged(auth,async user=>{
  }
 
  currentUser=user;
+ const profileSnap=await getDoc(doc(db,"users",user.uid));
+ const customerProfile=profileSnap.exists()?profileSnap.data():{};
+ $("profileName").textContent=user.displayName||customerProfile.name||customerProfile.customerName||"—";
+ $("profileUid").textContent=user.uid;
+ $("profileMobile").textContent=customerProfile.mobile||"—";
+ $("profileEmail").textContent=user.email||"—";
+ $("profileCreated").textContent=user.metadata.creationTime?new Date(user.metadata.creationTime).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"—";
  const name=user.displayName||"ग्राहक";
  $("customerName").textContent=name;
  $("profileName").textContent=name;
