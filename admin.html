@@ -367,14 +367,17 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
   <link rel="stylesheet" href="assets/responsive.css?v=responsive-20261217">
 <style>
 /* ADMIN SIDEBAR COMPACT LAYOUT */
-@media(max-width:600px){.admin-sidebar{width:min(78vw,280px)}}
-@media(min-width:601px){.admin-sidebar{width:280px}}
+@media(max-width:600px){.admin-sidebar{width:min(80vw,250px)}}
+@media(min-width:601px){.admin-sidebar{width:250px}}
 .sidebar-head{padding:12px}
 .sidebar-nav{padding:8px;gap:2px}
 .sidebar-link,.sidebar-group>summary{gap:8px;padding:8px 9px;min-height:38px;font-size:13px;border-radius:8px}
 .sidebar-group .sidebar-link{padding-left:16px;min-height:34px}
 
 #dashboard .admin-accordion.sidebar-managed{scroll-margin-top:var(--admin-header-height,76px)}
+#statListModal{top:var(--admin-header-height,76px);right:0;bottom:0;left:0;inset:auto;padding:0;align-items:flex-start}
+#statListModal .stat-list-content{max-height:calc(100dvh - var(--admin-header-height,76px));}
+
 </style>
 </head>
 
