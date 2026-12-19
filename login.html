@@ -191,8 +191,12 @@ import {
 import {
  getAuth,createUserWithEmailAndPassword,
  signInWithEmailAndPassword,sendPasswordResetEmail,
- updateProfile,onAuthStateChanged,browserLocalPersistence,setPersistence
+ updateProfile,onAuthStateChanged,browserLocalPersistence,setPersistence,signOut
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+ getFirestore,doc,setDoc
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 
 const firebaseConfig={
@@ -206,6 +210,7 @@ const firebaseConfig={
 
 const app=getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth=getAuth(app);
+const db=getFirestore(app);
 await setPersistence(auth,browserLocalPersistence);
 
 
@@ -289,10 +294,11 @@ registerTab.addEventListener("click",showRegister);
 /* AUTH STATE - FIXED REDIRECT */
 
 let redirecting=false;
+let registrationInProgress=false;
 
 onAuthStateChanged(auth,user=>{
 
- if(user && !redirecting){
+ if(user && !redirecting && !registrationInProgress){
 
   redirecting=true;
 
@@ -349,6 +355,7 @@ registerForm.addEventListener("submit",async event=>{
 
  registerButton.disabled=true;
  registerButton.textContent="अकाउंट बनाया जा रहा है...";
+ registrationInProgress=true;
 
  try{
 
@@ -356,11 +363,21 @@ registerForm.addEventListener("submit",async event=>{
 
   await updateProfile(credential.user,{displayName:name});
 
+  await setDoc(doc(db,"users",credential.user.uid),{
+   mobile:mobile
+  },{merge:true});
+
+  redirecting=true;
   location.replace(nextPage);
 
  }catch(error){
 
   console.error("Registration error:",error);
+
+  if(auth.currentUser){
+   try{await signOut(auth);}catch(signOutError){console.error("Sign-out after registration error:",signOutError);}
+  }
+  registrationInProgress=false;
 
   let errorText="अकाउंट नहीं बन पाया।";
 
