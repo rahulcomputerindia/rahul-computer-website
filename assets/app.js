@@ -1,7 +1,7 @@
 import { loadActivePublicServices, loadWelcomePopupSettings } from "./service-catalogue.js?v=welcome-admin-20261210";
 import { createServiceIcon } from "./service-icons.js";
-
-document.getElementById('menu')?.addEventListener('click',()=>document.getElementById('links')?.classList.toggle('open'));
+import { getApp, getApps } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 
 const grid=document.getElementById('serviceGrid');
 
@@ -73,33 +73,100 @@ function renderDynamicServices(items){
 }
 search?.addEventListener('input',filterCards);
 
-function buildSpaServiceMenu(items){
+const SPA_MAIN_SERVICES = [
+ {name:"PAN Card",icon:"🪪",subs:[
+  ["New PAN Apply","🆕","apply-new-pan.html?v=20261209"],
+  ["PAN Correction","✏️"],["Aadhaar to PAN Find","🔎"],["Mobile to PAN","📱"],["PAN Details","📋"],["PAN PDF","📄"]
+ ]},
+ {name:"Aadhaar Services",icon:"🆔"},
+ {name:"Voter ID Services",icon:"🗳️",subs:[
+  ["Voter PDF Download","📄"],["Voter Link Mobile","📱"]
+ ]},
+ {name:"Samagra Services",icon:"👨‍👩‍👧",subs:[
+  ["परिवार आईडी से विवरण","📋"],["आईडी मायके से ससुराल","🏠"],["आईडी रिकवर","🔎"]
+ ]},
+ {name:"Income Certificate",icon:"📜"},
+ {name:"Caste Certificate",icon:"📜"},
+ {name:"Birth Certificate",icon:"👶"},
+ {name:"Marriage Registration",icon:"💍"},
+ {name:"Ration Card",icon:"🍚"},
+ {name:"Farmer ID",icon:"🌾"},
+ {name:"Ayushman Card",icon:"❤️"},
+ {name:"Photo & PDF Tools",icon:"🖼️",href:"photo-pdf.html"},
+ {name:"Resume Maker",icon:"📝",href:"resume-maker.html"}
+];
+function menuLink(label,icon,href,sub=false){
+ const a=document.createElement("a");
+ a.className=sub?"spa-subservice-link":"spa-service-link";
+ a.href=href;
+ const i=document.createElement("span");i.className="spa-menu-icon";i.textContent=icon;
+ const t=document.createElement("span");t.textContent=label;
+ a.append(i,t);return a;
+}
+function buildSpaServiceMenu(){
  const host=document.getElementById("spaServiceMenu");if(!host)return;
  host.replaceChildren();
- const groups=new Map();
- const groupFor=name=>{
-  if(/samagra|समग्र/i.test(name))return "समग्र";
-  if(/\bpan\b/i.test(name))return "PAN Card";
-  if(/aadhaar|आधार/i.test(name))return "Aadhaar";
-  if(/voter|मतदाता/i.test(name))return "Voter ID";
-  return name;
- };
- items.forEach(item=>{const key=groupFor(item.name||"अन्य सेवाएँ");if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);});
- groups.forEach((list,label)=>{
-  if(list.length===1){
-   const a=document.createElement("a");a.className="spa-service-link";a.href=serviceHref(list[0]);a.textContent=list[0].name||label;
-   if(list[0].status==="Coming Soon"){a.href="#";a.setAttribute("aria-disabled","true");a.addEventListener("click",e=>e.preventDefault());}
-   host.appendChild(a);return;
+ SPA_MAIN_SERVICES.forEach(service=>{
+  if(!service.subs){
+   host.appendChild(menuLink(service.name,service.icon,service.href||("apply.html?service="+encodeURIComponent(service.name))));
+   return;
   }
   const group=document.createElement("details");group.className="spa-service-group";
-  const summary=document.createElement("summary");summary.textContent=label+" ("+list.length+")";group.appendChild(summary);
-  list.forEach(item=>{const a=document.createElement("a");a.href=serviceHref(item);a.textContent=item.name||"सेवा";if(item.status==="Coming Soon"){a.href="#";a.addEventListener("click",e=>e.preventDefault());}group.appendChild(a);});
+  const summary=document.createElement("summary");
+  const icon=document.createElement("span");icon.className="spa-menu-icon";icon.textContent=service.icon;
+  const title=document.createElement("span");title.textContent=service.name;
+  summary.append(icon,title);group.appendChild(summary);
+  const subList=document.createElement("div");subList.className="spa-subservice-list";
+  service.subs.forEach(([name,subIcon,href])=>{
+   subList.appendChild(menuLink(name,subIcon,href||("apply.html?service="+encodeURIComponent(name)),true));
+  });
+  group.appendChild(subList);
+  group.addEventListener("toggle",()=>{
+   if(group.open)host.querySelectorAll("details.spa-service-group").forEach(other=>{if(other!==group)other.open=false;});
+  });
   host.appendChild(group);
  });
 }
-loadActivePublicServices().then(async items=>{
+function setupSidebarAccountMenu(){
+ const host=document.getElementById("spaAccountMenu");if(!host)return;
+ try{
+  const app=getApps().length?getApp():null;
+  if(!app)throw new Error("Firebase app is not initialized");
+  const auth=getAuth(app);
+  const ADMIN_UID="Fe7XhLLbCGdJ0d9KtqSkqiCNTQG3";
+  onAuthStateChanged(auth,user=>{
+   host.replaceChildren();
+   const add=(label,icon,href,admin=false)=>{
+    const a=document.createElement("a");a.href=href;
+    const i=document.createElement("span");i.className="spa-menu-icon";i.textContent=icon;
+    const t=document.createElement("span");t.textContent=label;a.append(i,t);
+    if(admin){a.target="_blank";a.rel="noopener";}
+    host.appendChild(a);
+   };
+   if(!user){
+    add("Customer A/C Login","♙","login.html");
+    add("Admin Login","🔐","admin.html",true);
+    return;
+   }
+   const isAdmin=user.uid===ADMIN_UID;
+   add(isAdmin?"Admin Dashboard":"Dashboard",isAdmin?"▦":"▣",isAdmin?"admin.html":"account.html",isAdmin);
+   const logout=document.createElement("button");logout.type="button";logout.className="spa-logout";
+   const li=document.createElement("span");li.className="spa-menu-icon";li.textContent="↪";
+   const lt=document.createElement("span");lt.textContent="Logout";logout.append(li,lt);
+   logout.addEventListener("click",async()=>{
+    if(!confirm("क्या आप Logout करना चाहते हैं?"))return;
+    logout.disabled=true;
+    try{await signOut(auth);}catch(error){console.error("Sidebar logout failed:",error);alert("Logout नहीं हुआ। कृपया दोबारा प्रयास करें।");logout.disabled=false;}
+   });
+   host.appendChild(logout);
+  },error=>console.error("Sidebar authentication state unavailable:",error));
+ }catch(error){console.error("Sidebar authentication could not start:",error);host.textContent="अकाउंट विकल्प अभी उपलब्ध नहीं हैं।";}
+}
+const activeServicesPromise=loadActivePublicServices();
+setupSidebarAccountMenu();
+activeServicesPromise.then(async items=>{
  renderDynamicServices(items);setupPosters(items);
- buildSpaServiceMenu(items);
+ buildSpaServiceMenu();
  let settings=null;
  try{settings=await loadWelcomePopupSettings();}catch(error){console.error("Welcome popup settings unavailable:",error);}
  setupWelcomePopup(items,settings);
