@@ -135,6 +135,7 @@ function setupSidebarAccountMenu(){
   const auth=getAuth(app);
   const ADMIN_UID="Fe7XhLLbCGdJ0d9KtqSkqiCNTQG3";
   onAuthStateChanged(auth,user=>{
+    const accountLink=document.querySelector(".spa-account-link");if(accountLink)accountLink.href=user?(user.uid===ADMIN_UID?"admin.html":"account.html"):"login.html";
    host.replaceChildren();
    const add=(label,icon,href,admin=false)=>{
     const a=document.createElement("a");a.href=href;
