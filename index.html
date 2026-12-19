@@ -278,7 +278,8 @@ WhatsApp पर बात करें ↗
  const close=()=>{document.body.classList.remove("spa-menu-open");menuToggle?.setAttribute("aria-expanded","false");};
  menuToggle?.setAttribute("aria-expanded","false");
  menuToggle?.addEventListener("click",()=>{const opened=document.body.classList.toggle("spa-menu-open");menuToggle.setAttribute("aria-expanded",String(opened));});
- function isSpecial(url){return url.pathname.endsWith("/admin.html")||url.pathname.endsWith("/admin");}
+ document.addEventListener("pointerdown",e=>{if(!document.body.classList.contains("spa-menu-open"))return;if(sidebar?.contains(e.target)||menuToggle?.contains(e.target))return;close();});
+function isSpecial(url){return url.pathname.endsWith("/admin.html")||url.pathname.endsWith("/admin");}
  function navigate(href,push=true){
   const u=new URL(href,location.href);
   if(u.origin!==location.origin){window.open(u.href,"_blank","noopener");return;}
