@@ -82,7 +82,7 @@ footer{text-align:center;padding:22px;color:#667085;font-size:12px}
 .header .brand span{color:#102b52}
 .header .brand small{display:block;font-size:12px;letter-spacing:0;color:#6b7d94;font-weight:500}
 .header .brand-logo-image{width:44px;height:44px;object-fit:contain;display:block;flex:0 0 44px}
-.sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #c8dcf5;border-radius:11px;background:#fff;color:#075bd5;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px #123b7b12;flex:none}
+.header-logout{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 13px;border:1px solid #f1caca;border-radius:9px;background:#fff1f1;color:#b42318;font-size:13px;font-weight:800;cursor:pointer;flex:none}.sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #c8dcf5;border-radius:11px;background:#fff;color:#075bd5;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px #123b7b12;flex:none}
 .sidebar-overlay{position:fixed;inset:0;background:rgba(13,35,67,.42);backdrop-filter:blur(2px);z-index:11990;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
 .admin-sidebar{position:fixed;z-index:11995;top:0;bottom:auto;left:0;width:min(86vw,330px);max-height:100vh;max-height:100dvh;height:auto;background:#fff;color:#17365f;box-shadow:12px 0 35px rgba(15,45,85,.18);transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;border:1px solid #d8e6f7;border-left:0;border-radius:0 14px 14px 0;overflow:hidden}
 body.sidebar-open{overflow:hidden}
@@ -128,6 +128,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
    <img class="brand-logo-image" src="assets/rahul-computers-logo.jpg" alt="RAHUL COMPUTER&#39;S logo">
    <span>RAHUL COMPUTER’S<small>Digital Seva • Online Services</small></span>
   </a>
+  <button type="button" class="header-logout" id="headerLogout">⇥ Logout</button>
  </div>
 </header>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -742,15 +743,20 @@ $("refreshBtn").addEventListener("click",()=>{
  }
 });
 
-$("logoutMenu").addEventListener("click",async()=>{
+async function logoutCustomer(){
  if(!confirm("क्या आप Logout करना चाहते हैं?"))return;
+ const buttons=[$("logoutMenu"),$("headerLogout")];
+ buttons.forEach(button=>{if(button){button.disabled=true;button.textContent="Logout हो रहा है...";}});
  try{
   await signOut(auth);
   location.replace("login.html");
  }catch(e){
-  showMessage("Logout नहीं हुआ: "+e.message);
+  buttons.forEach(button=>{if(button){button.disabled=false;button.textContent=button.id==="headerLogout"?"⇥ Logout":"⇥ Logout";}});
+  showMessage("Logout नहीं हुआ: "+(e.message||"कृपया दोबारा प्रयास करें।"));
  }
-});
+}
+$("logoutMenu").addEventListener("click",logoutCustomer);
+$("headerLogout").addEventListener("click",logoutCustomer);
 
 onAuthStateChanged(auth,async user=>{
  if(!user){
