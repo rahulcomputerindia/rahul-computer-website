@@ -827,6 +827,7 @@ const sidebar=$('adminSidebar'),sidebarOverlay=$('sidebarOverlay'),sidebarToggle
 function openAdminSidebar(){document.body.classList.add('sidebar-open');sidebar.setAttribute('aria-hidden','false');sidebarToggle.setAttribute('aria-expanded','true');}
 function closeAdminSidebar(){document.body.classList.remove('sidebar-open');sidebar.setAttribute('aria-hidden','true');sidebarToggle.setAttribute('aria-expanded','false');}
 sidebarToggle.addEventListener('click',()=>{if(document.body.classList.contains('sidebar-open'))closeAdminSidebar();else openAdminSidebar();});
+document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('sidebar-open'))return;if(sidebar.contains(e.target)||sidebarToggle.contains(e.target))return;closeAdminSidebar();});
 function openAdminSection(id){
  const target=$(id);if(!target)return;
  document.querySelectorAll('#dashboard .admin-accordion.sidebar-managed').forEach(section=>{
