@@ -26,10 +26,10 @@ button,a{cursor:pointer}
 .stat span{display:block;color:#667085;font-size:13px}
 .stat strong{display:block;font-size:25px;margin-top:8px;color:#1769d2}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
-.profile-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
-.profile-item{background:#f7f9fc;padding:13px;border-radius:9px}
-.profile-item span{display:block;color:#667085;font-size:12px;margin-bottom:6px}
-.profile-item strong{overflow-wrap:anywhere;font-size:14px}
+.profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.profile-item{background:#f7f9fc;padding:10px 11px;border:1px solid #e7edf5;border-radius:9px;min-width:0}
+.profile-item span{display:block;color:#667085;font-size:11px;line-height:1.35;margin-bottom:5px}
+.profile-item strong{display:block;overflow-wrap:anywhere;font-size:13px;line-height:1.4;font-weight:600}
 .application{border:1px solid #e1e7ef;border-radius:11px;padding:16px;margin:12px 0;background:#fff}
 .application h4{margin:0 0 9px;font-size:16px}
 .application p{font-size:13px;margin:7px 0;overflow-wrap:anywhere}
@@ -64,7 +64,7 @@ footer{text-align:center;padding:22px;color:#667085;font-size:12px}
 .history-meta{font-size:12px;color:#667085;margin-top:6px;overflow-wrap:anywhere}
 .section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .section-heading h3{margin:0}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.profile-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}} @media(max-width:360px){.profile-grid{grid-template-columns:1fr}}
 @media(max-width:420px){.header-inner{align-items:flex-start}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}.section{padding:15px}}
 .account-brand{display:flex;align-items:center;gap:12px;min-width:0}.brand-logo-image{width:46px;height:46px;object-fit:contain;display:block;flex:0 0 46px;background:transparent}
 
@@ -139,7 +139,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
   <div class="muted">आपके Customer Account में आपका स्वागत है।</div>
  </section>
  <section class="section">
-  <h3>मेरा प्रोफाइल</h3><div class="profile-grid">
+  <h3>Profile Information</h3><div class="profile-grid">
    <div class="profile-item"><span>पूरा नाम</span><strong id="profileName">—</strong></div>
    <div class="profile-item"><span>Customer ID / Login ID</span><strong id="profileUid">—</strong></div>
    <div class="profile-item"><span>मोबाइल नंबर</span><strong id="profileMobile">—</strong></div>
