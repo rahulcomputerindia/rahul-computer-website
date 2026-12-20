@@ -108,6 +108,7 @@ function buildSpaServiceMenu(){
  const host=document.getElementById("spaServiceMenu");if(!host)return;
  spaServiceMenuBuilt=false;
  host.replaceChildren();
+ host.appendChild(menuLink("Dashboard","▣","index.html"));
  SPA_MAIN_SERVICES.forEach(service=>{
   if(!service.subs){
    host.appendChild(menuLink(service.name,service.icon,service.href||("apply.html?service="+encodeURIComponent(service.name))));
@@ -170,9 +171,8 @@ function setupSidebarAccountMenu(){
    if(!user){
     add("Customer A/C Login","♙","login.html");
     add("Admin Login","🔐","admin.html",true);
-   }else{
-    const isAdmin=user.uid===ADMIN_UID;
-    add(isAdmin?"Admin Dashboard":"Dashboard",isAdmin?"▦":"▣",isAdmin?"admin.html":"account.html",isAdmin);
+   }else if(user.uid===ADMIN_UID){
+    add("Admin Dashboard","▦","admin.html",true);
    }
    appendSpaSidebarLogout();
   },error=>console.error("Sidebar authentication state unavailable:",error));
