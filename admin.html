@@ -531,7 +531,7 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
  <div class="admin-box">
   <h2>🗂️ सार्वजनिक सेवा प्रबंधन</h2>
   <p class="muted">यह सूची Home, सभी सेवाएँ और आवेदन फॉर्म से जुड़ी है। शुल्क प्रबंधन अलग रहेगा। आवेदन विकल्प केवल पहले से तैयार फॉर्म वाली सेवाओं के लिए सक्रिय करें।</p>
-  <button class="btn outline" id="seedDefaultCatalogue" type="button">⟳ पुरानी सूची हटाकर 14 मुख्य सेवाएँ अपडेट करें</button>
+  <button class="btn outline" id="seedDefaultCatalogue" type="button">⟳ पुरानी सूची हटाकर 15 मुख्य सेवाएँ अपडेट करें</button>
   <p id="catalogueMsg" class="help">यह प्रक्रिया पुरानी Public Service Catalogue सूची हटाकर नई 14 मुख्य सेवाएँ जोड़ेगी। Welcome Popup और Service Charges सुरक्षित रहेंगे।</p>
   <p class="history-note">⭐ यहाँ से आप ग्राहक वेबसाइट के Home Page पर एक साथ अधिकतम 15 पसंदीदा सेवाएँ चुनकर दिखा सकते हैं। उनका क्रम भी बदल सकते हैं।</p>
   <div class="admin-box" style="border:2px solid #bfdbfe;background:#f8fbff">
@@ -1114,7 +1114,7 @@ $('publicServiceForm').addEventListener('submit',async e=>{
 });
 
 $('seedDefaultCatalogue').addEventListener('click',async()=>{
- if(!confirm('क्या आप पुरानी Public Service Catalogue की सभी सेवाएँ हटाकर केवल नई 14 मुख्य सेवाएँ जोड़ना चाहते हैं? Welcome Popup और Service Charges सुरक्षित रहेंगे।'))return;
+ if(!confirm('क्या आप पुरानी Public Service Catalogue की सभी सेवाएँ हटाकर केवल नई 15 मुख्य सेवाएँ जोड़ना चाहते हैं? Welcome Popup और Service Charges सुरक्षित रहेंगे।'))return;
  $('seedDefaultCatalogue').disabled=true;
  $('catalogueMsg').textContent='पुरानी सूची अपडेट हो रही है...';
  try{
@@ -1134,7 +1134,7 @@ $('seedDefaultCatalogue').addEventListener('click',async()=>{
    batch.set(doc(db,'publicServices',WELCOME_SETTINGS_ID),{...data,selectedServiceIds:validIds,updatedAt:serverTimestamp()});
   }
   await batch.commit();
-  $('catalogueMsg').textContent='✓ पुरानी सूची हटाकर 14 मुख्य सेवाएँ अपडेट हो गईं।';
+  $('catalogueMsg').textContent='✓ पुरानी सूची हटाकर 15 मुख्य सेवाएँ अपडेट हो गईं।';
   await loadPublicCatalogue();
  }catch(err){
   $('catalogueMsg').textContent='सूची अपडेट नहीं हो सकी: '+err.message;
