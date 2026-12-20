@@ -290,7 +290,7 @@ forgotPasswordLink.addEventListener("click",async event=>{
  forgotPasswordLink.textContent="ईमेल भेजा जा रहा है...";
  showMessage("कृपया प्रतीक्षा करें, Password Reset लिंक भेजा जा रहा है।","success");
  try{
-  await persistenceReady;
+  // Password reset does not require Auth persistence; avoid iframe storage waits.
   await sendPasswordResetEmail(auth,email);
   showMessage("Password Reset लिंक आपके Email पर भेजने का अनुरोध सफल रहा। Inbox और Spam फोल्डर जाँचें।","success");
  }catch(error){
