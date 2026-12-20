@@ -126,6 +126,25 @@ function buildSpaServiceMenu(){
   });
   host.appendChild(group);
  });
+ appendSpaSidebarLogout();
+}
+let spaSidebarAuthUser=null;
+function appendSpaSidebarLogout(){
+ const host=document.getElementById("spaServiceMenu");if(!host)return;
+ const existing=host.querySelector(".spa-logout");if(existing)existing.remove();
+ if(!spaSidebarAuthUser)return;
+ const app=getApps().length?getApp():null;if(!app)return;
+ const auth=getAuth(app);
+ const logout=document.createElement("button");logout.type="button";logout.className="spa-logout spa-service-link";
+ const li=document.createElement("span");li.className="spa-menu-icon";li.textContent="↪";
+ const lt=document.createElement("span");lt.textContent="Logout";logout.append(li,lt);
+ logout.addEventListener("click",async()=>{
+  if(!confirm("क्या आप Logout करना चाहते हैं?"))return;
+  logout.disabled=true;logout.textContent="Logout हो रहा है...";
+  try{await signOut(auth);location.replace("login.html");}
+  catch(error){console.error("Sidebar logout failed:",error);alert("Logout नहीं हुआ। कृपया दोबारा प्रयास करें।");logout.disabled=false;logout.textContent="↪ Logout";}
+ });
+ host.appendChild(logout);
 }
 function setupSidebarAccountMenu(){
  const host=document.getElementById("spaAccountMenu");if(!host)return;
@@ -135,7 +154,8 @@ function setupSidebarAccountMenu(){
   const auth=getAuth(app);
   const ADMIN_UID="Fe7XhLLbCGdJ0d9KtqSkqiCNTQG3";
   onAuthStateChanged(auth,user=>{
-    const accountLink=document.querySelector(".spa-account-link");if(accountLink)accountLink.href=user?(user.uid===ADMIN_UID?"admin.html":"account.html"):"login.html";
+   spaSidebarAuthUser=user;
+   const accountLink=document.querySelector(".spa-account-link");if(accountLink)accountLink.href=user?(user.uid===ADMIN_UID?"admin.html":"account.html"):"login.html";
    host.replaceChildren();
    const add=(label,icon,href,admin=false)=>{
     const a=document.createElement("a");a.href=href;
@@ -147,19 +167,11 @@ function setupSidebarAccountMenu(){
    if(!user){
     add("Customer A/C Login","♙","login.html");
     add("Admin Login","🔐","admin.html",true);
-    return;
+   }else{
+    const isAdmin=user.uid===ADMIN_UID;
+    add(isAdmin?"Admin Dashboard":"Dashboard",isAdmin?"▦":"▣",isAdmin?"admin.html":"account.html",isAdmin);
    }
-   const isAdmin=user.uid===ADMIN_UID;
-   add(isAdmin?"Admin Dashboard":"Dashboard",isAdmin?"▦":"▣",isAdmin?"admin.html":"account.html",isAdmin);
-   const logout=document.createElement("button");logout.type="button";logout.className="spa-logout";
-   const li=document.createElement("span");li.className="spa-menu-icon";li.textContent="↪";
-   const lt=document.createElement("span");lt.textContent="Logout";logout.append(li,lt);
-   logout.addEventListener("click",async()=>{
-    if(!confirm("क्या आप Logout करना चाहते हैं?"))return;
-    logout.disabled=true;
-    try{await signOut(auth);}catch(error){console.error("Sidebar logout failed:",error);alert("Logout नहीं हुआ। कृपया दोबारा प्रयास करें।");logout.disabled=false;}
-   });
-   host.appendChild(logout);
+   appendSpaSidebarLogout();
   },error=>console.error("Sidebar authentication state unavailable:",error));
  }catch(error){console.error("Sidebar authentication could not start:",error);host.textContent="अकाउंट विकल्प अभी उपलब्ध नहीं हैं।";}
 }
