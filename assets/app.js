@@ -93,6 +93,7 @@ const SPA_MAIN_SERVICES = [
  {name:"Farmer ID",icon:"🌾"},
  {name:"Ayushman Card",icon:"❤️"},
  {name:"Photo & PDF Tools",icon:"🖼️",href:"photo-pdf.html"},
+ {name:"PAN Photo & Signature",icon:"🪪",href:"photo-pdf.html?tool=pan"},
  {name:"Resume Maker",icon:"📝",href:"resume-maker.html"}
 ];
 function menuLink(label,icon,href,sub=false){
