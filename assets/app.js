@@ -208,6 +208,11 @@ Promise.allSettled([activeServicesPromise,welcomeSettingsPromise]).then(([servic
 
 function setupWelcomePopup(items,settings){
  const currentPath=window.location.pathname;
+ const directSpaRoute=new URLSearchParams(window.location.search).get("spa-route");
+ if(directSpaRoute){
+  const routedPath=new URL(directSpaRoute,window.location.origin).pathname;
+  if(routedPath!=="/"&&!routedPath.endsWith("/index.html"))return;
+ }
  if(currentPath!=="/"&&!currentPath.endsWith("/index.html"))return;
  const modal=document.getElementById("welcomeModal");
  const list=document.getElementById("welcomeServiceList");
