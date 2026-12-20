@@ -84,7 +84,7 @@ footer{text-align:center;padding:22px;color:#667085;font-size:12px}
 .header .brand-logo-image{width:44px;height:44px;object-fit:contain;display:block;flex:0 0 44px}
 .sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #c8dcf5;border-radius:11px;background:#fff;color:#075bd5;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px #123b7b12;flex:none}
 .sidebar-overlay{position:fixed;inset:0;background:rgba(13,35,67,.42);backdrop-filter:blur(2px);z-index:11990;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
-.admin-sidebar{position:fixed;z-index:11995;top:0;bottom:auto;left:0;width:min(86vw,330px);max-height:100vh;max-height:100dvh;height:auto;background:#fff;color:#17365f;box-shadow:12px 0 35px rgba(15,45,85,.18);transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;border:1px solid #d8e6f7;border-left:0;border-radius:0 14px 14px 0;overflow:hidden}
+.admin-sidebar{position:fixed;z-index:11995;top:0;bottom:0;left:0;width:min(86vw,330px);height:100vh;height:100dvh;max-height:100dvh;background:#fff;color:#17365f;box-shadow:12px 0 35px rgba(15,45,85,.18);transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;border:1px solid #d8e6f7;border-left:0;border-radius:0 14px 14px 0;overflow:hidden}
 body.sidebar-open{overflow:hidden}
 body.sidebar-open .sidebar-overlay{opacity:1;visibility:visible}
 body.sidebar-open .admin-sidebar{transform:translateX(0)}
@@ -92,7 +92,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 .sidebar-head strong{display:block;color:#103b79;font-size:16px}
 .sidebar-head small{display:block;color:#66809f;font-size:11px;margin-top:3px}
 .sidebar-head button{width:35px;height:35px;border:0;border-radius:9px;background:#e3efff;color:#0756b8;font-size:19px;font-weight:800}
-.sidebar-nav{padding:12px;overflow-y:auto;flex:0 1 auto;display:grid;align-content:start;gap:5px}
+.sidebar-nav{padding:12px;overflow-y:auto;flex:1 1 auto;min-height:0;display:grid;align-content:start;gap:5px}.sidebar-logout-wrap{flex:none;padding:10px 12px;border-top:1px solid #e2eaf5;background:#fff}.sidebar-logout-wrap .sidebar-link{margin:0}
 .sidebar-link{width:100%;display:flex;align-items:center;gap:11px;border:0;border-radius:10px;padding:11px;background:#fff;color:#25466e;font-size:14px;font-weight:750;text-align:left;cursor:pointer;min-height:44px;text-decoration:none}
 .sidebar-link>span:first-child{width:25px;text-align:center;font-size:18px;flex:none}
 .sidebar-link:hover,.sidebar-link:focus-visible{background:#edf5ff;color:#0756b8;outline:none}
@@ -139,8 +139,10 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
   <button type="button" class="sidebar-link" data-account-view="applications"><span>📋</span> मेरे आवेदन और Tracking</button>
   <div class="sidebar-divider"></div>
   <a class="sidebar-link" href="index.html"><span>⌂</span> Home</a>
-  <button type="button" class="sidebar-link sidebar-logout" id="logoutMenu"><span>⇥</span> Logout</button>
  </nav>
+ <div class="sidebar-logout-wrap">
+  <button type="button" class="sidebar-link sidebar-logout" id="logoutMenu"><span>⇥</span> Logout</button>
+ </div>
 </aside>
 
 <main class="container">
