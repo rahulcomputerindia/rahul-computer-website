@@ -182,6 +182,67 @@ autocomplete="new-password" placeholder="Password की पुष्टि क�
  </div>
 </footer>
 
+<script>
+/* Attach the forgot-password click handler immediately, without waiting for Firebase module imports. */
+(()=>{
+ const link=document.getElementById("forgotPassword");
+ if(!link)return;
+ link.addEventListener("click",async event=>{
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const emailInput=document.getElementById("loginEmail");
+  const message=document.getElementById("message");
+  const email=(emailInput?.value||"").trim();
+  const show=(text,type)=>{
+   message.textContent=text;
+   message.className=type;
+   message.style.display="block";
+  };
+  if(!email){
+   show("पहले Login वाले बॉक्स में अपना रजिस्टर्ड Email Address लिखें।","error");
+   emailInput?.focus();
+   return;
+  }
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+   show("कृपया सही Email Address लिखें।","error");
+   emailInput?.focus();
+   return;
+  }
+  link.style.pointerEvents="none";
+  link.textContent="ईमेल भेजा जा रहा है...";
+  show("कृपया प्रतीक्षा करें, Password Reset लिंक भेजा जा रहा है।","success");
+  try{
+   const [{initializeApp,getApps,getApp},{getAuth,sendPasswordResetEmail}]=await Promise.all([
+    import("https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js")
+   ]);
+   const config={
+    apiKey:"AIzaSyCkpdMXGe1jIsTglSHGinBvZOOtEFmjoKI",
+    authDomain:"rahul-computer-s.firebaseapp.com",
+    projectId:"rahul-computer-s",
+    storageBucket:"rahul-computer-s.firebasestorage.app",
+    messagingSenderId:"969449083821",
+    appId:"1:969449083821:web:4696bc1253fa97ea304724"
+   };
+   const app=getApps().length?getApp():initializeApp(config);
+   await sendPasswordResetEmail(getAuth(app),email);
+   show("Password Reset लिंक आपके Email पर भेज दिया गया है। Inbox और Spam फोल्डर जाँचें।","success");
+  }catch(error){
+   console.error("Password reset error:",error);
+   let msg="Password Reset ईमेल नहीं भेजा जा सका।";
+   if(error.code==="auth/invalid-email")msg="Email Address सही नहीं है।";
+   else if(error.code==="auth/user-not-found")msg="इस Email से कोई अकाउंट नहीं मिला।";
+   else if(error.code==="auth/too-many-requests")msg="बहुत अधिक प्रयास हुए हैं। कुछ समय बाद दोबारा कोशिश करें।";
+   else if(error.code==="auth/network-request-failed")msg="Internet कनेक्शन जाँचें और दोबारा कोशिश करें।";
+   else if(error.code==="auth/unauthorized-domain")msg="Firebase में यह वेबसाइट Authorized Domain के रूप में जोड़ना जरूरी है।";
+   show(msg+" (Error: "+(error.code||error.message||"unknown")+")","error");
+  }finally{
+   link.style.pointerEvents="";
+   link.textContent="Password भूल गए?";
+  }
+ },true);
+})();
+</script>
 <script type="module">
 
 import {
@@ -480,42 +541,7 @@ loginForm.addEventListener("submit",async event=>{
 });
 
 
-/* PASSWORD RESET */
-
-document.getElementById("forgotPassword").addEventListener("click",async event=>{
-
- event.preventDefault();
- clearMessage();
-
- const email=document.getElementById("loginEmail").value.trim();
-
- if(!email){
-  showMessage("पहले Login वाले बॉक्स में अपना Email लिखें।","error");
-  return;
- }
-
- try{
-
-  await sendPasswordResetEmail(auth,email);
-
-  showMessage(
-   "Password Reset लिंक आपके Email पर भेज दिया गया है। Inbox और Spam फोल्डर जाँचें।",
-   "success"
-  );
-
- }catch(error){
-
-  console.error("Password reset error:",error);
-
-  showMessage(
-   "Password Reset Error: "+(error.code||"unknown")+
-   " - "+(error.message||""),
-   "error"
-  );
-
- }
-
-});
+/* PASSWORD RESET is handled by the early click listener above the Firebase module. */
 
 </script>
 <script src="/assets/spa-direct-entry.js"></script>
