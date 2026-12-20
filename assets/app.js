@@ -199,6 +199,8 @@ activeServicesPromise.then(async items=>{
 
 
 function setupWelcomePopup(items,settings){
+ const currentPath=window.location.pathname;
+ if(currentPath!=="/"&&!currentPath.endsWith("/index.html"))return;
  const modal=document.getElementById("welcomeModal");
  const list=document.getElementById("welcomeServiceList");
  const count=document.getElementById("welcomeServiceCount");
