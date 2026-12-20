@@ -28,6 +28,7 @@ const rows = [
 ["👨‍👩‍👧","Samagra Services","मुख्य सेवाएँ","Samagra Services से संबंधित सेवाएँ","Manual"],
 ["📜","Income Certificate","मुख्य सेवाएँ","Income Certificate से संबंधित सेवाएँ","Manual"],
 ["📜","Caste Certificate","मुख्य सेवाएँ","Caste Certificate से संबंधित सेवाएँ","Manual"],
+  ["", "Domicile Certificate", "Main Service", "Domicile Certificate Services", "Manual"],
 ["👶","Birth Certificate","मुख्य सेवाएँ","Birth Certificate से संबंधित सेवाएँ","Manual"],
 ["💍","Marriage Registration","मुख्य सेवाएँ","Marriage Registration से संबंधित सेवाएँ","Manual"],
 ["🍚","Ration Card","मुख्य सेवाएँ","Ration Card से संबंधित सेवाएँ","Manual"],
