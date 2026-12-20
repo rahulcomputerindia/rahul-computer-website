@@ -648,7 +648,7 @@ function buildWizard(panelId,steps){
  const track=document.createElement("div");track.className="wizard-track";
  const fill=document.createElement("span");track.append(fill);
  const stepTabs=document.createElement("div");stepTabs.className="pan-step-tabs";
- if(panelId==="panPanel"){steps.forEach((step,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(i+1)+". "+["Upload","Requirement","Editor"][i];b.onclick=()=>{if(i<=current){show(i);return}if(i===current+1&&validate())show(i)};stepTabs.append(b)});top.append(stepTabs)}else top.append(count,track);
+ if(panelId==="panPanel"){steps.forEach((step,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(i+1)+". "+["Upload","Requirement"][i];b.onclick=()=>{if(i<=current){show(i);return}if(i===current+1&&validate())show(i)};stepTabs.append(b)});top.append(stepTabs)}else top.append(count,track);
  panel.prepend(top);
  const views=[];
  steps.forEach((step,index)=>{
@@ -675,19 +675,19 @@ function buildWizard(panelId,steps){
   count.textContent="चरण "+(current+1)+" / "+steps.length;
   fill.style.width=((current+1)/steps.length*100)+"%";
   if(panelId==="panPanel")Array.from(stepTabs.children).forEach((b,i)=>{b.classList.toggle("active",i===current);b.setAttribute("aria-current",i===current?"step":"false")});
-  if(panelId==="panPanel"&&current===2){requestAnimationFrame(()=>requestAnimationFrame(()=>{initPanCropper();panResizeCanvas();if(panImage)schedulePanAutoCrop()}))}
+  if(panelId==="panPanel"&&current===1){requestAnimationFrame(()=>requestAnimationFrame(()=>{initPanCropper();panResizeCanvas();if(panImage)schedulePanAutoCrop()}))}
   back.disabled=current===0;
   next.classList.toggle("hidden",current===steps.length-1);
   nav.classList.toggle("hidden",current===steps.length-1&&current===0);
   if(current===steps.length-1)nav.classList.remove("hidden");
-  if(panelId==="panPanel"&&current===steps.length-1)nav.classList.add("hidden");
+  
  }
  function validate(){
   if(panelId==="jpgPanel"&&current===0&&!selectedImages.length){say("आगे बढ़ने से पहले कम से कम एक JPG फोटो चुनें।");return false}
   if(panelId==="pdfPanel"&&current===0&&!$("pdfFile").files.length){say("आगे बढ़ने से पहले PDF फाइल चुनें।");return false}
   if(panelId==="panPanel"&&current===0&&!$("panFile").files.length){say("आगे बढ़ने से पहले Photo या Signature की फाइल चुनें।");return false}
   if(panelId==="panPanel"&&current===1&&!$("panPreset").value){say("NSDL / Protean या UTIITSL चुनें।");return false}
-  if(panelId==="panPanel"&&current===2&&!panImage){say("Crop फोटो लोड होने तक प्रतीक्षा करें।");return false}
+  if(panelId==="panPanel"&&current===1&&!panImage){say("Crop फोटो लोड होने तक प्रतीक्षा करें।");return false}
   say("");return true;
  }
  back.onclick=()=>show(current-1);
@@ -709,8 +709,7 @@ const pdfWizard=buildWizard("pdfPanel",[
 ]);
 const panWizard=buildWizard("panPanel",[
  {title:"चरण 1: Upload",desc:"अपनी Photo या Signature चुनें। फाइल आपके मोबाइल में ही रहेगी।",selectors:["h2",".pan-mode-tabs",".notice","#panFile"]},
- {title:"चरण 2: Requirement",desc:"Photo/Signature, आवेदन Preset, Crop अनुपात, Pixel और KB चुनें।",selectors:["#panPreset","#panKind","#panPresetNote","#panCropSize","#customCropFields",".pan-grid"]},
- {title:"चरण 3: Editor",desc:"फोटो को एडजस्ट करें। Crop अपने-आप नीचे तैयार होगा; सिर्फ Download दबाएँ।",selectors:[".pan-editor-wrap",".pan-editor-controls","#panResult",".pan-action-row"]}
+ {title:"चरण 2: Requirement",desc:"Photo/Signature, आवेदन Preset, Crop अनुपात, Pixel और KB चुनें। Crop करें, Preview देखें और यहीं से JPG डाउनलोड करें।",selectors:["#panPreset","#panKind","#panPresetNote","#panCropSize","#customCropFields",".pan-grid",".pan-editor-wrap",".pan-editor-controls","#panResult",".pan-action-row"]}
 ]);
 
 
