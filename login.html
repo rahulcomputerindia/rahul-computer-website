@@ -203,7 +203,7 @@ autocomplete="new-password" placeholder="Password की पुष्टि क�
    emailInput?.focus();
    return;
   }
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
    show("कृपया सही Email Address लिखें।","error");
    emailInput?.focus();
    return;
