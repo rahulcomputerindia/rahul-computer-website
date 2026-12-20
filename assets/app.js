@@ -87,6 +87,7 @@ const SPA_MAIN_SERVICES = [
  ]},
  {name:"Income Certificate",icon:"📜"},
  {name:"Caste Certificate",icon:"📜"},
+ {name:"Domicile Certificate",icon:"🏠"},
  {name:"Birth Certificate",icon:"👶"},
  {name:"Marriage Registration",icon:"💍"},
  {name:"Ration Card",icon:"🍚"},
