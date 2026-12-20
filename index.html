@@ -81,17 +81,30 @@
 .welcome-admin-message strong{display:block;margin-bottom:4px;color:#0751a4}
 .welcome-admin-message p{margin:0;white-space:pre-wrap;line-height:1.55;font-size:13px}
 @media(max-width:600px){#welcomeServiceChoices{grid-template-columns:1fr!important}}
-/* Compact first-visit welcome popup */
-.welcome-modal{padding:16px!important}
-.welcome-modal-dialog{width:min(520px,calc(100vw - 32px))!important;max-height:78vh!important;border-radius:16px!important}
-.welcome-modal-head{padding:13px 16px 11px!important}
-.welcome-modal-body{padding:10px 14px 6px!important}
-.welcome-modal-list{gap:7px!important}
-.welcome-service-item{padding:7px 9px!important}
-.welcome-service-item .service-icon{flex-basis:32px!important;width:32px!important;height:32px!important;font-size:17px!important}
-.welcome-modal-note{margin:8px 0 3px!important;padding:8px 10px!important}
-.welcome-modal-foot{padding:9px 14px 11px!important}
-@media(max-width:520px){.welcome-modal{padding:16px!important}.welcome-modal-dialog{width:calc(100vw - 32px)!important;max-height:80vh!important}.welcome-modal-head h2{font-size:21px!important}.welcome-modal-head p{font-size:12px!important}.welcome-modal-body{padding:9px 10px 5px!important}.welcome-modal-foot{padding:8px 10px 10px!important}}
+/* Compact, readable welcome popup */
+.welcome-modal{padding:12px!important}
+.welcome-modal-dialog{width:min(440px,calc(100vw - 24px))!important;max-height:76vh!important;border-radius:10px!important}
+.welcome-modal-head{padding:11px 13px 9px!important}
+.welcome-modal-kicker{padding:4px 8px!important;font-size:10px!important}
+.welcome-modal-head h2{margin:7px 36px 3px 0!important;font-size:21px!important;line-height:1.25!important}
+.welcome-modal-head p{font-size:12px!important;line-height:1.4!important}
+.welcome-modal-close{width:30px!important;height:30px!important;right:10px!important;top:10px!important;font-size:21px!important}
+.welcome-modal-body{padding:9px 11px 5px!important}
+.welcome-modal-count{margin-bottom:8px!important;font-size:13px!important}
+.welcome-modal-list{gap:6px!important}
+.welcome-service-item{padding:7px 8px!important;border-radius:8px!important;gap:8px!important}
+.welcome-service-item .service-icon{flex-basis:30px!important;width:30px!important;height:30px!important;font-size:16px!important}
+.welcome-service-copy b{font-size:12px!important;line-height:1.3!important}
+.welcome-service-copy small{font-size:11px!important;line-height:1.35!important}
+.welcome-service-item a{font-size:10px!important}
+.welcome-modal-messages{gap:6px!important;margin-bottom:8px!important}
+.welcome-admin-message{padding:8px 9px!important;border-radius:8px!important}
+.welcome-admin-message strong{font-size:12px!important}
+.welcome-admin-message p{font-size:12px!important;line-height:1.4!important}
+.welcome-modal-note{margin:7px 0 3px!important;padding:7px 9px!important;font-size:11px!important}
+.welcome-modal-foot{padding:8px 11px 9px!important}
+.welcome-modal-foot a,.welcome-modal-foot button{min-height:36px!important;padding:8px 11px!important;font-size:11px!important}
+@media(max-width:520px){.welcome-modal{padding:12px!important}.welcome-modal-dialog{width:min(440px,calc(100vw - 24px))!important;max-height:76vh!important}.welcome-modal-list{grid-template-columns:1fr!important}.welcome-modal-head h2{font-size:20px!important}.welcome-modal-body{padding:8px 9px 5px!important}.welcome-modal-foot{padding:7px 9px 8px!important}}
 </style>
 
  <link rel="stylesheet" href="assets/site-footer.css?v=footer-20261217">
