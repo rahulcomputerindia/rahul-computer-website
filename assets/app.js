@@ -103,8 +103,10 @@ function menuLink(label,icon,href,sub=false){
  const t=document.createElement("span");t.textContent=label;
  a.append(i,t);return a;
 }
+let spaServiceMenuBuilt=false;
 function buildSpaServiceMenu(){
  const host=document.getElementById("spaServiceMenu");if(!host)return;
+ spaServiceMenuBuilt=false;
  host.replaceChildren();
  SPA_MAIN_SERVICES.forEach(service=>{
   if(!service.subs){
@@ -126,11 +128,12 @@ function buildSpaServiceMenu(){
   });
   host.appendChild(group);
  });
+ spaServiceMenuBuilt=true;
  appendSpaSidebarLogout();
 }
 let spaSidebarAuthUser=null;
 function appendSpaSidebarLogout(){
- const host=document.getElementById("spaServiceMenu");if(!host)return;
+ const host=document.getElementById("spaServiceMenu");if(!host||!spaServiceMenuBuilt)return;
  const existing=host.querySelector(".spa-logout");if(existing)existing.remove();
  if(!spaSidebarAuthUser)return;
  const app=getApps().length?getApp():null;if(!app)return;
