@@ -211,7 +211,7 @@ const firebaseConfig={
 const app=getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
-await setPersistence(auth,browserLocalPersistence);
+const persistenceReady=setPersistence(auth,browserLocalPersistence);
 
 
 /* SAFE RETURN PAGE */
@@ -359,6 +359,8 @@ registerForm.addEventListener("submit",async event=>{
 
  try{
 
+  await persistenceReady;
+
   const credential=await createUserWithEmailAndPassword(auth,email,password);
 
   await updateProfile(credential.user,{displayName:name});
@@ -424,6 +426,8 @@ loginForm.addEventListener("submit",async event=>{
  loginButton.textContent="Login हो रहा है...";
 
  try{
+
+  await persistenceReady;
 
   const credential=await signInWithEmailAndPassword(auth,email,password);
 
