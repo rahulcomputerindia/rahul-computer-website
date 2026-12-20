@@ -334,6 +334,7 @@ const $=id=>document.getElementById(id);
 const say=t=>{$("message").textContent=t};
 function setTab(which){["jpg","pdf","pan","advanced"].forEach(k=>{$(k==="jpg"?"jpgPanel":k==="pdf"?"pdfPanel":k==="pan"?"panPanel":"advancedPanel").classList.toggle("hidden",which!==k);$("tab"+k[0].toUpperCase()+k.slice(1)).setAttribute("aria-pressed",String(which===k))});$("preview").innerHTML="";say("")}
 $("tabJpg").onclick=()=>setTab("jpg");$("tabPdf").onclick=()=>setTab("pdf");$("tabPan").onclick=()=>setTab("pan");$("tabAdvanced").onclick=()=>setTab("advanced");
+if(new URLSearchParams(location.search).get("tool")==="pan")setTab("pan");
 $("targetPreset").onchange=()=> $("customSizeRow").classList.toggle("hidden",$("targetPreset").value!=="custom");
 let selectedImages=[];
 function renderPicked(){
