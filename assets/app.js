@@ -230,13 +230,9 @@ function setupWelcomePopup(items,settings){
   const body=document.createElement("p");body.textContent=message.body;
   card.append(title,body);messageList.appendChild(card);
  });
- let seen=false;
- try{seen=sessionStorage.getItem("rahulWelcomeShown_v2")==="1";}catch(e){}
- if(!seen){
-  modal.hidden=false;modal.setAttribute("aria-hidden","false");
-  try{sessionStorage.setItem("rahulWelcomeShown_v2","1");}catch(e){}
-  document.body.style.overflow="hidden";
- }
+ modal.hidden=false;
+ modal.setAttribute("aria-hidden","false");
+ document.body.style.overflow="hidden";
  const close=()=>{
   modal.hidden=true;modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
  };
