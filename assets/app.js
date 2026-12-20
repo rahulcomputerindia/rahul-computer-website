@@ -179,22 +179,30 @@ function setupSidebarAccountMenu(){
  }catch(error){console.error("Sidebar authentication could not start:",error);host.textContent="अकाउंट विकल्प अभी उपलब्ध नहीं हैं।";}
 }
 const activeServicesPromise=loadActivePublicServices();
+const welcomeSettingsPromise=loadWelcomePopupSettings().catch(error=>{
+ console.error("Welcome popup settings unavailable:",error);
+ return null;
+});
 setupSidebarAccountMenu();
-activeServicesPromise.then(async items=>{
- renderDynamicServices(items);setupPosters(items);
- buildSpaServiceMenu();
- let settings=null;
- try{settings=await loadWelcomePopupSettings();}catch(error){console.error("Welcome popup settings unavailable:",error);}
+Promise.allSettled([activeServicesPromise,welcomeSettingsPromise]).then(([servicesResult,settingsResult])=>{
+ let items=[];
+ if(servicesResult.status==="fulfilled"){
+  items=servicesResult.value;
+  renderDynamicServices(items);
+  setupPosters(items);
+  buildSpaServiceMenu();
+ }else{
+  console.error("Public service catalogue could not be loaded:",servicesResult.reason);
+  if(grid){
+   grid.replaceChildren();
+   const note=document.createElement("p");
+   note.className="empty-services";
+   note.textContent="सेवाओं की सूची लोड नहीं हो सकी। कृपया पेज दोबारा खोलें।";
+   grid.appendChild(note);
+  }
+ }
+ const settings=settingsResult.status==="fulfilled"?settingsResult.value:null;
  setupWelcomePopup(items,settings);
-}).catch(error=>{
- console.error("Public service catalogue could not be loaded:",error);
- [grid].filter(Boolean).forEach(target=>{
-  target.replaceChildren();
-  const note=document.createElement("p");
-  note.className=target===grid?"empty-services":"quick-loading";
-  note.textContent="सेवाओं की सूची लोड नहीं हो सकी। कृपया पेज दोबारा खोलें।";
-  target.appendChild(note);
- });
 });
 
 
