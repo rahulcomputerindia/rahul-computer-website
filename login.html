@@ -281,7 +281,7 @@ forgotPasswordLink.addEventListener("click",async event=>{
   document.getElementById("loginEmail").focus();
   return;
  }
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
   showMessage("कृपया सही Email Address लिखें।","error");
   document.getElementById("loginEmail").focus();
   return;
