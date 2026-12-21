@@ -36,7 +36,8 @@
 
 
 
-<link rel="stylesheet" href="assets/style.css?v=site-restored-20261221">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,500,1,0">
+<link rel="stylesheet" href="assets/style.css?v=modern-filled-icons-20261221">
 
 <style>
 /* First-visit welcome services popup */
@@ -124,7 +125,7 @@
 .spa-sidebar{position:fixed;z-index:12000;top:0;bottom:0;left:0;width:min(84vw,320px);padding:calc(var(--spa-header-height,74px) + 12px) 12px 18px;background:#fff;box-shadow:12px 0 35px #102b5230;display:flex;flex-direction:column;gap:8px;transform:translateX(-110%);transition:transform .22s;overflow-y:auto;overscroll-behavior:contain}
 .spa-account-menu{display:grid;gap:5px;padding-bottom:10px;border-bottom:1px solid #e5edf6}
 .spa-account-menu a,.spa-account-menu button,.spa-service-link{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:9px;background:#f7faff;color:#173b69;text-decoration:none;text-align:left;font:inherit;font-size:13px;font-weight:700;line-height:1.35;cursor:pointer}
-.spa-menu-icon{flex:0 0 24px;width:24px;text-align:center;font-size:17px}
+.spa-menu-icon{flex:0 0 24px;width:24px;height:24px;display:grid;place-items:center;text-align:center;font-size:21px;line-height:1;font-variation-settings:"FILL" 1,"wght" 500,"GRAD" 0,"opsz" 24;color:#1769d2}
 .spa-service-menu{display:grid;gap:5px;padding:2px 0 10px}
 .spa-service-group{margin:0;border-radius:9px;background:#f7faff;overflow:hidden}
 .spa-service-group summary{display:flex;align-items:center;gap:10px;min-height:42px;padding:9px 11px;color:#173b69;font-size:13px;font-weight:800;cursor:pointer;list-style:none}
@@ -148,12 +149,12 @@ body.spa-menu-open .spa-sidebar{transform:translateX(0)}body.spa-menu-open .spa-
 <!-- Persistent SPA header -->
 <header class="header spa-header">
   <div class="wrap nav">
-    <button class="menu" id="spaMenuToggle" type="button" aria-label="मेन्यू">☰</button>
+    <button class="menu material-symbols-rounded" id="spaMenuToggle" type="button" aria-label="मेन्यू">menu</button>
     <a class="brand" href="index.html" data-spa-home>
       <img class="brand-logo-image" src="assets/rahul-computers-logo.jpg" alt="RAHUL COMPUTER’S logo">
       <span>RAHUL COMPUTER'S<small>Digital Seva • Online Services</small></span>
     </a>
-    <a class="spa-account-link" href="login.html" aria-label="ग्राहक लॉगिन" title="ग्राहक लॉगिन">♙</a>
+    <a class="spa-account-link" href="login.html" aria-label="ग्राहक लॉगिन" title="ग्राहक लॉगिन"><span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1">account_circle</span></a>
   </div>
 </header>
 <aside class="spa-sidebar" id="spaSidebar" aria-label="मुख्य नेविगेशन">
@@ -208,19 +209,19 @@ body.spa-menu-open .spa-sidebar{transform:translateX(0)}body.spa-menu-open .spa-
 <div class="features">
 
 <div class="feature">
-<div class="service-icon">📝</div>
+<span class="filled-feature-icon material-symbols-rounded" aria-hidden="true">edit_note</span>
 <b>आसान ऑनलाइन आवेदन</b>
 <p>मोबाइल से सेवा चुनें और अपनी जानकारी भेजें।</p>
 </div>
 
 <div class="feature">
-<div class="service-icon">🔎</div>
+<span class="filled-feature-icon material-symbols-rounded" aria-hidden="true">track_changes</span>
 <b>आवेदन की स्थिति</b>
 <p>मिले हुए ट्रैकिंग नंबर से अपने आवेदन की स्थिति देखें।</p>
 </div>
 
 <div class="feature">
-<div class="service-icon">🤝</div>
+<span class="filled-feature-icon material-symbols-rounded" aria-hidden="true">support_agent</span>
 <b>स्थानीय सहायता</b>
 <p>अमिलिया, मैहर क्षेत्र में संपर्क और सहायता उपलब्ध।</p>
 </div>
@@ -277,7 +278,7 @@ WhatsApp पर बात करें ↗
  <div class="welcome-modal-backdrop" data-welcome-close></div>
  <section class="welcome-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle">
   <div class="welcome-modal-head">
-   <span class="welcome-modal-kicker">🙏 आपका हार्दिक स्वागत है</span>
+   <span class="welcome-modal-kicker"><span class="material-symbols-rounded" style="font-size:15px;vertical-align:middle;font-variation-settings:'FILL' 1">waving_hand</span> आपका हार्दिक स्वागत है</span>
    <button class="welcome-modal-close" type="button" aria-label="बंद करें" data-welcome-close>×</button>
    <h2 id="welcomeModalTitle">RAHUL COMPUTER'S</h2>
    <p>अमिलिया, मैहर, मध्यप्रदेश • आपकी डिजिटल जरूरतों में सहायता</p>
@@ -293,7 +294,7 @@ WhatsApp पर बात करें ↗
  </section>
 </div>
 
-<script type="module" src="assets/app.js?v=service-icons-refresh-20261221"></script>
+<script type="module" src="assets/app.js?v=modern-filled-icons-20261221"></script>
 
 
 

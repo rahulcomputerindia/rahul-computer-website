@@ -1,5 +1,5 @@
 import { loadActivePublicServices, loadWelcomePopupSettings } from "./service-catalogue.js?v=welcome-admin-20261210";
-import { createServiceIcon } from "./service-icons.js?v=photo-service-grid-20261221-refresh2";
+import { createServiceIcon } from "./service-icons.js?v=modern-filled-icons-20261221";
 import { getApp, getApps } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 
@@ -74,34 +74,34 @@ function renderDynamicServices(items){
 search?.addEventListener('input',filterCards);
 
 const SPA_MAIN_SERVICES = [
- {name:"PAN Card",icon:"🪪",subs:[
-  ["New PAN Apply","🆕","apply-new-pan.html?v=20261209"],
-  ["PAN Correction","✏️"],["Aadhaar to PAN Find","🔎"],["Mobile to PAN","📱"],["PAN Details","📋"],["PAN PDF","📄"]
+ {name:"PAN Card",icon:"badge",subs:[
+  ["New PAN Apply","add_circle","apply-new-pan.html?v=20261209"],
+  ["PAN Correction","edit"],["Aadhaar to PAN Find","manage_search"],["Mobile to PAN","smartphone"],["PAN Details","assignment"],["PAN PDF","picture_as_pdf"]
  ]},
- {name:"Aadhaar Services",icon:"🆔"},
- {name:"Voter ID Services",icon:"🗳️",subs:[
-  ["Voter PDF Download","📄"],["Voter Link Mobile","📱"]
+ {name:"Aadhaar Services",icon:"fingerprint"},
+ {name:"Voter ID Services",icon:"how_to_vote",subs:[
+  ["Voter PDF Download","picture_as_pdf"],["Voter Link Mobile","smartphone"]
  ]},
- {name:"Samagra Services",icon:"👨‍👩‍👧",subs:[
-  ["परिवार आईडी से विवरण","📋"],["आईडी मायके से ससुराल","🏠"],["आईडी रिकवर","🔎"]
+ {name:"Samagra Services",icon:"family_restroom",subs:[
+  ["परिवार आईडी से विवरण","groups"],["आईडी मायके से ससुराल","home"],["आईडी रिकवर","manage_search"]
  ]},
- {name:"Income Certificate",icon:"📜"},
- {name:"Caste Certificate",icon:"📜"},
- {name:"Domicile Certificate",icon:"🏠"},
- {name:"Birth Certificate",icon:"👶"},
- {name:"Marriage Registration",icon:"💍"},
- {name:"Ration Card",icon:"🍚"},
- {name:"Farmer ID",icon:"🌾"},
- {name:"Ayushman Card",icon:"❤️"},
- {name:"Photo & PDF Tools",icon:"🖼️",href:"photo-pdf.html"},
- {name:"PAN Photo & Signature",icon:"🪪",href:"photo-pdf.html?tool=pan"},
- {name:"Resume Maker",icon:"📝",href:"resume-maker.html"}
+ {name:"Income Certificate",icon:"request_quote"},
+ {name:"Caste Certificate",icon:"verified_user"},
+ {name:"Domicile Certificate",icon:"home_pin"},
+ {name:"Birth Certificate",icon:"child_care"},
+ {name:"Marriage Registration",icon:"favorite"},
+ {name:"Ration Card",icon:"inventory_2"},
+ {name:"Farmer ID",icon:"agriculture"},
+ {name:"Ayushman Card",icon:"health_and_safety"},
+ {name:"Photo & PDF Tools",icon:"photo_library",href:"photo-pdf.html"},
+ {name:"PAN Photo & Signature",icon:"photo_camera",href:"photo-pdf.html?tool=pan"},
+ {name:"Resume Maker",icon:"description",href:"resume-maker.html"}
 ];
 function menuLink(label,icon,href,sub=false){
  const a=document.createElement("a");
  a.className=sub?"spa-subservice-link":"spa-service-link";
  a.href=href;
- const i=document.createElement("span");i.className="spa-menu-icon";i.textContent=icon;
+ const i=document.createElement("span");i.className="spa-menu-icon material-symbols-rounded";i.textContent=icon;
  const t=document.createElement("span");t.textContent=label;
  a.append(i,t);return a;
 }
@@ -110,7 +110,7 @@ function buildSpaServiceMenu(){
  const host=document.getElementById("spaServiceMenu");if(!host)return;
  spaServiceMenuBuilt=false;
  host.replaceChildren();
- host.appendChild(menuLink("Dashboard","▣","index.html"));
+ host.appendChild(menuLink("Dashboard","dashboard","index.html"));
  SPA_MAIN_SERVICES.forEach(service=>{
   if(!service.subs){
    host.appendChild(menuLink(service.name,service.icon,service.href||("apply.html?service="+encodeURIComponent(service.name))));
@@ -118,7 +118,7 @@ function buildSpaServiceMenu(){
   }
   const group=document.createElement("details");group.className="spa-service-group";
   const summary=document.createElement("summary");
-  const icon=document.createElement("span");icon.className="spa-menu-icon";icon.textContent=service.icon;
+  const icon=document.createElement("span");icon.className="spa-menu-icon material-symbols-rounded";icon.textContent=service.icon;
   const title=document.createElement("span");title.textContent=service.name;
   summary.append(icon,title);group.appendChild(summary);
   const subList=document.createElement("div");subList.className="spa-subservice-list";
@@ -142,13 +142,13 @@ function appendSpaSidebarLogout(){
  const app=getApps().length?getApp():null;if(!app)return;
  const auth=getAuth(app);
  const logout=document.createElement("button");logout.type="button";logout.className="spa-logout spa-service-link";
- const li=document.createElement("span");li.className="spa-menu-icon";li.textContent="↪";
+ const li=document.createElement("span");li.className="spa-menu-icon material-symbols-rounded";li.textContent="logout";
  const lt=document.createElement("span");lt.textContent="Logout";logout.append(li,lt);
  logout.addEventListener("click",async()=>{
   if(!confirm("क्या आप Logout करना चाहते हैं?"))return;
   logout.disabled=true;logout.textContent="Logout हो रहा है...";
   try{await signOut(auth);location.replace("login.html");}
-  catch(error){console.error("Sidebar logout failed:",error);alert("Logout नहीं हुआ। कृपया दोबारा प्रयास करें।");logout.disabled=false;logout.textContent="↪ Logout";}
+  catch(error){console.error("Sidebar logout failed:",error);alert("Logout नहीं हुआ। कृपया दोबारा प्रयास करें।");logout.disabled=false;logout.replaceChildren(li,lt);}
  });
  host.appendChild(logout);
 }
@@ -165,16 +165,16 @@ function setupSidebarAccountMenu(){
    host.replaceChildren();
    const add=(label,icon,href,admin=false)=>{
     const a=document.createElement("a");a.href=href;
-    const i=document.createElement("span");i.className="spa-menu-icon";i.textContent=icon;
+    const i=document.createElement("span");i.className="spa-menu-icon material-symbols-rounded";i.textContent=icon;
     const t=document.createElement("span");t.textContent=label;a.append(i,t);
     if(admin){a.target="_blank";a.rel="noopener";}
     host.appendChild(a);
    };
    if(!user){
-    add("Customer A/C Login","♙","login.html");
-    add("Admin Login","🔐","admin.html",true);
+    add("Customer A/C Login","account_circle","login.html");
+    add("Admin Login","admin_panel_settings","admin.html",true);
    }else if(user.uid===ADMIN_UID){
-    add("Admin Dashboard","▦","admin.html",true);
+    add("Admin Dashboard","space_dashboard","admin.html",true);
    }
    appendSpaSidebarLogout();
   },error=>console.error("Sidebar authentication state unavailable:",error));

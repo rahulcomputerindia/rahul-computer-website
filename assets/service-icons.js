@@ -1,5 +1,8 @@
-const SPRITE="photo-service-grid-20261221-refresh2";
-const tiles={aadhaar:[0,0],pan:[1,0],voter:[2,0],health:[3,0],family:[0,1],farm:[1,1],certificate:[2,1],worker:[3,1],digilocker:[0,2],finance:[1,2],passport:[2,2],driving:[3,2],bank:[0,3],education:[1,3],electricity:[2,3],mobile:[3,3]};
+const iconNames={
+ aadhaar:"fingerprint",pan:"badge",voter:"how_to_vote",passport:"travel_explore",driving:"directions_car",
+ family:"family_restroom",health:"health_and_safety",farm:"agriculture",worker:"engineering",certificate:"workspace_premium",
+ digilocker:"folder_managed",finance:"account_balance_wallet",education:"school",electricity:"bolt",bank:"account_balance",mobile:"smartphone"
+};
 function kind(item){
  const n=((item?.name||"")+" "+(item?.category||"")).toLowerCase();
  if(/aadhaar|आधार/.test(n))return "aadhaar";
@@ -21,15 +24,11 @@ function kind(item){
  return "certificate";
 }
 export function createServiceIcon(item={},className="service-icon"){
- const type=kind(item),[col,row]=tiles[type]||tiles.certificate;
- const box=document.createElement("div");
- box.className=className+" service-icon-art photo-service-icon";
- box.setAttribute("role","img");
- box.setAttribute("aria-label",(item?.name||"डिजिटल सेवा")+" का चित्र");
- box.style.setProperty("background-image","url('/assets/service-photo-grid.png?v="+SPRITE+"')","important");
- box.style.setProperty("background-size","400% 400%","important");
- box.style.setProperty("background-repeat","no-repeat","important");
- box.style.setProperty("background-position",(col*100/3)+"% "+(row*100/3)+"%","important");
- box.style.setProperty("display","block","important");
- return box;
+ const type=kind(item);
+ const icon=document.createElement("span");
+ icon.className=className+" service-icon-art filled-service-icon material-symbols-rounded";
+ icon.textContent=iconNames[type]||"workspace_premium";
+ icon.setAttribute("role","img");
+ icon.setAttribute("aria-label",(item?.name||"डिजिटल सेवा")+" आइकन");
+ return icon;
 }
