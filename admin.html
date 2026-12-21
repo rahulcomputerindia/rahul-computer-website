@@ -925,7 +925,8 @@ async function loadCharges(){
 }
 
 /* PUBLIC SERVICE CATALOGUE MANAGEMENT */
-function serviceSymbolForName(name){const n=String(name||'').toLowerCase();if(/aadhaar|आधार/.test(n))return 'fingerprint';if(/pan|पैन/.test(n))return 'badge';if(/voter|मतदाता|वोटर/.test(n))return 'how_to_vote';if(/samagra|समग्र/.test(n))return 'family_restroom';if(/farmer|किसान/.test(n))return 'agriculture';if(/ayushman|health|स्वास्थ्य/.test(n))return 'health_and_safety';if(/payment|भुगतान|fee|शुल्क/.test(n))return 'payments';if(/photo|फोटो/.test(n))return 'photo_library';if(/resume|रिज्यूमे/.test(n))return 'description';if(/certificate|प्रमाण|जन्म|निवास|जाति|आय/.test(n))return 'workspace_premium';return 'workspace_premium';}\nfunction resetPublicServiceForm(){
+function serviceSymbolForName(name){const n=String(name||'').toLowerCase();if(/aadhaar|आधार/.test(n))return 'fingerprint';if(/pan|पैन/.test(n))return 'badge';if(/voter|मतदाता|वोटर/.test(n))return 'how_to_vote';if(/samagra|समग्र/.test(n))return 'family_restroom';if(/farmer|किसान/.test(n))return 'agriculture';if(/ayushman|health|स्वास्थ्य/.test(n))return 'health_and_safety';if(/payment|भुगतान|fee|शुल्क/.test(n))return 'payments';if(/photo|फोटो/.test(n))return 'photo_library';if(/resume|रिज्यूमे/.test(n))return 'description';if(/certificate|प्रमाण|जन्म|निवास|जाति|आय/.test(n))return 'workspace_premium';return 'workspace_premium';}
+function resetPublicServiceForm(){
  $('publicServiceForm').reset();
  $('publicServiceId').value='';
  $('publicServiceActive').checked=true;
@@ -942,7 +943,7 @@ function renderFeaturedServiceManager(){
  picker.replaceChildren();
  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='सेवा चुनें...';picker.appendChild(placeholder);
  publicCatalogueItems.filter(x=>x.active===true&&!selected.has(x.id)).forEach(item=>{
-  const option=document.createElement('option');option.value=item.id;option.textContent=(item.icon||'<span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">push_pin</span>')+' '+(item.name||'सेवा');picker.appendChild(option);
+  const option=document.createElement('option');option.value=item.id;option.textContent=(item.name||'सेवा');picker.appendChild(option);
  });
  list.replaceChildren();
  if(!featuredServiceIds.length){
@@ -953,7 +954,7 @@ function renderFeaturedServiceManager(){
   if(!item)return;
   const row=document.createElement('div');
   row.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid #dbeafe;border-radius:11px;background:#fff';
-  const label=document.createElement('strong');label.style.cssText='flex:1;min-width:150px';label.textContent=(index+1)+'. '+(item.icon||'<span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">push_pin</span>')+' '+(item.name||'सेवा');
+  const label=document.createElement('strong');label.style.cssText='flex:1;min-width:150px';const icon=document.createElement('span');icon.className='material-symbols-rounded filled-ui-icon';icon.textContent=serviceSymbolForName(item.name);label.append(document.createTextNode((index+1)+'. '),icon,document.createTextNode(' '+(item.name||'सेवा')));
   const up=document.createElement('button');up.type='button';up.className='small-btn neutral-btn';up.textContent='↑';up.disabled=index===0;
   up.addEventListener('click',()=>changeFeaturedOrder(index,-1));
   const down=document.createElement('button');down.type='button';down.className='small-btn neutral-btn';down.textContent='↓';down.disabled=index===featuredServiceIds.length-1;
@@ -1030,7 +1031,7 @@ async function loadPublicCatalogue(){
   const active=document.createElement('td');active.textContent=item.active?'हाँ':'नहीं';tr.appendChild(active);
   const applyCell=document.createElement('td');applyCell.textContent=item.applyEnabled?'हाँ':'नहीं';tr.appendChild(applyCell);
   const actions=document.createElement('td');
-  const top=document.createElement('button');top.type='button';top.className='small-btn paid-btn';top.textContent=Number(item.sortOrder)===1?'<span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">star</span> सामान्य सूची में पहला':'⬆ सामान्य सूची में ऊपर';
+  const top=document.createElement('button');top.type='button';top.className='small-btn paid-btn';top.textContent=Number(item.sortOrder)===1?'सामान्य सूची में पहला':'ऊपर सामान्य सूची में';
   top.disabled=Number(item.sortOrder)===1;
   top.addEventListener('click',async()=>{
    if(!item.active){alert('पहले इस सेवा को Active करें, तभी ग्राहक वेबसाइट पर दिखेगी।');return;}
@@ -1056,7 +1057,7 @@ async function loadPublicCatalogue(){
    $('publicServiceId').value=item.id;
    $('publicServiceName').value=item.name||'';
    $('publicServiceCategory').value=item.category||'';
-   $('publicServiceIcon').value=item.icon||'<span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">push_pin</span>';
+   $('publicServiceIcon').value=serviceSymbolForName(item.name);
    $('publicServiceDescription').value=item.description||'';
    $('publicServiceStatus').value=item.status||'Manual';
    $('publicServiceRoute').value=item.route||'';
@@ -1159,7 +1160,7 @@ function renderWelcomePopupAdmin(){
  publicCatalogueItems.filter(x=>x.active===true&&String(x.status||'').trim().toLowerCase()!=='coming soon').forEach(item=>{
   const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #d8e6f7;border-radius:9px;background:#fff;font-size:13px';
   const input=document.createElement('input');input.type='checkbox';input.checked=selected.has(item.id);input.dataset.welcomeServiceId=item.id;input.style.cssText='width:18px;height:18px;flex:none';
-  const name=document.createElement('strong');name.textContent=(item.icon||'<span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">push_pin</span>')+' '+(item.name||'सेवा');
+  const name=document.createElement('strong');const icon=document.createElement('span');icon.className='material-symbols-rounded filled-ui-icon';icon.textContent=serviceSymbolForName(item.name);name.append(icon,document.createTextNode(' '+(item.name||'सेवा')));
   label.append(input,name);choices.appendChild(label);
  });
  const editor=$('welcomeMessageEditor');editor.replaceChildren();
@@ -2026,15 +2027,15 @@ function showCustomerListInModal(customers,title){
  $('statListModal').classList.remove('hide');
 }
 function applyDashboardShortcut(type){
- if(type==='customers'){showCustomerListInModal(customerRecords,'<span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">groups</span> ग्राहक सूची');return;}
+ if(type==='customers'){showCustomerListInModal(customerRecords,'ग्राहक सूची');return;}
  let filtered=applicationRecords;
- let title='<span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">assignment</span> सभी आवेदन';
+ let title='सभी आवेदन';
  if(['Pending','Processing','Completed','Rejected'].includes(type)){
   filtered=applicationRecords.filter(r=>(r.data.status||'Pending')===type);
-  title='<span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">assignment</span> '+type+' आवेदन';
+  title=type+' आवेदन';
  }else if(['Paid','Unpaid'].includes(type)){
   filtered=applicationRecords.filter(r=>(r.paymentInfo?.paymentStatus||'शुल्क तय नहीं')===type);
-  title='<span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">credit_card</span> '+type+' भुगतान';
+  title=type+' भुगतान';
  }else if(type!=='applications'){return;}
  showApplicationListInModal(filtered,title);
 }
