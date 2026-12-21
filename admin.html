@@ -1025,7 +1025,7 @@ async function loadPublicCatalogue(){
  }
  items.forEach(item=>{
   const tr=document.createElement('tr');
-  const title=document.createElement('td');title.textContent=(item.icon||'<span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">push_pin</span>')+' '+(item.name||'');tr.appendChild(title);
+  const title=document.createElement('td');const icon=document.createElement('span');icon.className='material-symbols-rounded filled-ui-icon';icon.textContent=serviceSymbolForName(item.name);title.append(icon,document.createTextNode(' '+(item.name||'')));tr.appendChild(title);
   const cat=document.createElement('td');cat.textContent=item.category||'';tr.appendChild(cat);
   const status=document.createElement('td');status.textContent=item.status||'Manual';tr.appendChild(status);
   const active=document.createElement('td');active.textContent=item.active?'हाँ':'नहीं';tr.appendChild(active);
@@ -1044,7 +1044,7 @@ async function loadPublicCatalogue(){
      batch.update(doc(db,'publicServices',entry.id),{sortOrder:index+1,updatedAt:serverTimestamp()});
     });
     await batch.commit();
-    $('catalogueMsg').textContent='<span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">star</span> '+(item.name||'सेवा')+' अब ग्राहक वेबसाइट पर सबसे ऊपर दिखाई देगी।';
+    $('catalogueMsg').textContent=(item.name||'सेवा')+' अब ग्राहक वेबसाइट पर सबसे ऊपर दिखाई देगी।';
     await loadPublicCatalogue();
    }catch(err){
     $('catalogueMsg').textContent='क्रम नहीं बदल सका: '+err.message;
@@ -1574,7 +1574,7 @@ function renderApplications(){
   const detailsBtn=document.createElement('button');
   detailsBtn.type='button';
   detailsBtn.className='details-btn';
-  detailsBtn.textContent='<span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">visibility</span> View Details';
+  detailsBtn.textContent='View Details';
   detailsBtn.addEventListener('click',()=>showApplicationDetails(record));
   detailsCell.appendChild(detailsBtn);
   tr.appendChild(detailsCell);
