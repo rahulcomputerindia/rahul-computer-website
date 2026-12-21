@@ -6,7 +6,7 @@ const iconNames={
 function kind(item){
  const n=((item?.name||"")+" "+(item?.category||"")).toLowerCase();
  if(/aadhaar|आधार/.test(n))return "aadhaar";
- if(/pan card|\\bpan\\b|पैन/.test(n))return "pan";
+ if(/pan card|\bpan\b|पैन/.test(n))return "pan";
  if(/voter|मतदाता|वोटर/.test(n))return "voter";
  if(/passport|पासपोर्ट/.test(n))return "passport";
  if(/driving|licence|license|ड्राइविंग/.test(n))return "driving";
