@@ -94,6 +94,7 @@ const SPA_MAIN_SERVICES = [
  {name:"Farmer ID",icon:"agriculture"},
  {name:"Ayushman Card",icon:"health_and_safety"},
  {name:"Photo & PDF Tools",icon:"photo_library",href:"photo-pdf.html"},
+ {name:"Identity Card Cutter",icon:"badge",href:"identity-card-cutter.html"},
  {name:"PAN Photo & Signature",icon:"photo_camera",href:"photo-pdf.html?tool=pan"},
  {name:"Resume Maker",icon:"description",href:"resume-maker.html"}
 ];
