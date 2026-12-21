@@ -84,7 +84,9 @@
 @media(max-width:850px){.paper{width:100%;height:auto;min-height:0;padding:22px 18px}.cv-contact{grid-template-columns:110px 12px 1fr}}
 @media print{.paper{width:210mm;min-height:297mm;height:auto;padding:12mm 12mm;box-shadow:none;margin:0;overflow:visible;border:1px solid #c8c8c8}.cv-section{break-inside:avoid}}
 .brand-logo-image{width:46px;height:46px;object-fit:contain;display:block;flex:0 0 46px;background:transparent}
-.resume-preview-mode .top,.resume-preview-mode .intro,.resume-preview-mode .footer{display:none!important}
+.resume-preview-mode .intro,.resume-preview-mode .footer{display:none!important}
+.resume-preview-mode .top{display:block!important;position:relative;z-index:2}
+.resume-preview-mode .preview-wrap{padding-top:8px}
 .resume-preview-mode .wrap{margin:12px auto}
 .resume-preview-mode .layout{display:block}
 .resume-preview-mode .preview-wrap{position:static}
