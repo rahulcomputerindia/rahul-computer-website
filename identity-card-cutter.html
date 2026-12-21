@@ -1,76 +1,66 @@
 <!doctype html>
 <html lang="hi"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b52">
-<title>Identity Card Cutter | RAHUL COMPUTER’S</title><meta name="description" content="PDF या फोटो से पहचान पत्र को सही आकार में A4 PDF पर सेट करें।">
+<title>Identity Card Cutter | RAHUL COMPUTER’S</title><meta name="description" content="एक PDF या फोटो से पहचान पत्र के Front और Back को अलग करके A4 PDF तैयार करें।">
 <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"><link rel="stylesheet" href="assets/site-footer.css?v=footer-20261217"><link rel="stylesheet" href="assets/responsive.css?v=responsive-20261217">
 <style>
-.ic-wrap{max-width:1040px;margin:22px auto;padding:0 14px}.ic-head,.ic-panel{background:#fff;border:1px solid #dce4ef;border-radius:14px;padding:18px;margin-bottom:16px}.ic-head h1{margin:0 0 7px;color:#123b70;font-size:23px}.ic-head p,.ic-help{color:#64748b;font-size:13px;line-height:1.65}.ic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ic-side{border:1px solid #dce4ef;border-radius:12px;padding:14px;min-width:0}.ic-side h2{font-size:17px;color:#123b70;margin:0 0 10px}.ic-side label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}.ic-side input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}.ic-page-row{display:grid;grid-template-columns:1fr 110px;gap:10px}.ic-crop-wrap{height:300px;margin-top:12px;background:#f1f5f9;border-radius:9px;overflow:hidden;display:flex;align-items:center;justify-content:center}.ic-crop-wrap img{display:block;max-width:100%;max-height:100%}.ic-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.ic-btn{border:0;border-radius:9px;padding:12px 17px;background:#087ac2;color:white;font-weight:750;cursor:pointer}.ic-btn.secondary{background:#e2efff;color:#075985}.ic-btn:disabled{opacity:.45;cursor:not-allowed}.ic-note{padding:12px;border-radius:9px;background:#eff6ff;color:#1e40af;font-size:13px;line-height:1.6;margin:12px 0}#icStatus{font-size:13px;line-height:1.6;margin:12px 0;white-space:pre-wrap}.ic-dim{font-size:12px;color:#64748b;margin-top:8px}@media(max-width:700px){.ic-grid{grid-template-columns:1fr}.ic-head,.ic-panel{padding:14px}.ic-head h1{font-size:20px}.ic-crop-wrap{height:260px}}
+.ic-wrap{width:min(1120px,100%);margin:22px auto;padding:0 16px 28px;box-sizing:border-box}.ic-head,.ic-panel{background:#fff;border:1px solid #dce4ef;border-radius:14px;padding:18px;margin-bottom:16px;box-sizing:border-box}.ic-head h1{margin:0 0 7px;color:#123b70;font-size:clamp(20px,2.4vw,25px)}.ic-head p,.ic-help{color:#64748b;font-size:13px;line-height:1.65;margin:5px 0}.ic-note{padding:12px;border-radius:9px;background:#eff6ff;color:#1e40af;font-size:13px;line-height:1.6;margin:0 0 16px}.ic-upload{border:2px dashed #9db9d9;background:#f7fbff;border-radius:12px;padding:18px;text-align:center}.ic-upload label{display:block;font-weight:800;color:#123b70;margin-bottom:9px}.ic-upload input{display:block;width:100%;max-width:520px;margin:auto;padding:10px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box}.ic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.ic-side{min-width:0;border:1px solid #dce4ef;border-radius:12px;padding:14px;background:#fff}.ic-side h2{font-size:17px;color:#123b70;margin:0 0 7px}.ic-state{font-size:12px;color:#64748b;min-height:36px;line-height:1.5;margin:4px 0 10px}.ic-crop-wrap{height:clamp(250px,34vw,390px);min-height:230px;background:#f1f5f9;border-radius:9px;overflow:hidden;display:flex;align-items:center;justify-content:center}.ic-crop-wrap img{display:block;max-width:100%;max-height:100%}.ic-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.ic-btn{border:0;border-radius:9px;padding:12px 17px;background:#087ac2;color:#fff;font-weight:750;cursor:pointer;min-height:44px}.ic-btn.secondary{background:#e2efff;color:#075985}.ic-btn:disabled{opacity:.45;cursor:not-allowed}#icStatus{font-size:13px;line-height:1.6;margin:14px 0;white-space:pre-wrap;color:#17365f}.ic-small{font-size:12px;color:#64748b;line-height:1.5;margin-top:9px}.ic-rotate{display:flex;gap:7px;justify-content:center;margin-top:8px}.ic-rotate button{border:1px solid #cbd5e1;background:#f8fafc;color:#16416f;border-radius:7px;padding:7px 12px;font-weight:700}.ic-crop-wrap .cropper-container{max-width:100%;max-height:100%}@media(max-width:700px){.ic-wrap{margin:14px auto;padding:0 11px 22px}.ic-grid{grid-template-columns:1fr}.ic-head,.ic-panel{padding:14px}.ic-crop-wrap{height:280px}.ic-actions .ic-btn{flex:1}}@media(min-width:1100px){.ic-wrap{margin-top:26px}.ic-panel{padding:22px}.ic-crop-wrap{height:350px}}
 </style></head><body>
 <header class="header"><div class="wrap nav" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
 <a class="brand" href="index.html" style="display:flex;align-items:center;gap:9px;text-decoration:none;color:#102b52;font-weight:800"><img src="assets/rahul-computers-logo.jpg" alt="RAHUL COMPUTER’S" style="width:44px;height:44px;object-fit:contain"><span>RAHUL COMPUTER’S<small style="display:block;font-size:12px;color:#6b7d94;font-weight:500">Digital Seva • Online Services</small></span></a>
 <a class="ic-btn secondary" href="photo-pdf.html" style="text-decoration:none;white-space:nowrap">← Photo &amp; PDF Tools</a></div></header>
 <main class="ic-wrap">
-<section class="ic-head"><h1>🪪 Identity Card Cutter</h1><p>आयुष्मान कार्ड, Voter ID, ई-श्रम कार्ड, PAN कार्ड या अन्य पहचान पत्र की PDF/JPG/PNG फाइल चुनें। Front और Back को crop करके एक A4 PDF में सही कार्ड आकार पर सेट करें।</p></section>
+<section class="ic-head"><h1>🪪 Identity Card Cutter</h1><p>एक ही PDF या फोटो अपलोड करें। सिस्टम Front और Back पहचानकर अलग करेगा, कार्ड को सीधा करेगा और A4 PDF तैयार करेगा।</p></section>
 <section class="ic-panel">
-<div class="ic-note">कार्ड का आउटपुट आकार 85.6 × 54 mm (आधार कार्ड के सामान्य कार्ड आकार जैसा) रहेगा। दोनों तरफ A4 पेज पर अगल-बगल आएँगे। PDF में अगर पूरा A4 पेज है, तो कार्ड के चारों ओर का हिस्सा Crop बॉक्स से खुद चुनें।</div>
+<div class="ic-note">एक ही फाइल चुनें। दो पेज वाली PDF में पहला पेज Front और दूसरा Back माना जाएगा। एक पेज या JPG में दोनों कार्ड अगल-बगल अथवा ऊपर-नीचे हों तो सिस्टम उन्हें पहचानने की कोशिश करेगा। पहचान सही न हो तो दोनों Crop बॉक्स खुद ठीक कर सकते हैं।</div>
+<div class="ic-upload"><label for="sourceFile">अपनी एक PDF / JPG / PNG / WEBP फाइल चुनें</label><input id="sourceFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"><p class="ic-help">अलग-अलग Front और Back फाइल अपलोड करने की जरूरत नहीं है।</p></div>
 <div class="ic-grid">
-<section class="ic-side"><h2>1. Front Side (आगे का भाग)</h2><label for="frontFile">Front की PDF / JPG / PNG चुनें</label><input id="frontFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
-<div class="ic-page-row"><div class="ic-help">PDF में जिस पेज पर Front है, उसका नंबर चुनें। फोटो के लिए 1 ही रहने दें।</div><div><label for="frontPage">PDF पेज</label><input id="frontPage" type="number" min="1" value="1"></div></div>
-<button class="ic-btn secondary" id="loadFront" type="button">Front लोड करें</button><div class="ic-crop-wrap"><img id="frontImage" alt="Front crop preview" hidden></div><div class="ic-dim" id="frontState">अभी Front फाइल लोड नहीं हुई।</div></section>
-<section class="ic-side"><h2>2. Back Side (पीछे का भाग)</h2><label for="backFile">Back की PDF / JPG / PNG चुनें</label><input id="backFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
-<div class="ic-page-row"><div class="ic-help">अगर दोनों तरफ एक ही PDF में हैं, तो वही PDF दोबारा चुनें और यहाँ दूसरा पेज नंबर दें।</div><div><label for="backPage">PDF पेज</label><input id="backPage" type="number" min="1" value="2"></div></div>
-<button class="ic-btn secondary" id="loadBack" type="button">Back लोड करें</button><div class="ic-crop-wrap"><img id="backImage" alt="Back crop preview" hidden></div><div class="ic-dim" id="backState">अभी Back फाइल लोड नहीं हुई।</div></section>
+<section class="ic-side"><h2>Front Side</h2><div class="ic-state" id="frontState">फाइल चुनने के बाद Front यहाँ दिखाई देगा।</div><div class="ic-crop-wrap"><img id="frontImage" alt="Front crop preview" hidden></div><div class="ic-rotate"><button type="button" data-rotate="front" data-deg="-90">↶ 90°</button><button type="button" data-rotate="front" data-deg="90">↷ 90°</button></div><p class="ic-small">कार्ड के चारों किनारे Crop बॉक्स में रखें।</p></section>
+<section class="ic-side"><h2>Back Side</h2><div class="ic-state" id="backState">फाइल चुनने के बाद Back यहाँ दिखाई देगा।</div><div class="ic-crop-wrap"><img id="backImage" alt="Back crop preview" hidden></div><div class="ic-rotate"><button type="button" data-rotate="back" data-deg="-90">↶ 90°</button><button type="button" data-rotate="back" data-deg="90">↷ 90°</button></div><p class="ic-small">कार्ड के चारों किनारे Crop बॉक्स में रखें।</p></section>
 </div>
-<div class="ic-help" style="margin-top:12px">Crop बॉक्स को कार्ड के किनारों पर सेट करें। अनुपात लॉक रहेगा, इसलिए कार्ड खिंचेगा नहीं। बेहतर परिणाम के लिए कार्ड के चारों कोने साफ दिखाई देने चाहिए।</div>
 <div id="icStatus" role="status" aria-live="polite"></div><div class="ic-actions"><button class="ic-btn" id="makePdf" type="button" disabled>A4 PDF बनाएँ</button><button class="ic-btn secondary" id="resetTool" type="button">साफ करें</button></div>
+<p class="ic-small">आउटपुट में दोनों तरफ 85.6 × 54 mm आकार पर A4 पेज में आएँगे। प्रिंट करते समय “Actual Size / 100%” चुनें।</p>
 </section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 (()=>{
-"use strict";pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-const $=id=>document.getElementById(id),ratio=85.6/54,cropper={front:null,back:null},ready={front:false,back:false};
-const say=t=>{$("icStatus").textContent=t},setState=(side,t)=>$(side+"State").textContent=t;
-function updateButton(){$("makePdf").disabled=!(ready.front&&ready.back)}
-async function sourceImage(file,pageNumber){
-if(!file)throw new Error("पहले फाइल चुनें।");
-if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")){
-const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,n=Number(pageNumber)||1;
-if(n<1||n>pdf.numPages)throw new Error("इस PDF में कुल "+pdf.numPages+" पेज हैं। सही पेज नंबर चुनें।");
-const page=await pdf.getPage(n),viewport=page.getViewport({scale:2.5}),canvas=document.createElement("canvas");
-canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
-const url=canvas.toDataURL("image/png");canvas.width=canvas.height=1;return url;
+"use strict";
+const $=id=>document.getElementById(id),ratio=85.6/54,cropper={front:null,back:null},ready={front:false,back:false};let cvReady=null;
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const say=t=>{$("icStatus").textContent=t},update=()=>{$("makePdf").disabled=!(ready.front&&ready.back)};
+function loadCv(){if(window.cv&&window.cv.Mat)return Promise.resolve(true);if(cvReady)return cvReady;cvReady=new Promise(resolve=>{const s=document.createElement("script");s.src="https://docs.opencv.org/4.x/opencv.js";s.async=true;s.onload=()=>{if(window.cv&&window.cv.Mat)resolve(true);else{window.cv.onRuntimeInitialized=()=>resolve(true);setTimeout(()=>resolve(false),18000)}};s.onerror=()=>resolve(false);document.head.appendChild(s)});return cvReady}
+function image(url){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(Error("फोटो नहीं खुली।"));im.src=url})}
+async function fileImage(file){const u=URL.createObjectURL(file);try{const im=await image(u),c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);return c.toDataURL("image/jpeg",.96)}finally{URL.revokeObjectURL(u)}}
+async function pdfPage(pdf,n){const p=await pdf.getPage(n),v=p.getViewport({scale:2.2}),c=document.createElement("canvas");c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;const u=c.toDataURL("image/jpeg",.96);c.width=c.height=1;return u}
+function order(ps){const sum=ps.map(p=>p.x+p.y),dif=ps.map(p=>p.y-p.x);return [ps[sum.indexOf(Math.min(...sum))],ps[dif.indexOf(Math.min(...dif))],ps[sum.indexOf(Math.max(...sum))],ps[dif.indexOf(Math.max(...dif))]]}
+async function detect(url){
+ if(!await loadCv())return [];const im=await image(url),can=document.createElement("canvas");can.width=im.naturalWidth;can.height=im.naturalHeight;can.getContext("2d").drawImage(im,0,0);
+ let src,g,b,e,cs,hi;try{
+ src=cv.imread(can);g=new cv.Mat();b=new cv.Mat();e=new cv.Mat();cs=new cv.MatVector();hi=new cv.Mat();cv.cvtColor(src,g,cv.COLOR_RGBA2GRAY);cv.GaussianBlur(g,b,new cv.Size(5,5),0);cv.Canny(b,e,45,135);const k=cv.Mat.ones(3,3,cv.CV_8U);cv.dilate(e,e,k);k.delete();cv.findContours(e,cs,hi,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE);
+ const cand=[],total=src.cols*src.rows;for(let i=0;i<cs.size();i++){const co=cs.get(i),per=cv.arcLength(co,true),ap=new cv.Mat();cv.approxPolyDP(co,ap,.025*per,true);if(ap.rows===4&&cv.isContourConvex(ap)){const area=Math.abs(cv.contourArea(ap)),r=cv.boundingRect(ap),ar=r.width/r.height;if(area>total*.012&&area<total*.92&&((ar>1.22&&ar<2.05)||(ar>.48&&ar<.82))){const ps=[];for(let j=0;j<4;j++)ps.push({x:ap.intPtr(j,0)[0],y:ap.intPtr(j,0)[1]});cand.push({ps,area})}}ap.delete();co.delete()}
+ cand.sort((a,b)=>b.area-a.area);const picked=[];for(const x of cand){const center={x:x.ps.reduce((s,p)=>s+p.x,0)/4,y:x.ps.reduce((s,p)=>s+p.y,0)/4};if(picked.every(y=>Math.hypot(y.center.x-center.x,y.center.y-center.y)>Math.min(src.cols,src.rows)*.12))picked.push({...x,center});if(picked.length===2)break}
+ if(picked.length===2){const dx=Math.abs(picked[0].center.x-picked[1].center.x),dy=Math.abs(picked[0].center.y-picked[1].center.y);picked.sort((a,b)=>dx>=dy?a.center.x-b.center.x:a.center.y-b.center.y)}
+ return picked.map(x=>{let p=order(x.ps);if(Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y)<Math.hypot(p[2].x-p[1].x,p[2].y-p[1].y))p=[p[1],p[2],p[3],p[0]];const w=856,h=540,sp=cv.matFromArray(4,1,cv.CV_32FC2,[p[0].x,p[0].y,p[1].x,p[1].y,p[2].x,p[2].y,p[3].x,p[3].y]),dp=cv.matFromArray(4,1,cv.CV_32FC2,[0,0,w-1,0,w-1,h-1,0,h-1]),m=cv.getPerspectiveTransform(sp,dp),out=new cv.Mat();cv.warpPerspective(src,out,m,new cv.Size(w,h),cv.INTER_CUBIC,cv.BORDER_REPLICATE);const c=document.createElement("canvas");cv.imshow(c,out);const result=c.toDataURL("image/jpeg",.96);sp.delete();dp.delete();m.delete();out.delete();return result})
+ }catch(err){console.warn("Auto card detection failed",err);return []}finally{[src,g,b,e,cs,hi].forEach(x=>{if(x)x.delete()})}
 }
-if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error("केवल PDF, JPG, JPEG, PNG या WEBP फाइल चुनें।");
-return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("फोटो पढ़ी नहीं जा सकी।"));reader.readAsDataURL(file)});
+async function setSide(side,url,label){
+ if(cropper[side])cropper[side].destroy();ready[side]=false;update();const im=$(side+"Image");im.hidden=true;
+ await new Promise((res,rej)=>{im.onload=res;im.onerror=()=>rej(Error("Preview नहीं खुला।"));im.src=url});im.hidden=false;
+ cropper[side]=new Cropper(im,{aspectRatio:ratio,viewMode:1,dragMode:"move",autoCropArea:.96,background:false,responsive:true,restore:false,guides:true,center:true,highlight:true,zoomOnWheel:true,checkOrientation:true,rotatable:true,ready(){ready[side]=true;update()}});
+ $(side+"State").textContent=label+" जरूरत हो तो Crop बॉक्स के किनारे ठीक करें।";
 }
-async function loadSide(side){
-try{const file=$(side+"File").files[0];if(!file)throw new Error("पहले फाइल चुनें।");
-setState(side,"फाइल पढ़ी जा रही है…");ready[side]=false;updateButton();
-if(cropper[side]){cropper[side].destroy();cropper[side]=null}
-const img=$(side+"Image");img.hidden=true;const url=await sourceImage(file,$(side+"Page").value);
-img.onload=()=>{try{cropper[side]=new Cropper(img,{aspectRatio:ratio,viewMode:1,dragMode:"move",autoCropArea:.88,background:false,responsive:true,restore:false,guides:true,center:true,highlight:true,zoomOnWheel:true,checkOrientation:true});ready[side]=true;updateButton();setState(side,"Crop बॉक्स को कार्ड के चारों किनारों पर सेट करें।")}catch(e){say("Crop preview शुरू नहीं हो सका: "+e.message)}};
-img.onerror=()=>{setState(side,"फाइल की इमेज नहीं खुली।");say("यह फाइल पढ़ी नहीं जा सकी।")};img.src=url;img.hidden=false;
-}catch(e){ready[side]=false;updateButton();setState(side,e.message);say(e.message)}
+async function process(file){
+ say("फाइल पढ़ी जा रही है और कार्ड पहचानने की कोशिश हो रही है…");ready.front=ready.back=false;update();let pages=[];
+ if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")){const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;pages=pdf.numPages>=2?[await pdfPage(pdf,1),await pdfPage(pdf,2)]:[await pdfPage(pdf,1)]}
+ else if(/^image\/(jpeg|png|webp)$/.test(file.type))pages=[await fileImage(file)];else throw Error("कृपया PDF, JPG, PNG या WEBP फाइल चुनें।");
+ if(pages.length===2){const a=await detect(pages[0]),b=await detect(pages[1]);await setSide("front",a[0]||pages[0],a.length?"Front पहचान लिया गया।":"PDF का पहला पेज Front माना गया।");await setSide("back",b[0]||pages[1],b.length?"Back पहचान लिया गया।":"PDF का दूसरा पेज Back माना गया।")}
+ else{const cards=await detect(pages[0]);if(cards.length>=2){await setSide("front",cards[0],"पहला कार्ड पहचान लिया गया।");await setSide("back",cards[1],"दूसरा कार्ड पहचान लिया गया।");say("दोनों कार्ड पहचान लिए गए। Front/Back का क्रम Crop देखकर जाँच लें।")}else{await setSide("front",pages[0],"इसी फाइल में Front का हिस्सा चुनें।");await setSide("back",pages[0],"इसी फाइल में Back का हिस्सा चुनें।");say("दो कार्ड अपने-आप स्पष्ट नहीं मिले। दोनों Crop बॉक्स में एक ही फोटो से Front और Back अलग-अलग चुनें।")}}
 }
-$("loadFront").addEventListener("click",()=>loadSide("front"));$("loadBack").addEventListener("click",()=>loadSide("back"));
-async function makePdf(){
-try{if(!ready.front||!ready.back)throw new Error("पहले Front और Back दोनों को लोड करके Crop करें.");
-$("makePdf").disabled=true;say("A4 PDF तैयार हो रही है…");
-const fc=cropper.front.getCroppedCanvas({width:1200,height:Math.round(1200/ratio),imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
-const bc=cropper.back.getCroppedCanvas({width:1200,height:Math.round(1200/ratio),imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
-if(!fc||!bc)throw new Error("Crop image तैयार नहीं हो सकी।");
-const pdf=await PDFLib.PDFDocument.create(),page=pdf.addPage([595.276,841.89]);
-const front=await pdf.embedJpg(fc.toDataURL("image/jpeg",.96)),back=await pdf.embedJpg(bc.toDataURL("image/jpeg",.96));
-const w=85.6*72/25.4,h=54*72/25.4,gap=5*72/25.4,startX=(page.getWidth()-(2*w+gap))/2,y=(page.getHeight()-h)/2;
-page.drawImage(front,{x:startX,y,width:w,height:h});page.drawImage(back,{x:startX+w+gap,y,width:w,height:h});
-const blob=new Blob([await pdf.save()],{type:"application/pdf"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-a.href=url;a.download="Identity-Card-Cutter-A4.pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-say("PDF तैयार है। Front और Back A4 पेज पर अगल-बगल 85.6 × 54 mm आकार में सेट हैं। प्रिंट करते समय “Actual Size / 100%” चुनें; “Fit to Page” न चुनें।");
-}catch(e){say(e.message||"PDF नहीं बन सकी।")}finally{updateButton()}
-}
-$("makePdf").addEventListener("click",makePdf);
-$("resetTool").addEventListener("click",()=>{["front","back"].forEach(side=>{if(cropper[side]){cropper[side].destroy();cropper[side]=null}ready[side]=false;$(side+"File").value="";$(side+"Page").value=side==="front"?"1":"2";$(side+"Image").removeAttribute("src");$(side+"Image").hidden=true;setState(side,"अभी फाइल लोड नहीं हुई।")});updateButton();say("")});
+$("sourceFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{await process(f)}catch(err){say(err.message||"फाइल प्रोसेस नहीं हुई।");ready.front=ready.back=false;update()}});
+$("makePdf").addEventListener("click",async()=>{try{if(!ready.front||!ready.back)throw Error("पहले फाइल अपलोड करें और दोनों Preview तैयार होने दें।");$("makePdf").disabled=true;say("A4 PDF तैयार हो रही है…");const fc=cropper.front.getCroppedCanvas({width:1200,height:Math.round(1200/ratio),imageSmoothingEnabled:true,imageSmoothingQuality:"high"}),bc=cropper.back.getCroppedCanvas({width:1200,height:Math.round(1200/ratio),imageSmoothingEnabled:true,imageSmoothingQuality:"high"});if(!fc||!bc)throw Error("Crop image तैयार नहीं हुई।");const pdf=await PDFLib.PDFDocument.create(),p=pdf.addPage([595.276,841.89]),f=await pdf.embedJpg(fc.toDataURL("image/jpeg",.96)),b=await pdf.embedJpg(bc.toDataURL("image/jpeg",.96)),w=85.6*72/25.4,h=54*72/25.4,g=5*72/25.4,x=(p.getWidth()-(2*w+g))/2,y=(p.getHeight()-h)/2;p.drawImage(f,{x,y,width:w,height:h});p.drawImage(b,{x:x+w+g,y,width:w,height:h});const blob=new Blob([await pdf.save()],{type:"application/pdf"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="Identity-Card-Cutter-A4.pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);say("PDF तैयार है। दोनों तरफ 85.6 × 54 mm आकार में हैं। प्रिंट करते समय Actual Size / 100% चुनें।")}catch(err){say(err.message||"PDF नहीं बन सकी।")}finally{update()}});
+$("resetTool").addEventListener("click",()=>{["front","back"].forEach(s=>{if(cropper[s])cropper[s].destroy();cropper[s]=null;ready[s]=false;$(s+"Image").removeAttribute("src");$(s+"Image").hidden=true;$(s+"State").textContent="फाइल चुनने के बाद कार्ड यहाँ दिखाई देगा।"});$("sourceFile").value="";update();say("")});
+document.querySelectorAll("[data-rotate]").forEach(btn=>btn.addEventListener("click",()=>{const side=btn.dataset.rotate;if(cropper[side])cropper[side].rotate(Number(btn.dataset.deg));}));
+loadCv();
 })();
 </script>
 <script src="/assets/spa-direct-entry.js"></script><script src="/assets/site-version.js"></script></body></html>
