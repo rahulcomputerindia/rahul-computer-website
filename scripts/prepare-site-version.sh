@@ -6,16 +6,21 @@ SITE_URL="https://${PROJECT_ID}.web.app"
 VERSION_FILE="${PROJECT_DIR:-.}/version.json"
 BACKUP_FILE="${PROJECT_DIR:-.}/.site-version-backup.json"
 
-# Keep the original tracked file until Hosting confirms a successful release.
 if [ ! -f "$BACKUP_FILE" ]; then
   cp "$VERSION_FILE" "$BACKUP_FILE"
 fi
 
-LIVE_JSON="$(curl -fsS --max-time 20 "${SITE_URL}/version.json?nocache=$(date +%s)")"
+LIVE_JSON="$(curl -fsS --max-time 20 "${SITE_URL}/version.json?nocache=$(date +%s)" 2>/dev/null || true)"
 CURRENT_VERSION="$(printf '%s' "$LIVE_JSON" | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\(v[0-9][0-9]*\.[0-9][0-9]*\.\)\([0-9][0-9]*\)".*/\1\2/p')"
 
+# On first deployment, the live version file may not exist yet.
 if [ -z "$CURRENT_VERSION" ]; then
-  echo "ERROR: Could not read a valid live Website Version from $SITE_URL/version.json"
+  CURRENT_VERSION="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\(v[0-9][0-9]*\.[0-9][0-9]*\.\)\([0-9][0-9]*\)".*/\1\2/p' "$VERSION_FILE")"
+  echo "Live version unavailable; using repository version $CURRENT_VERSION"
+fi
+
+if [ -z "$CURRENT_VERSION" ]; then
+  echo "ERROR: No valid Website Version in live site or repository version.json"
   exit 1
 fi
 
