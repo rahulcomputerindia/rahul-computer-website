@@ -354,7 +354,7 @@ body header.header{position:sticky!important;top:0!important;z-index:12010!impor
 }
 
 .brand-logo-image{width:46px;height:46px;object-fit:contain;display:block;flex:0 0 46px;background:transparent}
- .filled-ui-icon{font-family:"Material Symbols Rounded";font-weight:500;font-style:normal;font-size:22px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-grid;place-items:center;vertical-align:middle;font-feature-settings:"liga";-webkit-font-smoothing:antialiased;font-variation-settings:"FILL" 1,"wght" 500,"GRAD" 0,"opsz" 24;color:#1769d2}.sidebar-link .filled-ui-icon{width:25px;height:25px;font-size:21px}.accordion-icon.filled-ui-icon{width:42px;height:42px;font-size:25px;border-radius:12px}.admin-hero-icon.filled-ui-icon{width:78px;height:78px;font-size:43px;border-radius:50%;color:#fff;background:#ffffff22}.dashboard-guide-points .filled-ui-icon{font-size:26px;width:32px;height:32px}</style>
+ .filled-ui-icon{font-family:"Material Symbols Rounded";font-weight:500;font-style:normal;font-size:22px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-grid;place-items:center;vertical-align:middle;font-feature-settings:"liga";-webkit-font-smoothing:antialiased;font-variation-settings:"FILL" 1,"wght" 500,"GRAD" 0,"opsz" 24;color:#1769d2}.sidebar-link .filled-ui-icon{width:25px;height:25px;font-size:21px}.accordion-icon .filled-ui-icon{font-size:25px}.admin-hero-icon .filled-ui-icon{width:78px;height:78px;font-size:43px;border-radius:50%;color:#fff;background:transparent}.dashboard-guide-points .filled-ui-icon{font-size:26px;width:32px;height:32px}</style>
 <style id="unified-brand-header">
 header,header.header{background:#fff!important;color:#102b52!important;box-shadow:0 5px 22px rgba(21,55,92,.06)!important;border-bottom:1px solid #e8eef6!important;position:relative;z-index:20}
 header .brand,header a{color:#102b52!important}
@@ -430,7 +430,7 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
  <div class="sidebar-head"><div><strong>RAHUL COMPUTER’S</strong><small>Admin Navigation</small></div></div>
  <nav class="sidebar-nav">
   <button type="button" class="sidebar-link active" data-sidebar-action="dashboard"><span><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">home</span></span> Dashboard</button>
-  <details class="sidebar-group" open><summary><span><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">assignment</span></span> आवेदन प्रबंधन <span class="sidebar-chevron">⌄</span></summary>
+  <details class="sidebar-group" open><summary><span><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">assignment</span></span> आवेदन प्रबंधन <span class="sidebar-chevron material-symbols-rounded">expand_more</span></summary>
    <button type="button" class="sidebar-link" data-stat="applications"><span><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">folder_open</span></span> सभी आवेदन</button>
    <button type="button" class="sidebar-link" data-stat="Pending"><span><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">hourglass_top</span></span> Pending आवेदन</button>
    <button type="button" class="sidebar-link" data-stat="Processing"><span><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">settings</span></span> Processing आवेदन</button>
@@ -451,9 +451,9 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
   </details>
   <button type="button" class="sidebar-link" data-sidebar-action="export"><span><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">upload_file</span></span> CSV Export</button>
   <div class="sidebar-divider"></div>
-  <button type="button" class="sidebar-link" id="refreshBtn"><span>↻</span> Refresh Dashboard</button>
+  <button type="button" class="sidebar-link" id="refreshBtn"><span class="material-symbols-rounded filled-ui-icon">refresh</span> Refresh Dashboard</button>
   <a class="sidebar-link" href="index.html"><span><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">home</span></span> होम पेज</a>
-  <button type="button" class="sidebar-link sidebar-logout" id="logout"><span>⇥</span> Logout</button>
+  <button type="button" class="sidebar-link sidebar-logout" id="logout"><span class="material-symbols-rounded filled-ui-icon">logout</span> Logout</button>
  </nav>
  <div class="sidebar-foot"><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">lock</span> सुरक्षित Admin Panel<br><small>केवल अधिकृत उपयोग के लिए</small></div>
 </aside>
@@ -562,7 +562,7 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
    <input id="publicServiceId" type="hidden">
    <div class="field"><label>सेवा का नाम</label><input id="publicServiceName" required maxlength="80" placeholder="जैसे PAN Card"></div>
    <div class="field"><label>श्रेणी</label><input id="publicServiceCategory" required maxlength="50" placeholder="जैसे पहचान"></div>
-   <div class="field"><label>Icon Name (Material Symbol)</label><input id="publicServiceIcon" required maxlength="12" placeholder="<span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">badge</span>"></div>
+   <div class="field"><label>Icon Name (Material Symbol)</label><input id="publicServiceIcon" required maxlength="12" placeholder="badge"></div>
    <div class="field"><label>स्थिति</label><select id="publicServiceStatus"><option value="Manual">Manual</option><option value="Automatic">Automatic Tool</option><option value="Coming Soon">Coming Soon</option></select></div>
    <div class="field" style="grid-column:1/-1"><label>विवरण</label><input id="publicServiceDescription" required maxlength="180" placeholder="सेवा का संक्षिप्त विवरण"></div>
    <div class="field" style="grid-column:1/-1"><label>Tool Route (यदि कोई हो)</label><input id="publicServiceRoute" placeholder="जैसे photo-pdf.html"></div>
