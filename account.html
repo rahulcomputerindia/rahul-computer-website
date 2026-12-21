@@ -118,12 +118,12 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
  <link rel="stylesheet" href="assets/site-footer.css?v=footer-20261217">
   <link rel="stylesheet" href="assets/responsive.css?v=responsive-20261217">
   <link rel="stylesheet" href="assets/responsive.css?v=responsive-20261217">
-</head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,500,1,0"><style>.filled-ui-icon{font-family:"Material Symbols Rounded";font-weight:500;font-style:normal;font-size:22px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-grid;place-items:center;vertical-align:middle;font-feature-settings:"liga";-webkit-font-smoothing:antialiased;font-variation-settings:"FILL" 1,"wght" 500,"GRAD" 0,"opsz" 24;color:#1769d2}.sidebar-link .filled-ui-icon{width:25px;height:25px;font-size:21px}.profile-icon .filled-ui-icon{width:25px;height:25px;font-size:18px}.site-footer-icon.material-symbols-rounded{font-size:21px}</style></head>
 <body>
 
 <header class="header">
  <div class="wrap nav">
-  <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-label="मेन्यू खोलें" aria-expanded="false">☰</button>
+  <button type="button" id="sidebarToggle" class="sidebar-toggle material-symbols-rounded" aria-label="मेन्यू खोलें" aria-expanded="false">menu</button>
   <a class="brand" href="index.html">
    <img class="brand-logo-image" src="assets/rahul-computers-logo.jpg" alt="RAHUL COMPUTER&#39;S logo">
    <span>RAHUL COMPUTER’S<small>Digital Seva • Online Services</small></span>
@@ -132,16 +132,16 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 </header>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <aside class="admin-sidebar" id="adminSidebar" aria-label="Customer navigation" aria-hidden="true">
- <div class="sidebar-head"><div><strong>RAHUL COMPUTER’S</strong><small>Customer Menu</small></div><button type="button" id="sidebarClose" aria-label="मेन्यू बंद करें">✕</button></div>
+ <div class="sidebar-head"><div><strong>RAHUL COMPUTER’S</strong><small>Customer Menu</small></div><button type="button" id="sidebarClose" class="material-symbols-rounded" aria-label="मेन्यू बंद करें">close</button></div>
  <nav class="sidebar-nav">
-  <button type="button" class="sidebar-link active" data-account-view="dashboard"><span>🏠</span> Dashboard</button>
-   <button type="button" class="sidebar-link" data-account-view="payments"><span>💳</span> मेरे भुगतान और हिस्ट्री</button>
-  <button type="button" class="sidebar-link" data-account-view="applications"><span>📋</span> मेरे आवेदन और Tracking</button>
+  <button type="button" class="sidebar-link active" data-account-view="dashboard"><span><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">home</span></span> Dashboard</button>
+   <button type="button" class="sidebar-link" data-account-view="payments"><span><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">payments</span></span> मेरे भुगतान और हिस्ट्री</button>
+  <button type="button" class="sidebar-link" data-account-view="applications"><span><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">assignment</span></span> मेरे आवेदन और Tracking</button>
   <div class="sidebar-divider"></div>
-  <a class="sidebar-link" href="index.html"><span>⌂</span> Home</a>
+  <a class="sidebar-link" href="index.html"><span class="material-symbols-rounded filled-ui-icon">home</span> Home</a>
  </nav>
  <div class="sidebar-logout-wrap">
-  <button type="button" class="sidebar-link sidebar-logout" id="logoutMenu"><span>⇥</span> Logout</button>
+  <button type="button" class="sidebar-link sidebar-logout" id="logoutMenu"><span class="material-symbols-rounded filled-ui-icon">logout</span> Logout</button>
  </div>
 </aside>
 
@@ -151,16 +151,16 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 <section id="account-dashboard" class="account-view account-current">
  <section class="section profile-section">
   <div class="profile-head">
-   <a class="profile-back" href="index.html" aria-label="Back to Home">← Back</a>
+   <a class="profile-back" href="index.html" aria-label="Back to Home"><span class="material-symbols-rounded filled-ui-icon">arrow_back</span> Back</a>
    <div class="profile-avatar" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.4 3.2-5.2 7-5.2s6.3 1.8 7 5.2"></path></svg></div>
    <h3>My Profile</h3><small>Customer Account Information</small>
   </div>
   <div class="profile-grid">
-   <div class="profile-item"><span class="profile-icon" aria-hidden="true">👤</span><span>पूरा नाम</span><strong id="profileName">—</strong></div>
-   <div class="profile-item"><span class="profile-icon" aria-hidden="true">🪪</span><span>Customer ID / Login ID</span><strong id="profileUid">—</strong></div>
-   <div class="profile-item"><span class="profile-icon" aria-hidden="true">📱</span><span>मोबाइल नंबर</span><strong id="profileMobile">—</strong></div>
-   <div class="profile-item"><span class="profile-icon" aria-hidden="true">✉️</span><span>Email Address</span><strong id="profileEmail">—</strong></div>
-   <div class="profile-item"><span class="profile-icon" aria-hidden="true">📅</span><span>Account Created</span><strong id="profileCreated">—</strong></div>
+   <div class="profile-item"><span class="profile-icon" aria-hidden="true"><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">person</span></span><span>पूरा नाम</span><strong id="profileName">—</strong></div>
+   <div class="profile-item"><span class="profile-icon" aria-hidden="true"><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">badge</span></span><span>Customer ID / Login ID</span><strong id="profileUid">—</strong></div>
+   <div class="profile-item"><span class="profile-icon" aria-hidden="true"><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">smartphone</span></span><span>मोबाइल नंबर</span><strong id="profileMobile">—</strong></div>
+   <div class="profile-item"><span class="profile-icon" aria-hidden="true"><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">mail</span></span><span>Email Address</span><strong id="profileEmail">—</strong></div>
+   <div class="profile-item"><span class="profile-icon" aria-hidden="true"><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">calendar_month</span></span><span>Account Created</span><strong id="profileCreated">—</strong></div>
   </div>
   <button type="button" class="profile-password-btn" id="changePasswordToggle">Change Password</button>
   <form id="changePasswordForm" class="payment-form" hidden>
@@ -181,7 +181,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 </section>
 
 <section id="account-payments" class="section account-view">
- <h3>💳 मेरे भुगतान और हिस्ट्री</h3>
+ <h3><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">payments</span> मेरे भुगतान और हिस्ट्री</h3>
  <p class="muted">हर आवेदन की फीस, Transaction ID और भुगतान सत्यापन की स्थिति यहाँ देखें।</p>
  <div id="paymentsList" class="loading">भुगतान की जानकारी लोड हो रही है...</div>
  <h4 style="margin:20px 0 8px">भुगतान सत्यापन का इतिहास</h4>
@@ -191,8 +191,8 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 
 <section id="account-applications" class="section account-view">
  <div class="section-heading">
-  <h3>📋 मेरे आवेदन और Tracking</h3>
-  <button id="refreshBtn" class="btn btn-light btn-small" type="button">↻ Refresh</button>
+  <h3><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">assignment</span> मेरे आवेदन और Tracking</h3>
+  <button id="refreshBtn" class="btn btn-light btn-small" type="button"><span class="material-symbols-rounded filled-ui-icon">refresh</span> Refresh</button>
  </div>
  <p class="muted">अपने आवेदन की Tracking ID और वर्तमान स्थिति इसी पेज पर देखें।</p>
  <div id="applicationsList" class="loading">आपके आवेदन लोड हो रहे हैं...</div>
@@ -204,21 +204,21 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
  <div class="site-footer-inner">
   <div class="site-footer-top">
    <div class="site-footer-contact">
-    <a class="site-footer-contact-link" href="mailto:rahulsenhelp@gmail.com"><span class="site-footer-icon">✉</span><span>ईमेल करें<small>rahulsenhelp@gmail.com</small></span></a>
-    <a class="site-footer-contact-link" href="https://wa.me/919752039020" target="_blank" rel="noopener noreferrer"><span class="site-footer-icon">◉</span><span>WhatsApp सहायता<small>चैट शुरू करें</small></span></a>
+    <a class="site-footer-contact-link" href="mailto:rahulsenhelp@gmail.com"><span class="site-footer-icon material-symbols-rounded">mail</span><span>ईमेल करें<small>rahulsenhelp@gmail.com</small></span></a>
+    <a class="site-footer-contact-link" href="https://wa.me/919752039020" target="_blank" rel="noopener noreferrer"><span class="site-footer-icon material-symbols-rounded">chat</span><span>WhatsApp सहायता<small>चैट शुरू करें</small></span></a>
    </div>
   </div>
   <div class="site-footer-links-heading">महत्वपूर्ण लिंक</div>
   <nav class="site-footer-links" aria-label="वेबसाइट के मुख्य पेज">
-   <a href="index.html"><span>⌂</span>होम</a>
-   <a href="apply.html"><span>✎</span>ऑनलाइन आवेदन</a>
-   <a href="apply-new-pan.html"><span>▣</span>नया PAN</a>
-   <a href="account.html"><span>♙</span>मेरा अकाउंट</a>
-   <a href="photo-pdf.html"><span>▧</span>Photo &amp; PDF Tools</a>
-   <a href="resume-maker.html"><span>▤</span>Resume Maker</a>
-   <a href="login.html"><span>↪</span>लॉगिन / रजिस्टर</a>
-   <a href="privacy.html"><span>◆</span>गोपनीयता नीति</a>
-   <a href="terms.html"><span>§</span>नियम एवं शर्तें</a>
+   <a href="index.html"><span class="material-symbols-rounded filled-ui-icon">home</span>होम</a>
+   <a href="apply.html"><span class="material-symbols-rounded filled-ui-icon">edit_document</span>ऑनलाइन आवेदन</a>
+   <a href="apply-new-pan.html"><span class="material-symbols-rounded filled-ui-icon">badge</span>नया PAN</a>
+   <a href="account.html"><span class="material-symbols-rounded filled-ui-icon">account_circle</span>मेरा अकाउंट</a>
+   <a href="photo-pdf.html"><span class="material-symbols-rounded filled-ui-icon">photo_library</span>Photo &amp; PDF Tools</a>
+   <a href="resume-maker.html"><span class="material-symbols-rounded filled-ui-icon">description</span>Resume Maker</a>
+   <a href="login.html"><span class="material-symbols-rounded filled-ui-icon">login</span>लॉगिन / रजिस्टर</a>
+   <a href="privacy.html"><span class="material-symbols-rounded filled-ui-icon">shield</span>गोपनीयता नीति</a>
+   <a href="terms.html"><span class="material-symbols-rounded filled-ui-icon">gavel</span>नियम एवं शर्तें</a>
   </nav>
   <div class="site-footer-bottom">
    <span>© 2026 RAHUL COMPUTER’S. सर्वाधिकार सुरक्षित।</span>
