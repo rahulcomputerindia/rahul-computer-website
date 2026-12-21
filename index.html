@@ -143,6 +143,19 @@ body.spa-menu-open .spa-sidebar{transform:translateX(0)}body.spa-menu-open .spa-
 #spaFrameView[hidden]{display:none!important}
 @media(max-width:700px){.spa-frame-view iframe{height:calc(100dvh - 64px);min-height:650px}.spa-sidebar{width:min(72vw,250px)}}
 </style>
+
+<style id="homepage-faq-style">
+.faq-section{background:#f4f7fb}
+.faq-list{display:grid;gap:10px;max-width:900px;margin:0 auto}
+.faq-item{background:#fff;border:1px solid #dce6f2;border-radius:12px;overflow:hidden}
+.faq-item summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;color:#173b69;font-weight:750;cursor:pointer;list-style:none}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:"＋";flex:0 0 auto;color:#1769d2;font-size:21px;line-height:1}
+.faq-item[open] summary:after{content:"−"}
+.faq-answer{padding:0 18px 16px;color:#5b6d83;font-size:14px;line-height:1.7}
+@media(max-width:560px){.faq-item summary{padding:14px;font-size:14px}.faq-answer{padding:0 14px 14px;font-size:13px}}
+</style>
+
 </head>
 
 <body>
@@ -241,6 +254,46 @@ WhatsApp पर बात करें ↗
 </div>
 
 </div>
+</section>
+
+
+<!-- FAQ SECTION -->
+<section class="section faq-section" id="faq">
+ <div class="wrap">
+  <div class="section-head">
+   <div>
+    <div class="kicker">ग्राहक सहायता</div>
+    <h2>अक्सर पूछे जाने वाले सवाल</h2>
+    <p>ऑनलाइन आवेदन और सेवाओं से जुड़े सामान्य सवालों के जवाब।</p>
+   </div>
+  </div>
+  <div class="faq-list">
+   <details class="faq-item">
+    <summary>ऑनलाइन आवेदन कैसे करें?</summary>
+    <div class="faq-answer">वेबसाइट पर उपलब्ध सेवा चुनें, आवेदन फॉर्म में मांगी गई सही जानकारी भरें और आवश्यक दस्तावेज अपलोड करके निर्देशों के अनुसार आवेदन जमा करें।</div>
+   </details>
+   <details class="faq-item">
+    <summary>आवेदन जमा करने के बाद क्या मिलेगा?</summary>
+    <div class="faq-answer">आवेदन सफलतापूर्वक जमा होने पर स्क्रीन पर दिखाई गई Application ID या Tracking ID जैसी जानकारी सुरक्षित रख लें। उपलब्ध सेवा के अनुसार यह जानकारी आवेदन पहचानने और स्थिति देखने में काम आएगी।</div>
+   </details>
+   <details class="faq-item">
+    <summary>अपने आवेदन का स्टेटस कैसे देखें?</summary>
+    <div class="faq-answer">वेबसाइट के Tracking विकल्प पर जाएँ और अपने आवेदन के लिए दी गई Tracking ID तथा मांगी गई अन्य जानकारी दर्ज करें।</div>
+   </details>
+   <details class="faq-item">
+    <summary>भुगतान कैसे करें?</summary>
+    <div class="faq-answer">केवल संबंधित आवेदन पेज पर दिए गए भुगतान निर्देशों का पालन करें। यदि Transaction ID या भुगतान प्रमाण मांगा जाए, तो सही विवरण जमा करें और भुगतान की रसीद सुरक्षित रखें।</div>
+   </details>
+   <details class="faq-item">
+    <summary>आवेदन में गलती हो जाए तो क्या करें?</summary>
+    <div class="faq-answer">गलती का पता चलते ही RAHUL COMPUTER’S के संपर्क माध्यम से जानकारी दें। सुधार संभव होगा या नहीं, यह संबंधित सेवा, विभाग और आवेदन की मौजूदा स्थिति पर निर्भर करेगा।</div>
+   </details>
+   <details class="faq-item">
+    <summary>आवेदन पूरा होने में कितना समय लगता है?</summary>
+    <div class="faq-answer">प्रोसेसिंग का समय सेवा, दस्तावेजों की जांच और संबंधित विभाग या अधिकृत प्रदाता की प्रक्रिया पर निर्भर करता है। इसलिए सभी सेवाओं के लिए एक निश्चित समय बताना संभव नहीं है।</div>
+   </details>
+  </div>
+ </div>
 </section>
 
 </main>
