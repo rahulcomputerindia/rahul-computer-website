@@ -1,5 +1,5 @@
 import { loadActivePublicServices, loadWelcomePopupSettings } from "./service-catalogue.js?v=welcome-admin-20261210";
-import { createServiceIcon } from "./service-icons.js?v=photo-service-grid-20261221-refresh2";
+import { createServiceIcon } from "./service-icons.js?v=modern-filled-icons-20261221";
 import { getApp, getApps } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 
