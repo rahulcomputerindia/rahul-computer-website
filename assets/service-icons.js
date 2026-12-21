@@ -31,7 +31,5 @@ export function createServiceIcon(item={},className="service-icon"){
  box.style.setProperty("background-repeat","no-repeat","important");
  box.style.setProperty("background-position",(col*100/3)+"% "+(row*100/3)+"%","important");
  box.style.setProperty("display","block","important");
- box.style.setProperty("width","104px","important");
- box.style.setProperty("height","82px","important");
  return box;
 }
