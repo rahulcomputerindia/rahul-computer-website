@@ -1,5 +1,5 @@
 import { loadActivePublicServices, loadWelcomePopupSettings } from "./service-catalogue.js?v=welcome-admin-20261210";
-import { createServiceIcon } from "./service-icons.js";
+import { createServiceIcon } from "./service-icons.js?v=compact-service-icons-20261221";
 
 document.getElementById('menu')?.addEventListener('click',()=>document.getElementById('links')?.classList.toggle('open'));
 
