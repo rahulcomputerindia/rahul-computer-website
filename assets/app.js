@@ -180,29 +180,49 @@ function setupSidebarAccountMenu(){
   },error=>console.error("Sidebar authentication state unavailable:",error));
  }catch(error){console.error("Sidebar authentication could not start:",error);host.textContent="अकाउंट विकल्प अभी उपलब्ध नहीं हैं।";}
 }
+const ACTIVE_SERVICES_CACHE_KEY="rahul-active-public-services-v1";
+const ACTIVE_SERVICES_CACHE_TTL=60*1000;
+function readCachedActiveServices(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(ACTIVE_SERVICES_CACHE_KEY)||"null");
+  const age=Date.now()-Number(saved?.savedAt);
+  return Array.isArray(saved?.items)&&age>=0&&age<=ACTIVE_SERVICES_CACHE_TTL?saved.items:null;
+ }catch(error){return null;}
+}
+function saveCachedActiveServices(items){
+ try{localStorage.setItem(ACTIVE_SERVICES_CACHE_KEY,JSON.stringify({savedAt:Date.now(),items}));}
+ catch(error){console.warn("Active service cache unavailable:",error);}
+}
+const cachedActiveServices=readCachedActiveServices();
+if(cachedActiveServices){
+ renderDynamicServices(cachedActiveServices);
+ setupPosters(cachedActiveServices);
+}
+setupSidebarAccountMenu();
+buildSpaServiceMenu();
+
 const activeServicesPromise=loadActivePublicServices();
 const welcomeSettingsPromise=loadWelcomePopupSettings().catch(error=>{
  console.error("Welcome popup settings unavailable:",error);
  return null;
 });
-setupSidebarAccountMenu();
-Promise.allSettled([activeServicesPromise,welcomeSettingsPromise]).then(([servicesResult,settingsResult])=>{
- let items=[];
- if(servicesResult.status==="fulfilled"){
-  items=servicesResult.value;
-  renderDynamicServices(items);
-  setupPosters(items);
-  buildSpaServiceMenu();
- }else{
-  console.error("Public service catalogue could not be loaded:",servicesResult.reason);
-  if(grid){
-   grid.replaceChildren();
-   const note=document.createElement("p");
-   note.className="empty-services";
-   note.textContent="सेवाओं की सूची लोड नहीं हो सकी। कृपया पेज दोबारा खोलें।";
-   grid.appendChild(note);
-  }
+activeServicesPromise.then(items=>{
+ renderDynamicServices(items);
+ setupPosters(items);
+ saveCachedActiveServices(items);
+ buildSpaServiceMenu();
+}).catch(error=>{
+ console.error("Public service catalogue could not be loaded:",error);
+ if(!cachedActiveServices&&grid){
+  grid.replaceChildren();
+  const note=document.createElement("p");
+  note.className="empty-services";
+  note.textContent="सेवाओं की सूची लोड नहीं हो सकी। कृपया पेज दोबारा खोलें।";
+  grid.appendChild(note);
  }
+});
+Promise.allSettled([activeServicesPromise,welcomeSettingsPromise]).then(([servicesResult,settingsResult])=>{
+ const items=servicesResult.status==="fulfilled"?servicesResult.value:(cachedActiveServices||[]);
  const settings=settingsResult.status==="fulfilled"?settingsResult.value:null;
  setupWelcomePopup(items,settings);
 });
