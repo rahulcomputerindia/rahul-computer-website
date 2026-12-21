@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="hi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b52">
+<title>Identity Card Cutter | RAHUL COMPUTER’S</title><meta name="description" content="PDF या फोटो से पहचान पत्र को सही आकार में A4 PDF पर सेट करें।">
+<link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"><link rel="stylesheet" href="assets/site-footer.css?v=footer-20261217"><link rel="stylesheet" href="assets/responsive.css?v=responsive-20261217">
+<style>
+.ic-wrap{max-width:1040px;margin:22px auto;padding:0 14px}.ic-head,.ic-panel{background:#fff;border:1px solid #dce4ef;border-radius:14px;padding:18px;margin-bottom:16px}.ic-head h1{margin:0 0 7px;color:#123b70;font-size:23px}.ic-head p,.ic-help{color:#64748b;font-size:13px;line-height:1.65}.ic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ic-side{border:1px solid #dce4ef;border-radius:12px;padding:14px;min-width:0}.ic-side h2{font-size:17px;color:#123b70;margin:0 0 10px}.ic-side label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}.ic-side input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}.ic-page-row{display:grid;grid-template-columns:1fr 110px;gap:10px}.ic-crop-wrap{height:300px;margin-top:12px;background:#f1f5f9;border-radius:9px;overflow:hidden;display:flex;align-items:center;justify-content:center}.ic-crop-wrap img{display:block;max-width:100%;max-height:100%}.ic-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.ic-btn{border:0;border-radius:9px;padding:12px 17px;background:#087ac2;color:white;font-weight:750;cursor:pointer}.ic-btn.secondary{background:#e2efff;color:#075985}.ic-btn:disabled{opacity:.45;cursor:not-allowed}.ic-note{padding:12px;border-radius:9px;background:#eff6ff;color:#1e40af;font-size:13px;line-height:1.6;margin:12px 0}#icStatus{font-size:13px;line-height:1.6;margin:12px 0;white-space:pre-wrap}.ic-dim{font-size:12px;color:#64748b;margin-top:8px}@media(max-width:700px){.ic-grid{grid-template-columns:1fr}.ic-head,.ic-panel{padding:14px}.ic-head h1{font-size:20px}.ic-crop-wrap{height:260px}}
+</style></head><body>
+<header class="header"><div class="wrap nav" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+<a class="brand" href="index.html" style="display:flex;align-items:center;gap:9px;text-decoration:none;color:#102b52;font-weight:800"><img src="assets/rahul-computers-logo.jpg" alt="RAHUL COMPUTER’S" style="width:44px;height:44px;object-fit:contain"><span>RAHUL COMPUTER’S<small style="display:block;font-size:12px;color:#6b7d94;font-weight:500">Digital Seva • Online Services</small></span></a>
+<a class="ic-btn secondary" href="photo-pdf.html" style="text-decoration:none;white-space:nowrap">← Photo &amp; PDF Tools</a></div></header>
+<main class="ic-wrap">
+<section class="ic-head"><h1>🪪 Identity Card Cutter</h1><p>आयुष्मान कार्ड, Voter ID, ई-श्रम कार्ड, PAN कार्ड या अन्य पहचान पत्र की PDF/JPG/PNG फाइल चुनें। Front और Back को crop करके एक A4 PDF में सही कार्ड आकार पर सेट करें।</p></section>
+<section class="ic-panel">
+<div class="ic-note">कार्ड का आउटपुट आकार 85.6 × 54 mm (आधार कार्ड के सामान्य कार्ड आकार जैसा) रहेगा। दोनों तरफ A4 पेज पर अगल-बगल आएँगे। PDF में अगर पूरा A4 पेज है, तो कार्ड के चारों ओर का हिस्सा Crop बॉक्स से खुद चुनें।</div>
+<div class="ic-grid">
+<section class="ic-side"><h2>1. Front Side (आगे का भाग)</h2><label for="frontFile">Front की PDF / JPG / PNG चुनें</label><input id="frontFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
+<div class="ic-page-row"><div class="ic-help">PDF में जिस पेज पर Front है, उसका नंबर चुनें। फोटो के लिए 1 ही रहने दें।</div><div><label for="frontPage">PDF पेज</label><input id="frontPage" type="number" min="1" value="1"></div></div>
+<button class="ic-btn secondary" id="loadFront" type="button">Front लोड करें</button><div class="ic-crop-wrap"><img id="frontImage" alt="Front crop preview" hidden></div><div class="ic-dim" id="frontState">अभी Front फाइल लोड नहीं हुई।</div></section>
+<section class="ic-side"><h2>2. Back Side (पीछे का भाग)</h2><label for="backFile">Back की PDF / JPG / PNG चुनें</label><input id="backFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
+<div class="ic-page-row"><div class="ic-help">अगर दोनों तरफ एक ही PDF में हैं, तो वही PDF दोबारा चुनें और यहाँ दूसरा पेज नंबर दें।</div><div><label for="backPage">PDF पेज</label><input id="backPage" type="number" min="1" value="2"></div></div>
+<button class="ic-btn secondary" id="loadBack" type="button">Back लोड करें</button><div class="ic-crop-wrap"><img id="backImage" alt="Back crop preview" hidden></div><div class="ic-dim" id="backState">अभी Back फाइल लोड नहीं हुई।</div></section>
+</div>
+<div class="ic-help" style="margin-top:12px">Crop बॉक्स को कार्ड के किनारों पर सेट करें। अनुपात लॉक रहेगा, इसलिए कार्ड खिंचेगा नहीं। बेहतर परिणाम के लिए कार्ड के चारों कोने साफ दिखाई देने चाहिए।</div>
+<div id="icStatus" role="status" aria-live="polite"></div><div class="ic-actions"><button class="ic-btn" id="makePdf" type="button" disabled>A4 PDF बनाएँ</button><button class="ic-btn secondary" id="resetTool" type="button">साफ करें</button></div>
+</section></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+(()=>{
+"use strict";pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const $=id=>document.getElementById(id),ratio=85.6/54,cropper={front:null,back:null},ready={front:false,back:false};
+const say=t=>{$("icStatus").textContent=t},setState=(side,t)=>$(side+"State").textContent=t;
+function updateButton(){$("makePdf").disabled=!(ready.front&&ready.back)}
+async function sourceImage(file,pageNumber){
+if(!file)throw new Error("पहले फाइल चुनें।");
+if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")){
+const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,n=Number(pageNumber)||1;
+if(n<1||n>pdf.numPages)throw new Error("इस PDF में कुल "+pdf.numPages+" पेज हैं। सही पेज नंबर चुनें।");
+const page=await pdf.getPage(n),viewport=page.getViewport({scale:2.5}),canvas=document.createElement("canvas");
+canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+const url=canvas.toDataURL("image/png");canvas.width=canvas.height=1;return url;
+}
+if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error("केवल PDF, JPG, JPEG, PNG या WEBP फाइल चुनें।");
+return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("फोटो पढ़ी नहीं जा सकी।"));reader.readAsDataURL(file)});
+}
+async function loadSide(side){
+try{const file=$(side+"File").files[0];if(!file)throw new Error("पहले फाइल चुनें।");
+setState(side,"फाइल पढ़ी जा रही है…");ready[side]=false;updateButton();
+if(cropper[side]){cropper[side].destroy();cropper[side]=null}
+const img=$(side+"Image");img.hidden=true;const url=await sourceImage(file,$(side+"Page").value);
+img.onload=()=>{try{cropper[side]=new Cropper(img,{aspectRatio:ratio,viewMode:1,dragMode:"move",autoCropArea:.88,background:false,responsive:true,restore:false,guides:true,center:true,highlight:true,zoomOnWheel:true,checkOrientation:true});ready[side]=true;updateButton();setState(side,"Crop बॉक्स को कार्ड के चारों किनारों पर सेट करें।")}catch(e){say("Crop preview शुरू नहीं हो सका: "+e.message)}};
+img.onerror=()=>{setState(side,"फाइल की इमेज नहीं खुली।");say("यह फाइल पढ़ी नहीं जा सकी।")};img.src=url;img.hidden=false;
+}catch(e){ready[side]=false;updateButton();setState(side,e.message);say(e.message)}
+}
+$("loadFront").addEventListener("click",()=>loadSide("front"));$("loadBack").addEventListener("click",()=>loadSide("back"));
+async function makePdf(){
+try{if(!ready.front||!ready.back)throw new Error("पहले Front और Back दोनों को लोड करके Crop करें.");
+$("makePdf").disabled=true;say("A4 PDF तैयार हो रही है…");
+const fc=cropper.front.getCroppedCanvas({width:1200,height:Math.round(1200/ratio),imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
+const bc=cropper.back.getCroppedCanvas({width:1200,height:Math.round(1200/ratio),imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
+if(!fc||!bc)throw new Error("Crop image तैयार नहीं हो सकी।");
+const pdf=await PDFLib.PDFDocument.create(),page=pdf.addPage([595.276,841.89]);
+const front=await pdf.embedJpg(fc.toDataURL("image/jpeg",.96)),back=await pdf.embedJpg(bc.toDataURL("image/jpeg",.96));
+const w=85.6*72/25.4,h=54*72/25.4,gap=5*72/25.4,startX=(page.getWidth()-(2*w+gap))/2,y=(page.getHeight()-h)/2;
+page.drawImage(front,{x:startX,y,width:w,height:h});page.drawImage(back,{x:startX+w+gap,y,width:w,height:h});
+const blob=new Blob([await pdf.save()],{type:"application/pdf"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download="Identity-Card-Cutter-A4.pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+say("PDF तैयार है। Front और Back A4 पेज पर अगल-बगल 85.6 × 54 mm आकार में सेट हैं। प्रिंट करते समय “Actual Size / 100%” चुनें; “Fit to Page” न चुनें।");
+}catch(e){say(e.message||"PDF नहीं बन सकी।")}finally{updateButton()}
+}
+$("makePdf").addEventListener("click",makePdf);
+$("resetTool").addEventListener("click",()=>{["front","back"].forEach(side=>{if(cropper[side]){cropper[side].destroy();cropper[side]=null}ready[side]=false;$(side+"File").value="";$(side+"Page").value=side==="front"?"1":"2";$(side+"Image").removeAttribute("src");$(side+"Image").hidden=true;setState(side,"अभी फाइल लोड नहीं हुई।")});updateButton();say("")});
+})();
+</script>
+<script src="/assets/spa-direct-entry.js"></script><script src="/assets/site-version.js"></script></body></html>
