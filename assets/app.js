@@ -198,10 +198,10 @@ if(cachedActiveServices){
  renderDynamicServices(cachedActiveServices);
  setupPosters(cachedActiveServices);
 }
+const activeServicesPromise=loadActivePublicServices();
 setupSidebarAccountMenu();
 buildSpaServiceMenu();
 
-const activeServicesPromise=loadActivePublicServices();
 const welcomeSettingsPromise=loadWelcomePopupSettings().catch(error=>{
  console.error("Welcome popup settings unavailable:",error);
  return null;
