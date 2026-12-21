@@ -173,10 +173,29 @@ body.spa-menu-open .spa-sidebar{transform:translateX(0)}body.spa-menu-open .spa-
 </header>
 <aside class="spa-sidebar" id="spaSidebar" aria-label="मुख्य नेविगेशन">
   <nav id="spaAccountMenu" class="spa-account-menu" aria-label="अकाउंट मेन्यू">
-    <small>अकाउंट विकल्प लोड हो रहे हैं...</small>
+    <a href="login.html"><span class="spa-menu-icon material-symbols-rounded">account_circle</span><span>Customer A/C Login</span></a>
+    <a href="admin.html" target="_blank" rel="noopener"><span class="spa-menu-icon material-symbols-rounded">admin_panel_settings</span><span>Admin Login</span></a>
   </nav>
-  <nav id="spaServiceMenu" class="spa-service-menu" aria-label="15 मुख्य सेवाएँ">
-    <small>सेवाएँ लोड हो रही हैं...</small>
+  <nav id="spaServiceMenu" class="spa-service-menu" aria-label="मुख्य सेवाएँ">
+    <a class="spa-service-link" href="index.html"><span class="spa-menu-icon material-symbols-rounded">dashboard</span><span>Dashboard</span></a>
+    <details class="spa-service-group"><summary><span class="spa-menu-icon material-symbols-rounded">badge</span><span>PAN Card</span></summary><div class="spa-subservice-list">
+      <a class="spa-subservice-link" href="apply-new-pan.html?v=20261209">New PAN Apply</a><a class="spa-subservice-link" href="apply.html?service=PAN%20Correction">PAN Correction</a><a class="spa-subservice-link" href="apply.html?service=Aadhaar%20to%20PAN%20Find">Aadhaar to PAN Find</a><a class="spa-subservice-link" href="apply.html?service=Mobile%20to%20PAN">Mobile to PAN</a><a class="spa-subservice-link" href="apply.html?service=PAN%20Details">PAN Details</a><a class="spa-subservice-link" href="apply.html?service=PAN%20PDF">PAN PDF</a>
+    </div></details>
+    <a class="spa-service-link" href="apply.html?service=Aadhaar%20Services"><span class="spa-menu-icon material-symbols-rounded">fingerprint</span><span>Aadhaar Services</span></a>
+    <details class="spa-service-group"><summary><span class="spa-menu-icon material-symbols-rounded">how_to_vote</span><span>Voter ID Services</span></summary><div class="spa-subservice-list"><a class="spa-subservice-link" href="apply.html?service=Voter%20PDF%20Download">Voter PDF Download</a><a class="spa-subservice-link" href="apply.html?service=Voter%20Link%20Mobile">Voter Link Mobile</a></div></details>
+    <details class="spa-service-group"><summary><span class="spa-menu-icon material-symbols-rounded">family_restroom</span><span>Samagra Services</span></summary><div class="spa-subservice-list"><a class="spa-subservice-link" href="apply.html?service=%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%B5%E0%A4%BE%E0%A4%B0%20%E0%A4%86%E0%A4%88%E0%A4%A1%E0%A5%80%20%E0%A4%B8%E0%A5%87%20%E0%A4%B5%E0%A4%BF%E0%A4%B5%E0%A4%B0%E0%A4%A3">परिवार आईडी से विवरण</a><a class="spa-subservice-link" href="apply.html?service=%E0%A4%86%E0%A4%88%E0%A4%A1%E0%A5%80%20%E0%A4%AE%E0%A4%BE%E0%A4%AF%E0%A4%95%E0%A5%87%20%E0%A4%B8%E0%A5%87%20%E0%A4%B8%E0%A4%B8%E0%A5%81%E0%A4%B0%E0%A4%BE%E0%A4%B2">आईडी मायके से ससुराल</a><a class="spa-subservice-link" href="apply.html?service=%E0%A4%86%E0%A4%88%E0%A4%A1%E0%A5%80%20%E0%A4%B0%E0%A4%BF%E0%A4%95%E0%A4%B5%E0%A4%B0">आईडी रिकवर</a></div></details>
+    <a class="spa-service-link" href="apply.html?service=Income%20Certificate"><span class="spa-menu-icon material-symbols-rounded">request_quote</span><span>Income Certificate</span></a>
+    <a class="spa-service-link" href="apply.html?service=Caste%20Certificate"><span class="spa-menu-icon material-symbols-rounded">verified_user</span><span>Caste Certificate</span></a>
+    <a class="spa-service-link" href="apply.html?service=Domicile%20Certificate"><span class="spa-menu-icon material-symbols-rounded">home_pin</span><span>Domicile Certificate</span></a>
+    <a class="spa-service-link" href="apply.html?service=Birth%20Certificate"><span class="spa-menu-icon material-symbols-rounded">child_care</span><span>Birth Certificate</span></a>
+    <a class="spa-service-link" href="apply.html?service=Marriage%20Registration"><span class="spa-menu-icon material-symbols-rounded">favorite</span><span>Marriage Registration</span></a>
+    <a class="spa-service-link" href="apply.html?service=Ration%20Card"><span class="spa-menu-icon material-symbols-rounded">inventory_2</span><span>Ration Card</span></a>
+    <a class="spa-service-link" href="apply.html?service=Farmer%20ID"><span class="spa-menu-icon material-symbols-rounded">agriculture</span><span>Farmer ID</span></a>
+    <a class="spa-service-link" href="apply.html?service=Ayushman%20Card"><span class="spa-menu-icon material-symbols-rounded">health_and_safety</span><span>Ayushman Card</span></a>
+    <a class="spa-service-link" href="photo-pdf.html"><span class="spa-menu-icon material-symbols-rounded">photo_library</span><span>Photo &amp; PDF Tools</span></a>
+    <a class="spa-service-link" href="identity-card-cutter.html"><span class="spa-menu-icon material-symbols-rounded">badge</span><span>Identity Card Cutter</span></a>
+    <a class="spa-service-link" href="photo-pdf.html?tool=pan"><span class="spa-menu-icon material-symbols-rounded">photo_camera</span><span>PAN Photo &amp; Signature</span></a>
+    <a class="spa-service-link" href="resume-maker.html"><span class="spa-menu-icon material-symbols-rounded">description</span><span>Resume Maker</span></a>
   </nav>
 </aside>
 <div class="spa-backdrop" id="spaBackdrop"></div>
@@ -348,7 +367,18 @@ WhatsApp पर बात करें ↗
  </section>
 </div>
 
-<script type="module" src="assets/app.js?v=modern-filled-icons-20261221"></script>
+<script>
+(()=>{try{
+ const saved=JSON.parse(localStorage.getItem("rahul-active-public-services-v1")||"null"),items=saved&&Array.isArray(saved.items)?saved.items:null;
+ if(!items)return;
+ const href=item=>{const n=String(item.name||"").trim();if(/^voter\\s*id$/i.test(n))return "apply.html?service=Voter%20ID";if(n==="PAN Card"&&item.status!=="Coming Soon")return "apply-new-pan.html?v=20261209";if(item.route)return item.route;if(item.applyEnabled)return "apply.html?service="+encodeURIComponent(n);return "https://wa.me/919752039020?text="+encodeURIComponent("नमस्ते, मुझे "+(item.name||"इस सेवा")+" के बारे में जानकारी चाहिए।");};
+ const make=item=>{const card=document.createElement("article");card.className="service-card";card.dataset.cat=item.category||"";const icon=document.createElement("span");icon.className="service-icon material-symbols-rounded";icon.textContent=item.icon||"apps";const title=document.createElement("h3");title.textContent=item.name||"सेवा";const desc=document.createElement("p");desc.textContent=item.name==="PAN Card"?"नया PAN आवेदन — मोबाइल से जानकारी भरें और दस्तावेज़ भेजें।":(item.description||"सेवा संबंधी सहायता");const link=document.createElement("a");link.href=href(item);link.textContent=item.status==="Coming Soon"?"जल्द उपलब्ध होगा":(item.route?"टूल खोलें →":(item.applyEnabled?"आवेदन करें →":"जानकारी लें →"));if(item.status==="Coming Soon"){link.href="#";link.classList.add("disabled");link.addEventListener("click",e=>e.preventDefault());}card.append(icon,title,desc,link);return card;};
+ const featured=items.filter(x=>Number(x.featuredOrder)>0).sort((a,b)=>Number(a.featuredOrder)-Number(b.featuredOrder)).slice(0,15),ids=new Set(featured.map(x=>x.id||x.name)),regular=items.filter(x=>!ids.has(x.id||x.name));
+ const grid=document.getElementById("serviceGrid");if(grid){grid.replaceChildren();if(!regular.length){const p=document.createElement("p");p.className="empty-services";p.textContent="अन्य सेवाएँ देखने के लिए सभी सेवाएँ पेज खोलें।";grid.append(p);}else regular.forEach(x=>grid.append(make(x)));}
+ const target=document.getElementById("featuredServiceGrid"),section=document.getElementById("featuredServicesSection");if(target&&section){target.replaceChildren();section.hidden=!featured.length;featured.forEach(x=>{const c=make(x);c.classList.add("featured-service-card");target.append(c);});}
+}catch(e){console.warn("Cached service preview unavailable:",e);}})();
+</script>
+<script type="module" src="assets/app.js?v=instant-menu-cache-20261221"></script>
 
 
 
