@@ -1,4 +1,4 @@
-import { loadActivePublicServices, loadWelcomePopupSettings } from "./service-catalogue.js?v=instant-cache-20261221";
+import { loadActivePublicServices, loadWelcomePopupSettings, DEFAULT_PUBLIC_SERVICES } from "./service-catalogue.js?v=instant-cache-20261221";
 import { createServiceIcon } from "./service-icons.js?v=modern-filled-icons-20261221";
 import { getApp, getApps } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
@@ -192,7 +192,11 @@ function saveCachedActiveServices(items){
  try{localStorage.setItem(ACTIVE_SERVICES_CACHE_KEY,JSON.stringify({savedAt:Date.now(),items}));}
  catch(error){console.warn("Active service cache unavailable:",error);}
 }
-const cachedActiveServices=readCachedActiveServices();
+function hasUsableServiceItems(items){
+ return Array.isArray(items)&&items.some(item=>item&&typeof item.name==="string"&&item.name.trim());
+}
+const cachedItems=readCachedActiveServices();
+const cachedActiveServices=hasUsableServiceItems(cachedItems)?cachedItems.filter(item=>item&&typeof item.name==="string"&&item.name.trim()):null;
 if(cachedActiveServices){
  renderDynamicServices(cachedActiveServices);
  setupPosters(cachedActiveServices);
@@ -206,9 +210,16 @@ const welcomeSettingsPromise=loadWelcomePopupSettings().catch(error=>{
  return null;
 });
 activeServicesPromise.then(items=>{
- renderDynamicServices(items);
- setupPosters(items);
- saveCachedActiveServices(items);
+ const usableItems=hasUsableServiceItems(items)?items.filter(item=>item&&typeof item.name==="string"&&item.name.trim()):[];
+ if(usableItems.length){
+  renderDynamicServices(usableItems);
+  setupPosters(usableItems);
+  saveCachedActiveServices(usableItems);
+ }else{
+  console.warn("Public service catalogue was empty; keeping the last usable services for the hero slider.");
+  renderDynamicServices([]);
+  setupPosters(cachedActiveServices||DEFAULT_PUBLIC_SERVICES);
+ }
  buildSpaServiceMenu();
 }).catch(error=>{
  console.error("Public service catalogue could not be loaded:",error);
@@ -219,6 +230,7 @@ activeServicesPromise.then(items=>{
   note.textContent="सेवाओं की सूची लोड नहीं हो सकी। कृपया पेज दोबारा खोलें।";
   grid.appendChild(note);
  }
+ if(!cachedActiveServices)setupPosters(DEFAULT_PUBLIC_SERVICES);
 });
 Promise.allSettled([activeServicesPromise,welcomeSettingsPromise]).then(([servicesResult,settingsResult])=>{
  const items=servicesResult.status==="fulfilled"?servicesResult.value:(cachedActiveServices||[]);
@@ -293,7 +305,11 @@ function setupPosters(items){
  const wmi=document.createElement("span");wmi.className="poster-art-icon";wmi.textContent="RC";
  const wmc=document.createElement("span");wmc.className="poster-art-caption";wmc.textContent="YOUR DIGITAL SERVICE PARTNER";
  wm.append(wmi,wmc);wc.append(wk,wh,wh2,wp,wa);welcome.append(wc,wm);
- const serviceSlides=items.filter(x=>x.status!=="Coming Soon").slice(0,7).map((item,i)=>{
+ const eligibleItems=items.filter(x=>x&&x.status!=="Coming Soon"&&typeof x.name==="string"&&x.name.trim());
+
+ const posterItems=eligibleItems.length?eligibleItems:DEFAULT_PUBLIC_SERVICES;
+
+ const serviceSlides=posterItems.slice(0,7).map((item,i)=>{
   const s=document.createElement("article");s.className="poster-slide poster-service poster-theme-"+(i%4);
   const c=document.createElement("div");c.className="poster-content";
   const top=document.createElement("div");top.className="poster-topline";
