@@ -195,6 +195,8 @@ function saveCachedActiveServices(items){
 function hasUsableServiceItems(items){
  return Array.isArray(items)&&items.some(item=>item&&typeof item.name==="string"&&item.name.trim());
 }
+const posterTrack=document.getElementById("posterTrack"),posterDots=document.getElementById("posterDots"),posterSlider=document.getElementById("posterSlider");
+let posterIndex=0,posterTimer=null,posterSlides=[];
 const cachedItems=readCachedActiveServices();
 const cachedActiveServices=hasUsableServiceItems(cachedItems)?cachedItems.filter(item=>item&&typeof item.name==="string"&&item.name.trim()):null;
 if(cachedActiveServices){
@@ -288,8 +290,6 @@ function setupWelcomePopup(items,settings){
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)close();});
 }
 
-const posterTrack=document.getElementById("posterTrack"),posterDots=document.getElementById("posterDots"),posterSlider=document.getElementById("posterSlider");
-let posterIndex=0,posterTimer=null,posterSlides=[];
 function showPoster(n){if(!posterSlides.length)return;posterIndex=(n+posterSlides.length)%posterSlides.length;posterTrack.style.transform="translateX(-"+posterIndex*100+"%)";posterDots.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===posterIndex));}
 function restartPosterTimer(){clearTimeout(posterTimer);posterTimer=null;if(posterSlides.length>1){const tick=()=>{showPoster(posterIndex+1);posterTimer=setTimeout(tick,5000);};posterTimer=setTimeout(tick,5000);}}
 function setupPosters(items){
