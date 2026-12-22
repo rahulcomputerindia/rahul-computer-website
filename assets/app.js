@@ -330,6 +330,6 @@ function setupPosters(items){
  posterSlides.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","पोस्टर "+(i+1));b.addEventListener("click",()=>{showPoster(i);restartPosterTimer();});posterDots.appendChild(b);});
  showPoster(0);restartPosterTimer();
 }
-posterSlider?.addEventListener("mouseenter",()=>clearInterval(posterTimer));posterSlider?.addEventListener("mouseleave",restartPosterTimer);
+posterSlider?.addEventListener("mouseleave",restartPosterTimer);
 let posterTouchX=0;posterSlider?.addEventListener("touchstart",e=>{posterTouchX=e.changedTouches[0].screenX;},{passive:true});
 posterSlider?.addEventListener("touchend",e=>{const dx=e.changedTouches[0].screenX-posterTouchX;if(Math.abs(dx)>45){showPoster(posterIndex+(dx<0?1:-1));restartPosterTimer();}},{passive:true});
