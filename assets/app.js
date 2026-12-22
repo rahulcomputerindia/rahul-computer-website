@@ -291,7 +291,7 @@ function setupWelcomePopup(items,settings){
 const posterTrack=document.getElementById("posterTrack"),posterDots=document.getElementById("posterDots"),posterSlider=document.getElementById("posterSlider");
 let posterIndex=0,posterTimer=null,posterSlides=[];
 function showPoster(n){if(!posterSlides.length)return;posterIndex=(n+posterSlides.length)%posterSlides.length;posterTrack.style.transform="translateX(-"+posterIndex*100+"%)";posterDots.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===posterIndex));}
-function restartPosterTimer(){clearInterval(posterTimer);if(posterSlides.length>1)posterTimer=setInterval(()=>showPoster(posterIndex+1),5000);}
+function restartPosterTimer(){clearTimeout(posterTimer);posterTimer=null;if(posterSlides.length>1){const tick=()=>{showPoster(posterIndex+1);posterTimer=setTimeout(tick,5000);};posterTimer=setTimeout(tick,5000);}}
 function setupPosters(items){
  if(!posterTrack||!posterDots)return;
  const welcome=document.createElement("article");welcome.className="poster-slide poster-welcome";
@@ -331,5 +331,7 @@ function setupPosters(items){
  showPoster(0);restartPosterTimer();
 }
 posterSlider?.addEventListener("mouseleave",restartPosterTimer);
+window.addEventListener("pageshow",()=>{if(posterSlides.length>1&&!posterTimer)restartPosterTimer();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&posterSlides.length>1&&!posterTimer)restartPosterTimer();});
 let posterTouchX=0;posterSlider?.addEventListener("touchstart",e=>{posterTouchX=e.changedTouches[0].screenX;},{passive:true});
 posterSlider?.addEventListener("touchend",e=>{const dx=e.changedTouches[0].screenX-posterTouchX;if(Math.abs(dx)>45){showPoster(posterIndex+(dx<0?1:-1));restartPosterTimer();}},{passive:true});
