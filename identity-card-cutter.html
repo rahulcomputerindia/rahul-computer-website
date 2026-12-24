@@ -61,7 +61,7 @@ async function setSide(side,url,label){
 async function process(file){
  say("फाइल पढ़ी जा रही है। सिस्टम कार्ड के दोनों हिस्से अपने-आप पहचान रहा है…");ready.front=ready.back=false;update();let pages=[];
  if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")){const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;if(pdf.numPages>=2)pages=[await pdfPage(pdf,1),await pdfPage(pdf,2)];else pages=[await pdfPage(pdf,1)]}
- else if(/^image\\/(jpeg|png|webp)$/.test(file.type))pages=[await fileImage(file)];else throw Error("कृपया PDF, JPG, PNG या WEBP फाइल चुनें।");
+ else if(/^image\/(jpeg|png|webp)$/.test(file.type))pages=[await fileImage(file)];else throw Error("कृपया PDF, JPG, PNG या WEBP फाइल चुनें।");
  let cards=[];
  if(pages.length>=2){
   const found=await Promise.all(pages.slice(0,2).map(detectCore));
