@@ -30,7 +30,7 @@ function image(url){return new Promise((res,rej)=>{const im=new Image();im.onloa
 async function fileImage(file){const u=URL.createObjectURL(file);try{const im=await image(u),c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);return c.toDataURL("image/jpeg",.96)}finally{URL.revokeObjectURL(u)}}
 async function pdfPage(pdf,n){const p=await pdf.getPage(n),v=p.getViewport({scale:2.2}),c=document.createElement("canvas");c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;const u=c.toDataURL("image/jpeg",.96);c.width=c.height=1;return u}
 function order(ps){const sum=ps.map(p=>p.x+p.y),dif=ps.map(p=>p.y-p.x);return [ps[sum.indexOf(Math.min(...sum))],ps[dif.indexOf(Math.min(...dif))],ps[sum.indexOf(Math.max(...sum))],ps[dif.indexOf(Math.max(...dif))]]}
-async function detect(url){
+async function detectCore(url){
  if(!await loadCv())return [];const im=await image(url),can=document.createElement("canvas");can.width=im.naturalWidth;can.height=im.naturalHeight;can.getContext("2d").drawImage(im,0,0);
  let src,g,b,e,cs,hi,rgb,hsv,colorMask;try{
  src=cv.imread(can);g=new cv.Mat();b=new cv.Mat();e=new cv.Mat();cs=new cv.MatVector();hi=new cv.Mat();cv.cvtColor(src,g,cv.COLOR_RGBA2GRAY);cv.GaussianBlur(g,b,new cv.Size(5,5),0);cv.Canny(b,e,25,105);const k=cv.Mat.ones(3,3,cv.CV_8U);cv.dilate(e,e,k);const th=new cv.Mat();cv.adaptiveThreshold(g,th,255,cv.ADAPTIVE_THRESH_GAUSSIAN_C,cv.THRESH_BINARY,31,7);cv.morphologyEx(th,th,cv.MORPH_CLOSE,k);k.delete();
@@ -39,6 +39,18 @@ async function detect(url){
  if(picked.length===2){const dx=Math.abs(picked[0].center.x-picked[1].center.x),dy=Math.abs(picked[0].center.y-picked[1].center.y);picked.sort((a,b)=>dx>=dy?a.center.x-b.center.x:a.center.y-b.center.y)}
  return picked.map(x=>{let p=order(x.ps);if(Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y)<Math.hypot(p[2].x-p[1].x,p[2].y-p[1].y))p=[p[1],p[2],p[3],p[0]];const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),w=Math.max(400,Math.round(Math.max(dist(p[0],p[1]),dist(p[2],p[3])))),h=Math.max(250,Math.round(Math.max(dist(p[1],p[2]),dist(p[3],p[0])))),sp=cv.matFromArray(4,1,cv.CV_32FC2,[p[0].x,p[0].y,p[1].x,p[1].y,p[2].x,p[2].y,p[3].x,p[3].y]),dp=cv.matFromArray(4,1,cv.CV_32FC2,[0,0,w-1,0,w-1,h-1,0,h-1]),m=cv.getPerspectiveTransform(sp,dp),out=new cv.Mat();cv.warpPerspective(src,out,m,new cv.Size(w,h),cv.INTER_CUBIC,cv.BORDER_REPLICATE);const c=document.createElement("canvas");cv.imshow(c,out);const result=c.toDataURL("image/jpeg",.96);sp.delete();dp.delete();m.delete();out.delete();return result})
  }catch(err){console.warn("Auto card detection failed",err);return []}finally{[src,g,b,e,cs,hi,rgb,hsv,colorMask].forEach(x=>{if(x)x.delete()})}
+}
+async function detect(url){
+ const im=await image(url),w=im.naturalWidth,h=im.naturalHeight;
+ if(w/h>1.35){
+  const c=document.createElement("canvas"),ctx=c.getContext("2d");c.width=w;c.height=h;ctx.drawImage(im,0,0);
+  const x0=Math.floor(w*.40),x1=Math.ceil(w*.60),strip=ctx.getImageData(x0,0,x1-x0,h).data;let bestX=Math.floor(w/2),bestScore=Infinity;
+  for(let x=x0;x<x1;x++){let score=0,ix=x-x0;for(let y=0;y<h;y+=2){const p=(y*(x1-x0)+ix)*4,r=strip[p],g=strip[p+1],b=strip[p+2];if(Math.min(r,g,b)<238)score++}if(score<bestScore){bestScore=score;bestX=x}}
+  const makeHalf=(left,right)=>{const out=document.createElement("canvas");out.width=right-left;out.height=h;out.getContext("2d").drawImage(im,left,0,right-left,h,0,0,right-left,h);return out.toDataURL("image/jpeg",.96)};
+  const left=await detectCore(makeHalf(0,bestX)),right=await detectCore(makeHalf(bestX,w));
+  if(left.length&&right.length)return [left[0],right[0]];
+ }
+ return detectCore(url);
 }
 async function setSide(side,url,label){
  if(cropper[side])cropper[side].destroy();ready[side]=false;update();const im=$(side+"Image");im.hidden=true;
