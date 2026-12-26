@@ -22,6 +22,6 @@ echo "No production deployment or production database access."
 echo "Press Ctrl+C to stop."
 echo
 
-exec npx --yes firebase-tools@latest emulators:start \
+exec npx --yes firebase-tools@14.22.0 emulators:start \
   --project demo-rahul-customer-id \
   --only auth,firestore,functions,hosting
