@@ -27,6 +27,11 @@ async function assignIdForUser(user) {
     throw new HttpsError("failed-precondition", "Customer account email is missing.");
   }
 
+  const deletedCustomer = await db.doc("deletedCustomers/" + user.uid).get();
+  if (deletedCustomer.exists) {
+    throw new HttpsError("permission-denied", "यह Customer Account हटाया जा चुका है।");
+  }
+
   const profileRef = db.doc("users/" + user.uid);
   const mappingQuery = db.collection("customerIdLookup").where("uid", "==", user.uid).limit(1);
 
