@@ -9,7 +9,7 @@ service cloud.firestore {
     }
 
     function isOwner() {
-      return isActiveCustomer() &&
+      return request.auth != null &&
         resource.data.ownerUid == request.auth.uid;
     }
 
@@ -18,24 +18,13 @@ service cloud.firestore {
     }
 
     function isTrackingOwner(id) {
-      return isActiveCustomer() &&
+      return request.auth != null &&
         exists(/databases/$(database)/documents/trackingOwners/$(id)) &&
         get(/databases/$(database)/documents/trackingOwners/$(id)).data.ownerUid == request.auth.uid;
     }
 
     function isDeletedCustomer(uid) {
       return exists(/databases/$(database)/documents/deletedCustomers/$(uid));
-    }
-
-    // Customer access is denied after deletion or Admin blocking.
-    function isActiveCustomer() {
-      return request.auth != null &&
-        !isDeletedCustomer(request.auth.uid) &&
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        (
-          !get(/databases/$(database)/documents/users/$(request.auth.uid)).data.keys().hasAny(['accountStatus']) ||
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountStatus != 'Blocked'
-        );
     }
 
     // A new customer profile is created by the signed-in owner.
@@ -115,7 +104,7 @@ service cloud.firestore {
     }
 
     match /applications/{applicationId} {
-      allow create: if isActiveCustomer() && validApplication();
+      allow create: if request.auth != null && validApplication();
       allow get, list: if isAdmin() || isOwner();
 
       allow update: if isAdmin() &&
@@ -161,7 +150,7 @@ service cloud.firestore {
         (isAdmin() || isTrackingOwner(trackingId));
       allow list: if false;
 
-      allow create: if isActiveCustomer() &&
+      allow create: if request.auth != null &&
         validTrackingId(trackingId) &&
         request.resource.data.keys().hasAll(['trackingId', 'status', 'service', 'createdAt']) &&
         request.resource.data.keys().hasOnly(['trackingId', 'status', 'service', 'createdAt']) &&
@@ -185,7 +174,7 @@ service cloud.firestore {
     }
 
     match /trackingOwners/{trackingId} {
-      allow create: if isActiveCustomer() &&
+      allow create: if request.auth != null &&
         validTrackingId(trackingId) &&
         !exists(/databases/$(database)/documents/trackingOwners/$(trackingId)) &&
         !exists(/databases/$(database)/documents/tracking/$(trackingId)) &&
@@ -197,7 +186,7 @@ service cloud.firestore {
         getAfter(/databases/$(database)/documents/tracking/$(trackingId)).data.status == 'Pending';
 
       allow get: if isAdmin() ||
-        (isActiveCustomer() && resource.data.ownerUid == request.auth.uid);
+        (request.auth != null && resource.data.ownerUid == request.auth.uid);
       allow list: if false;
       allow update, delete: if isAdmin();
     }
@@ -221,7 +210,7 @@ service cloud.firestore {
       allow get: if isAdmin() || isTrackingOwner(trackingId);
       allow list: if isAdmin();
 
-      allow create: if isActiveCustomer() &&
+      allow create: if request.auth != null &&
         validTrackingId(trackingId) &&
         exists(/databases/$(database)/documents/tracking/$(trackingId)) &&
         isTrackingOwner(trackingId) &&
@@ -242,7 +231,7 @@ service cloud.firestore {
 
       allow update: if
         (
-          isActiveCustomer() &&
+          request.auth != null &&
           isTrackingOwner(trackingId) &&
           resource.data.paymentStatus == 'Rejected' &&
           exists(/databases/$(database)/documents/paymentInfo/$(trackingId)) &&
@@ -273,7 +262,7 @@ service cloud.firestore {
     }
 
     match /farmerApplications/{trackingId} {
-      allow create: if isActiveCustomer() &&
+      allow create: if request.auth != null &&
         validTrackingId(trackingId) &&
         request.resource.data.keys().hasAll([
           'customerName', 'mobile', 'village', 'district', 'tehsil',
@@ -308,11 +297,11 @@ service cloud.firestore {
     }
 
     match /farmerTracking/{trackingId} {
-      allow get: if isAdmin() || (isActiveCustomer() && validTrackingId(trackingId) &&
+      allow get: if isAdmin() || (request.auth != null && validTrackingId(trackingId) &&
         resource.data.ownerUid == request.auth.uid);
       allow list: if false;
 
-      allow create: if isActiveCustomer() &&
+      allow create: if request.auth != null &&
         validTrackingId(trackingId) &&
         request.resource.data.keys().hasAll([
           'trackingId', 'status', 'paymentStatus', 'amount', 'serviceType', 'ownerUid', 'createdAt'
@@ -338,7 +327,7 @@ service cloud.firestore {
         )
         ||
         (
-          isActiveCustomer() &&
+          request.auth != null &&
           request.auth.uid == resource.data.ownerUid &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentStatus']) &&
           request.resource.data.paymentStatus == 'Submitted' &&
@@ -349,7 +338,7 @@ service cloud.firestore {
     }
 
     match /farmerPaymentSubmissions/{trackingId} {
-      allow create: if isActiveCustomer() &&
+      allow create: if request.auth != null &&
         validTrackingId(trackingId) &&
         exists(/databases/$(database)/documents/farmerTracking/$(trackingId)) &&
         get(/databases/$(database)/documents/farmerTracking/$(trackingId)).data.ownerUid == request.auth.uid &&
@@ -375,7 +364,7 @@ service cloud.firestore {
 
       allow update: if
         (
-          isActiveCustomer() &&
+          request.auth != null &&
           resource.data.ownerUid == request.auth.uid &&
           resource.data.paymentStatus == 'Rejected' &&
           get(/databases/$(database)/documents/farmerTracking/$(trackingId)).data.paymentStatus == 'Rejected' &&
@@ -405,7 +394,7 @@ service cloud.firestore {
 
     match /paymentHistory/{historyId} {
       allow get, list: if isAdmin() ||
-        (isActiveCustomer() && resource.data.ownerUid == request.auth.uid);
+        (request.auth != null && resource.data.ownerUid == request.auth.uid);
       allow create: if isAdmin();
       allow update, delete: if false;
     }
@@ -428,7 +417,7 @@ service cloud.firestore {
       allow get: if request.auth != null && (isAdmin() || isTrackingOwner(trackingId));
       allow list: if isAdmin();
 
-      allow create: if isActiveCustomer() &&
+      allow create: if request.auth != null &&
         validTrackingId(trackingId) &&
         isTrackingOwner(trackingId) &&
         exists(/databases/$(database)/documents/paymentInfo/$(trackingId)) &&
@@ -456,12 +445,9 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow get: if isAdmin() ||
-        (request.auth != null && request.auth.uid == uid &&
-         !isDeletedCustomer(uid) &&
-         (
-           !resource.data.keys().hasAny(['accountStatus']) ||
-           resource.data.accountStatus != 'Blocked'
-         ));
+        (request.auth != null &&
+         request.auth.uid == uid &&
+         !isDeletedCustomer(uid));
       allow list: if isAdmin();
 
       allow create: if request.auth != null &&
@@ -489,17 +475,33 @@ service cloud.firestore {
     match /deletedCustomers/{uid} {
       allow get, list: if isAdmin();
 
-      // Admin UI writes uid as well as customerId and deletion metadata.
       allow create, update: if isAdmin() &&
         request.resource.data.keys().hasAll([
-          'customerId', 'uid', 'deletedAt', 'deletedBy'
+          'customerId', 'deletedAt', 'deletedBy'
         ]) &&
         request.resource.data.keys().hasOnly([
-          'customerId', 'uid', 'deletedAt', 'deletedBy'
+          'customerId', 'deletedAt', 'deletedBy'
         ]) &&
         request.resource.data.customerId is string &&
-        request.resource.data.customerId.size() <= 40 &&
-        request.resource.data.uid == uid &&
+        request.resource.data.customerId.matches('^RC[0-9]{6,}
+      allow delete: if false;
+    }
+
+    // These collections are server-managed through Firebase Admin SDK only.
+    match /customerIdLookup/{customerId} {
+      allow read, write: if false;
+    }
+
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+    match /customerLoginAttempts/{attemptId} {
+      allow read, write: if false;
+    }
+  }
+}
+) &&
         request.resource.data.deletedBy == request.auth.uid &&
         request.resource.data.deletedAt == request.time;
       allow delete: if false;
