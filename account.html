@@ -250,8 +250,9 @@ const auth=getAuth(app);
 await setPersistence(auth,browserLocalPersistence);
 const db=getFirestore(app);
 const functions=getFunctions(app,"asia-south1");
-const PREVIEW_MODE=["localhost","127.0.0.1"].includes(location.hostname);
-if(PREVIEW_MODE){
+const PREVIEW_MODE=location.hostname!=="rahul-computer-s.web.app";
+const LOCAL_EMULATOR_MODE=["localhost","127.0.0.1"].includes(location.hostname);
+if(LOCAL_EMULATOR_MODE){
  connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});
  connectFirestoreEmulator(db,"127.0.0.1",8080);
  connectFunctionsEmulator(functions,"127.0.0.1",5001);
@@ -771,6 +772,26 @@ async function logoutCustomer(){
  }
 }
 $("logoutMenu").addEventListener("click",logoutCustomer);
+
+if(PREVIEW_MODE&&!LOCAL_EMULATOR_MODE){
+ $("profileName").textContent="Demo Customer";
+ $("profileUid").textContent="RC100001";
+ $("profileMobile").textContent="9000000001";
+ $("profileEmail").textContent="demo@example.com";
+ $("profileCreated").textContent="26 Dec 2026";
+ $("applicationsList").textContent="Demo Preview: कोई वास्तविक आवेदन डेटा लोड नहीं किया गया है।";
+ $("paymentsList").textContent="Demo Preview: वास्तविक भुगतान बंद है।";
+ $("paymentHistoryList").textContent="Demo Preview: कोई वास्तविक Payment History नहीं पढ़ी गई।";
+ $("totalCount").textContent="0";
+ $("pendingCount").textContent="0";
+ $("processingCount").textContent="0";
+ $("completedCount").textContent="0";
+ const notice=document.createElement("div");
+ notice.textContent="SAFE PREVIEW — Demo Customer: RC100001. Login, Firestore और भुगतान का Production डेटा उपयोग नहीं हो रहा है।";
+ notice.style.cssText="margin:14px auto;padding:12px;max-width:1100px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;color:#1e40af;font-weight:700;text-align:center";
+ document.querySelector("main")?.prepend(notice);
+ return;
+}
 
 onAuthStateChanged(auth,async user=>{
  if(!user){
