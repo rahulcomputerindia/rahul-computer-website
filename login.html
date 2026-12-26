@@ -214,8 +214,9 @@ const app=getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 const functions=getFunctions(app,"asia-south1");
-const PREVIEW_MODE=["localhost","127.0.0.1"].includes(location.hostname);
-if(PREVIEW_MODE){
+const PREVIEW_MODE=location.hostname!=="rahul-computer-s.web.app";
+const LOCAL_EMULATOR_MODE=["localhost","127.0.0.1"].includes(location.hostname);
+if(LOCAL_EMULATOR_MODE){
  connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});
  connectFirestoreEmulator(db,"127.0.0.1",8080);
  connectFunctionsEmulator(functions,"127.0.0.1",5001);
@@ -279,6 +280,12 @@ function clearMessage(){
  message.replaceChildren();
  message.style.display="none";
  message.className="";
+}
+
+if(PREVIEW_MODE&&!LOCAL_EMULATOR_MODE){
+ loginButton.disabled=true;
+ registerButton.disabled=true;
+ showMessage("यह सुरक्षित दृश्य Preview है। Login और Registration यहाँ बंद हैं; Production अकाउंट या डेटा से कोई संपर्क नहीं होगा।","success");
 }
 
 
