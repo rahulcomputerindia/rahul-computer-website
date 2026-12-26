@@ -49,7 +49,7 @@ function createCustomerIdAllocator({ db, FieldValue, HttpsError }) {
   };
 }
 function customerNumber(value) {
-  const match=/^RC(\\d{6,})$/.exec(value || "");
+  const match=/^RC(\d{6,})$/.exec(value || "");
   if(!match)return 0;
   const number=Number(match[1]);
   return Number.isSafeInteger(number)&&number>=100000?number:0;
