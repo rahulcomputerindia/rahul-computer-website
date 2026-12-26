@@ -457,7 +457,11 @@ service cloud.firestore {
     match /users/{uid} {
       allow get: if isAdmin() ||
         (request.auth != null && request.auth.uid == uid &&
-         !isDeletedCustomer(uid) && resource.data.accountStatus != 'Blocked');
+         !isDeletedCustomer(uid) &&
+         (
+           !resource.data.keys().hasAny(['accountStatus']) ||
+           resource.data.accountStatus != 'Blocked'
+         ));
       allow list: if isAdmin();
 
       allow create: if request.auth != null &&
