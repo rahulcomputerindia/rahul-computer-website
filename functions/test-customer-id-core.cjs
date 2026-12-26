@@ -23,6 +23,8 @@ async function main(){
   const allocated=await Promise.all(ids.map(uid=>assign(user(uid))));
   assert.equal(new Set(allocated).size,12);
   assert.deepEqual(allocated.map(x=>+x.slice(2)).sort((a,b)=>a-b),Array.from({length:12},(_,i)=>100012+i));
+  await db.recursiveDelete(db.collection("customerIdLookup"));
+  await db.recursiveDelete(db.collection("systemCounters"));
   await db.doc("systemCounters/customerId").set({lastNumber:999999});await profile("boundary");
   assert.equal(await assign(user("boundary")),"RC1000000");
   await profile("duplicate");await db.doc("customerIdLookup/RC1000001").set({uid:"duplicate"});await db.doc("customerIdLookup/RC1000002").set({uid:"duplicate"});
