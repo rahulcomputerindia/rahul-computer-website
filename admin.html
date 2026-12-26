@@ -604,9 +604,9 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
 <details id="customerManagementSection" class="admin-accordion sidebar-managed section-customers">
 <summary><span class="accordion-icon"><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">manage_accounts</span></span><span class="accordion-title">Customer Management<small>ग्राहक अकाउंट, विवरण और सुरक्षा प्रबंधित करें</small></span></summary>
 <div class="admin-accordion-body"><div class="admin-box">
- <div class="toolbar" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0"><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">manage_accounts</span> Customer Management</h2><p class="muted">Firebase Customer Profiles की सूची। पुराने आवेदन और भुगतान रिकॉर्ड सुरक्षित रहेंगे।</p></div><button class="btn outline" id="refreshCustomerAccounts" type="button"><span class="material-symbols-rounded filled-ui-icon">refresh</span> Refresh Customers</button></div>
+ <div class="toolbar" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0"><span class="material-symbols-rounded filled-ui-icon" aria-hidden="true">manage_accounts</span> Customer Management</h2><p class="muted">Firebase Customer Profiles की सूची। पुराने आवेदन और भुगतान रिकॉर्ड सुरक्षित रहेंगे।</p></div><div class="toolbar"><button class="btn" id="migrateCustomerIds" type="button">पुराने ग्राहकों को RC ID दें</button><button class="btn outline" id="refreshCustomerAccounts" type="button"><span class="material-symbols-rounded filled-ui-icon">refresh</span> Refresh Customers</button></div></div>
  <p id="customerAccountMessage" class="help" aria-live="polite">ग्राहक अकाउंट लोड हो रहे हैं...</p>
- <div class="admin-table-wrap"><table class="admin-table" style="min-width:1050px"><thead><tr><th>Customer UID</th><th>नाम</th><th>मोबाइल</th><th>Email</th><th>स्थिति</th><th>कार्य</th></tr></thead><tbody id="customerAccountRows"><tr><td colspan="6">लोड हो रहा है...</td></tr></tbody></table></div>
+ <div class="admin-table-wrap"><table class="admin-table" style="min-width:1050px"><thead><tr><th>Customer ID</th><th>नाम</th><th>मोबाइल</th><th>Email</th><th>स्थिति</th><th>कार्य</th></tr></thead><tbody id="customerAccountRows"><tr><td colspan="6">लोड हो रहा है...</td></tr></tbody></table></div>
  <p class="muted" style="margin-top:12px">Delete करने पर केवल Customer Profile हटेगा। पुराने Applications, Tracking IDs और Payment History सुरक्षित रहेंगे।</p>
 </div></div></details>
 <details id="applicationsSection" class="admin-accordion sidebar-managed section-applications">
@@ -689,7 +689,7 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
  </div>
 </div></div></div></details>
 
-<div id="customerEditModal" class="details-modal hide" role="dialog" aria-modal="true" aria-labelledby="customerEditTitle"><div class="details-content" style="max-width:520px"><div class="details-header"><h2 id="customerEditTitle">ग्राहक विवरण बदलें</h2><button type="button" class="details-close" id="closeCustomerEdit">✕ बंद करें</button></div><form id="customerEditForm" class="admin-form" style="display:grid;gap:10px"><label>Customer UID<input id="editCustomerId" type="text" readonly></label><label>पूरा नाम<input id="editCustomerName" type="text" required maxlength="70"></label><label>मोबाइल नंबर<input id="editCustomerMobile" type="tel" required maxlength="10" inputmode="numeric"></label><label>Email Address<input id="editCustomerEmail" type="email" required maxlength="120"></label><button class="btn" id="saveCustomerEdit" type="submit">बदलाव सेव करें</button></form></div></div>
+<div id="customerEditModal" class="details-modal hide" role="dialog" aria-modal="true" aria-labelledby="customerEditTitle"><div class="details-content" style="max-width:520px"><div class="details-header"><h2 id="customerEditTitle">ग्राहक विवरण बदलें</h2><button type="button" class="details-close" id="closeCustomerEdit">✕ बंद करें</button></div><form id="customerEditForm" class="admin-form" style="display:grid;gap:10px"><label>Customer ID<input id="editCustomerId" type="text" readonly></label><label>पूरा नाम<input id="editCustomerName" type="text" required maxlength="70"></label><label>मोबाइल नंबर<input id="editCustomerMobile" type="tel" required maxlength="10" inputmode="numeric"></label><label>Email Address<input id="editCustomerEmail" type="email" required maxlength="120"></label><button class="btn" id="saveCustomerEdit" type="submit">बदलाव सेव करें</button></form></div></div>
 <!-- DASHBOARD STATISTICS LIST MODAL -->
 <div id="statListModal" class="details-modal hide" role="dialog" aria-modal="true" aria-labelledby="statListTitle">
  <div class="stat-list-content">
@@ -744,7 +744,8 @@ header .brand-logo-image{display:block!important;width:44px!important;height:44p
 
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
-import { initCustomerManagement } from './assets/customer-account-management.js?v=customer-management-live-1';
+import { initCustomerManagement } from './assets/customer-account-management.js?v=customer-id-complete-1';
+import { getFunctions } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js';
 import { DEFAULT_PUBLIC_SERVICES, APPLICATION_SERVICE_NAMES } from './assets/service-catalogue.js?v=public-catalogue-15-20261220';
 
 import {
@@ -767,6 +768,7 @@ const firebaseConfig={
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
+const functions=getFunctions(app,'asia-south1');
 
 const ADMIN_UID='Fe7XhLLbCGdJ0d9KtqSkqiCNTQG3';
 const $=id=>document.getElementById(id);
@@ -1953,7 +1955,7 @@ async function loadAll(){
   renderStats();
   renderCustomers();
   renderApplications();
-  await initCustomerManagement(db,auth,ADMIN_UID);
+  await initCustomerManagement(db,auth,ADMIN_UID,functions);
  }catch(err){
   $('summary').textContent='डेटा लोड नहीं हुआ: '+err.message;
   $('rows').innerHTML='<tr><td colspan="10" class="empty-row">डेटा लोड करने में समस्या: '+err.message+'</td></tr>';

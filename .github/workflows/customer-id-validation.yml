@@ -1,0 +1,29 @@
+name: Validate Customer ID System
+
+on:
+  push:
+    branches:
+      - customer-id-complete-from-main
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Functions dependencies
+        run: npm --prefix functions install
+      - name: Check Cloud Functions syntax
+        run: |
+          node --check functions/index.js
+          node --check functions/customer-id-core.js
+      - name: Validate Firestore Rules with Emulator
+        run: |
+          npm install --global firebase-tools
+          firebase emulators:exec --project demo-rahul-customer-id --only firestore "echo FIRESTORE_RULES_VALID"

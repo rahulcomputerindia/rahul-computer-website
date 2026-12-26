@@ -234,6 +234,7 @@ import {
  getFirestore,collection,query,where,getDocs,doc,getDoc,
  setDoc,updateDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js";
 
 const firebaseConfig={
  apiKey:"AIzaSyCkpdMXGe1jIsTglSHGinBvZOOtEFmjoKI",
@@ -248,6 +249,7 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 await setPersistence(auth,browserLocalPersistence);
 const db=getFirestore(app);
+const assignCustomerId=httpsCallable(getFunctions(app,'asia-south1'),'assignCustomerId');
 const $=id=>document.getElementById(id);
 
 const UPI_ID="7489098704-2@ybl";
@@ -766,10 +768,19 @@ onAuthStateChanged(auth,async user=>{
 
  currentUser=user;
  const profileSnap=await getDoc(doc(db,"users",user.uid));
- const customerProfile=profileSnap.exists()?profileSnap.data():{};
+ let customerProfile=profileSnap.exists()?profileSnap.data():{};
+ if(!customerProfile.customerId){
+  try{
+   await assignCustomerId({});
+   const refreshed=await getDoc(doc(db,"users",user.uid));
+   customerProfile=refreshed.exists()?refreshed.data():customerProfile;
+  }catch(error){
+   console.warn("Customer ID allocation pending:",error);
+  }
+ }
  const name=user.displayName||customerProfile.name||customerProfile.customerName||"";
  $("profileName").textContent=name||"—";
- $("profileUid").textContent=user.uid||"—";
+ $("profileUid").textContent=customerProfile.customerId||"ID आवंटित हो रही है";
  $("profileMobile").textContent=customerProfile.mobile||"—";
  $("profileEmail").textContent=user.email||"उपलब्ध नहीं";
  $("profileCreated").textContent=user.metadata.creationTime?new Date(user.metadata.creationTime).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"—";

@@ -7,7 +7,8 @@
       "**/.*",
       "**/node_modules/**",
       "README-HI.txt",
-      "scripts/**"
+      "scripts/**",
+      "functions/**"
     ],
     "rewrites": [
       {
@@ -19,5 +20,21 @@
       "bash scripts/prepare-site-version.sh"
     ],
     "postdeploy": "bash scripts/restore-site-version.sh"
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*",
+        "*.local"
+      ]
+    }
+  ],
+  "firestore": {
+    "rules": "firestore.rules"
   }
 }
