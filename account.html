@@ -234,6 +234,7 @@ import {
  getFirestore,collection,query,where,getDocs,doc,getDoc,
  setDoc,updateDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js";
 
 const firebaseConfig={
  apiKey:"AIzaSyCkpdMXGe1jIsTglSHGinBvZOOtEFmjoKI",
@@ -767,7 +768,16 @@ onAuthStateChanged(auth,async user=>{
 
  currentUser=user;
  const profileSnap=await getDoc(doc(db,"users",user.uid));
- const customerProfile=profileSnap.exists()?profileSnap.data():{};
+ let customerProfile=profileSnap.exists()?profileSnap.data():{};
+ if(!customerProfile.customerId){
+  try{
+   await assignCustomerId({});
+   const refreshed=await getDoc(doc(db,"users",user.uid));
+   customerProfile=refreshed.exists()?refreshed.data():customerProfile;
+  }catch(error){
+   console.warn("Customer ID allocation pending:",error);
+  }
+ }
  const name=user.displayName||customerProfile.name||customerProfile.customerName||"";
  $("profileName").textContent=name||"—";
  $("profileUid").textContent=customerProfile.customerId||"ID आवंटित हो रही है";
