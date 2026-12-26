@@ -251,6 +251,7 @@ await setPersistence(auth,browserLocalPersistence);
 const db=getFirestore(app);
 const functions=getFunctions(app,"asia-south1");
 const assignCustomerIdCall=httpsCallable(functions,"assignCustomerId");
+const validateCustomerAccessCall=httpsCallable(functions,"validateCustomerAccess");
 const $=id=>document.getElementById(id);
 
 const UPI_ID="7489098704-2@ybl";
@@ -768,6 +769,14 @@ onAuthStateChanged(auth,async user=>{
  }
 
  currentUser=user;
+ try{
+  await validateCustomerAccessCall({});
+ }catch(accessError){
+  console.error("Customer access validation:",accessError);
+  await signOut(auth);
+  location.replace("login.html");
+  return;
+ }
  let profileSnap=await getDoc(doc(db,"users",user.uid));
  let customerProfile=profileSnap.exists()?profileSnap.data():{};
  if(!customerProfile.customerId){
