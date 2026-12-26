@@ -181,8 +181,12 @@ exports.customerLogin = onCall({ timeoutSeconds: 30 }, async request => {
 
   let identityResult;
   try {
+    const authEmulatorHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+    const identityToolkitUrl = authEmulatorHost
+      ? "http://" + authEmulatorHost + "/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + WEB_API_KEY
+      : "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + WEB_API_KEY;
     const response = await fetch(
-      "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + WEB_API_KEY,
+      identityToolkitUrl,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
