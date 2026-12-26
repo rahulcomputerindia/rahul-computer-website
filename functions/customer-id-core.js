@@ -22,15 +22,24 @@ function createCustomerIdAllocator({ db, FieldValue, HttpsError }) {
           throw new HttpsError("data-loss", "Customer ID mapping conflict detected.");
         }
         if (!mapping.exists) transaction.create(mappingRef, { uid:user.uid, createdAt:FieldValue.serverTimestamp() });
+        const existingNumber=Number(existingId.slice(2));
+        if (Number.isSafeInteger(existingNumber) && (!counter.exists || Number(counter.data().lastNumber||0)<existingNumber)) {
+          transaction.set(counterRef,{lastNumber:existingNumber,updatedAt:FieldValue.serverTimestamp()},{merge:true});
+        }
         return existingId;
       }
       const last = counter.exists ? Number(counter.data().lastNumber) : 100000;
-      const next = Math.max(100000, Number.isSafeInteger(last) ? last : 100000) + 1;
+      let next = Math.max(100000, Number.isSafeInteger(last) ? last : 100000) + 1;
       if (!Number.isSafeInteger(next)) throw new HttpsError("resource-exhausted", "Customer ID sequence exhausted.");
-      const customerId = "RC" + String(next).padStart(6, "0");
-      const mappingRef = db.doc("customerIdLookup/" + customerId);
-      const mapping = await transaction.get(mappingRef);
-      if (mapping.exists) throw new HttpsError("aborted", "Customer ID collision; retry.");
+      let customerId, mappingRef, mapping;
+      for (let attempt=0; attempt<20; attempt++,next++) {
+        if (!Number.isSafeInteger(next)) throw new HttpsError("resource-exhausted", "Customer ID sequence exhausted.");
+        customerId = "RC" + String(next).padStart(6, "0");
+        mappingRef = db.doc("customerIdLookup/" + customerId);
+        mapping = await transaction.get(mappingRef);
+        if (!mapping.exists) break;
+      }
+      if (!mapping || mapping.exists) throw new HttpsError("aborted", "Customer ID collision; retry.");
       transaction.create(mappingRef, { uid:user.uid, createdAt:FieldValue.serverTimestamp() });
       transaction.set(counterRef, { lastNumber:next, updatedAt:FieldValue.serverTimestamp() }, { merge:true });
       transaction.set(profileRef, {
