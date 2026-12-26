@@ -503,23 +503,3 @@ service cloud.firestore {
     }
   }
 }
-) &&
-        request.resource.data.deletedBy == request.auth.uid &&
-        request.resource.data.deletedAt == request.time;
-      allow delete: if false;
-    }
-
-    // These collections are server-managed through Firebase Admin SDK only.
-    match /customerIdLookup/{customerId} {
-      allow read, write: if false;
-    }
-
-    match /systemCounters/{counterId} {
-      allow read, write: if false;
-    }
-
-    match /customerLoginAttempts/{attemptId} {
-      allow read, write: if false;
-    }
-  }
-}
