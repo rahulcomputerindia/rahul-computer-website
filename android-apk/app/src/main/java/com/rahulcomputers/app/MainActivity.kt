@@ -24,9 +24,7 @@ class MainActivity : AppCompatActivity() {
     private var uploadCallback: ValueCallback<Array<Uri>>? = null
     private val filePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val data = result.data
-        val uris = if (result.resultCode == RESULT_OK) {
-            WebChromeClient.FileChooserParams.parseResult(result.resultCode, data)
-        } else null
+        val uris = if (result.resultCode == RESULT_OK) WebChromeClient.FileChooserParams.parseResult(result.resultCode, data) else null
         uploadCallback?.onReceiveValue(uris)
         uploadCallback = null
     }
@@ -58,29 +56,21 @@ class MainActivity : AppCompatActivity() {
             override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                 uploadCallback?.onReceiveValue(null)
                 uploadCallback = callback
-                return try {
-                    filePicker.launch(params.createIntent())
-                    true
-                } catch (_: Exception) {
-                    uploadCallback = null
-                    false
-                }
+                return try { filePicker.launch(params.createIntent()); true }
+                catch (_: Exception) { uploadCallback = null; false }
             }
         }
         web.setDownloadListener(DownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
             try {
-                val request = DownloadManager.Request(Uri.parse(url))
-                    .setMimeType(mimeType)
+                val request = DownloadManager.Request(Uri.parse(url)).setMimeType(mimeType)
                     .addRequestHeader("Cookie", CookieManager.getInstance().getCookie(url) ?: "")
-                    .addRequestHeader("User-Agent", userAgent)
-                    .setTitle("RAHUL COMPUTER’S download")
-                    .setDescription("Downloading file")
-                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .addRequestHeader("User-Agent", userAgent).setTitle("RAHUL COMPUTER’S download")
+                    .setDescription("Downloading file").setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                     .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, URLUtil.guessFileName(url, contentDisposition, mimeType))
                 (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
             } catch (_: Exception) { }
         })
-        if (savedInstanceState == null) web.loadUrl("https://rahul-computer-s.web.app/") else web.restoreState(savedInstanceState)
+        if (savedInstanceState == null) web.loadUrl("file:///android_asset/app-home.html") else web.restoreState(savedInstanceState)
     }
 
     private fun handleUrl(uri: Uri): Boolean {
@@ -88,15 +78,12 @@ class MainActivity : AppCompatActivity() {
         if (scheme == "http" || scheme == "https") return false
         return try {
             val intent = if (scheme == "intent") Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME) else Intent(Intent.ACTION_VIEW, uri)
-            startActivity(intent)
-            true
+            startActivity(intent); true
         } catch (_: ActivityNotFoundException) { true }
         catch (_: Exception) { true }
     }
 
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
-    override fun onBackPressed() {
-        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
-    }
+    override fun onBackPressed() { if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed() }
     override fun onDestroy() { if (::web.isInitialized) web.destroy(); super.onDestroy() }
 }
