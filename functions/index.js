@@ -69,13 +69,17 @@ async function assignIdForUser(user) {
       return existingId;
     }
 
-    const nextNumber = Math.max(100000, lastNumber) + 1;
-    const customerId = "RC" + String(nextNumber).padStart(6, "0");
-    const mapRef = db.doc("customerIdLookup/" + customerId);
-    const mapSnap = await transaction.get(mapRef);
-    if (mapSnap.exists) {
-      throw new HttpsError("already-exists", "Customer ID already exists; retry the request.");
-    }
+    // Recover safely if the counter is stale or older mappings already exist.
+    let nextNumber = Math.max(100000, lastNumber) + 1;
+    let customerId;
+    let mapRef;
+    let mapSnap;
+    do {
+      customerId = "RC" + String(nextNumber).padStart(6, "0");
+      mapRef = db.doc("customerIdLookup/" + customerId);
+      mapSnap = await transaction.get(mapRef);
+      if (mapSnap.exists) nextNumber++;
+    } while (mapSnap.exists);
 
     transaction.set(COUNTER_REF, {
       lastNumber: nextNumber,
