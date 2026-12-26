@@ -216,6 +216,7 @@ const db=getFirestore(app);
 const functions=getFunctions(app,"asia-south1");
 const assignCustomerIdCall=httpsCallable(functions,"assignCustomerId");
 const customerLoginCall=httpsCallable(functions,"customerLogin");
+const validateCustomerAccessCall=httpsCallable(functions,"validateCustomerAccess");
 const persistenceReady=setPersistence(auth,browserLocalPersistence);
 
 
@@ -340,16 +341,21 @@ registerTab.addEventListener("click",showRegister);
 
 let redirecting=false;
 let registrationInProgress=false;
+let loginInProgress=false;
 
-onAuthStateChanged(auth,user=>{
+onAuthStateChanged(auth,async user=>{
 
- if(user && !redirecting && !registrationInProgress){
-
+ if(user && !redirecting && !registrationInProgress && !loginInProgress){
   redirecting=true;
-
-  // पहले से Login ग्राहक सीधे अपने माँगे गए पेज पर जाएगा।
-  location.replace(nextPage);
-
+  try{
+   await validateCustomerAccessCall({});
+   location.replace(nextPage);
+  }catch(error){
+   console.error("Existing session access check failed:",error);
+   await signOut(auth).catch(()=>{});
+   redirecting=false;
+   showMessage("यह Customer Account Blocked या हटाया गया है। कृपया Admin से संपर्क करें।","error");
+  }
  }
 
 },error=>{
@@ -477,6 +483,7 @@ loginForm.addEventListener("submit",async event=>{
 
  loginButton.disabled=true;
  loginButton.textContent="Login हो रहा है...";
+ loginInProgress=true;
 
  try{
 
@@ -494,13 +501,22 @@ loginForm.addEventListener("submit",async event=>{
    throw new Error("Firebase ने User जानकारी नहीं दी।");
   }
 
+  // Email login and RC ID login both pass the same server-side account check.
+  await validateCustomerAccessCall({});
+  redirecting=true;
   location.replace(nextPage);
 
  }catch(error){
 
   console.error("Login error:",error);
+  if(auth.currentUser){
+   await signOut(auth).catch(signOutError=>console.error("Sign-out after denied login:",signOutError));
+  }
 
   let errorText="Login नहीं हो पाया।";
+  if(error.code==="functions/permission-denied"){
+   errorText="यह Customer Account Blocked या हटाया गया है। कृपया Admin से संपर्क करें।";
+  }
 
   if(error.code==="auth/invalid-credential" ||
      error.code==="auth/wrong-password" ||
@@ -532,6 +548,7 @@ loginForm.addEventListener("submit",async event=>{
 
  }finally{
 
+  loginInProgress=false;
   loginButton.disabled=false;
   loginButton.textContent="Login करें →";
 
