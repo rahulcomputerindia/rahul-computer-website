@@ -32,7 +32,10 @@ service cloud.firestore {
       return request.auth != null &&
         !isDeletedCustomer(request.auth.uid) &&
         exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountStatus != 'Blocked';
+        (
+          !get(/databases/$(database)/documents/users/$(request.auth.uid)).data.keys().hasAny(['accountStatus']) ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountStatus != 'Blocked'
+        );
     }
 
     // A new customer profile is created by the signed-in owner.
