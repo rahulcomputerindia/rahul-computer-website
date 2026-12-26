@@ -61,6 +61,7 @@ async function assignIdForUser(user) {
       }
       transaction.set(profileRef, {
         customerId: existingId,
+        accountStatus: profileSnap.data().accountStatus || "Active",
         email: user.email,
         ...(user.displayName ? { name: user.displayName } : {}),
         updatedAt: FieldValue.serverTimestamp()
@@ -82,6 +83,7 @@ async function assignIdForUser(user) {
     }, { merge: true });
     transaction.set(profileRef, {
       customerId,
+      accountStatus: profileSnap.data().accountStatus || "Active",
       email: user.email,
       ...(user.displayName ? { name: user.displayName } : {}),
       customerIdCreatedAt: FieldValue.serverTimestamp(),
