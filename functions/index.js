@@ -153,12 +153,16 @@ exports.migrateCustomerIds = onCall({ timeoutSeconds: 540, memory: "1GiB" }, asy
         continue;
       }
       const deletedSnap = await db.doc("deletedCustomers/" + user.uid).get();
-      if (deletedSnap.exists) {
+      if (deletedSnap.exists || user.disabled) {
         skipped++;
         continue;
       }
       const before = await db.doc("users/" + user.uid).get();
-      const hadId = Boolean(before.exists && before.data().customerId);
+      if (!before.exists || before.data().accountStatus === "Blocked") {
+        skipped++;
+        continue;
+      }
+      const hadId = Boolean(before.data().customerId);
       await assignIdForUser(user);
       processed++;
       if (!hadId) assigned++;
