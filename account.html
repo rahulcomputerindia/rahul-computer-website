@@ -230,6 +230,7 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut,browserLocalPersistence,setPersistence, EmailAuthProvider, reauthenticateWithCredential, updatePassword} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js";
 import {
  getFirestore,collection,query,where,getDocs,doc,getDoc,
  setDoc,updateDoc,serverTimestamp
@@ -248,6 +249,8 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 await setPersistence(auth,browserLocalPersistence);
 const db=getFirestore(app);
+const functions=getFunctions(app,"asia-south1");
+const assignCustomerIdCall=httpsCallable(functions,"assignCustomerId");
 const $=id=>document.getElementById(id);
 
 const UPI_ID="7489098704-2@ybl";
@@ -765,11 +768,21 @@ onAuthStateChanged(auth,async user=>{
  }
 
  currentUser=user;
- const profileSnap=await getDoc(doc(db,"users",user.uid));
- const customerProfile=profileSnap.exists()?profileSnap.data():{};
+ let profileSnap=await getDoc(doc(db,"users",user.uid));
+ let customerProfile=profileSnap.exists()?profileSnap.data():{};
+ if(!customerProfile.customerId){
+  try{
+   await assignCustomerIdCall({});
+   profileSnap=await getDoc(doc(db,"users",user.uid));
+   customerProfile=profileSnap.exists()?profileSnap.data():{};
+  }catch(customerIdError){
+   console.error("Customer ID allocation:",customerIdError);
+   showMessage("आपका अकाउंट सुरक्षित है। Customer ID अभी उपलब्ध नहीं हुई; कृपया बाद में Refresh करें।");
+  }
+ }
  const name=user.displayName||customerProfile.name||customerProfile.customerName||"";
  $("profileName").textContent=name||"—";
- $("profileUid").textContent=user.uid||"—";
+ $("profileUid").textContent=customerProfile.customerId||"आवंटित होना बाकी";
  $("profileMobile").textContent=customerProfile.mobile||"—";
  $("profileEmail").textContent=user.email||"उपलब्ध नहीं";
  $("profileCreated").textContent=user.metadata.creationTime?new Date(user.metadata.creationTime).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"—";
