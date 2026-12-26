@@ -490,7 +490,7 @@ loginForm.addEventListener("submit",async event=>{
   await persistenceReady;
 
   let credential;
-  if(/^RC/i.test(loginIdentifier)){
+  if(/^RC\d{6,}$/i.test(loginIdentifier)){
    const result=await customerLoginCall({customerId:loginIdentifier,password});
    credential=await signInWithCustomToken(auth,result.data.customToken);
   }else{
