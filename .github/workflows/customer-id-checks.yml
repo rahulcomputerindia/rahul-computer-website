@@ -41,7 +41,12 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check functions/index.js
+          node --check functions/customer-id-core.js
+          node --check functions/test-customer-id-core.cjs
           node --check assets/customer-account-management.js
+
+      - name: Run Customer ID allocation integration tests
+        run: firebase emulators:exec --project demo-rahul-customer-id --only firestore "node functions/test-customer-id-core.cjs"
 
       - name: Run Firestore Rules tests
         run: firebase emulators:exec --project demo-rahul-customer-id --only firestore "node functions/test-firestore-rules.cjs"
