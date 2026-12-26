@@ -1392,7 +1392,7 @@ function showApplicationDetails(record){
   ['दस्तावेज़ भेजने का माध्यम',d.documentDeliveryMethod],
   ['दस्तावेज़ प्राप्ति स्थिति',d.documentSubmissionStatus],
   ['आवश्यक दस्तावेज़',panData?(panData.requiredDocuments||[]).join(', '):d.requiredDocuments],
-  ['Customer UID',d.ownerUid],
+  ['Customer ID',customerIdByUid.get(d.ownerUid)||'आवंटित होना बाकी'],
   ['आवेदन की तारीख',d.createdAt],
   ['अंतिम अपडेट',d.updatedAt]
  ];
@@ -2073,7 +2073,7 @@ $('exportBtn').addEventListener('click',()=>{
  const headers=[
   'Customer Name','Mobile','Service','Village','Tracking ID',
   'Application Status','Government Fee','Service Fee','Total Fee',
-  'Payment Status','Transaction ID','Customer UID'
+  'Payment Status','Transaction ID','Customer ID'
  ];
 
  const rows=applicationRecords.map(record=>{
@@ -2085,7 +2085,7 @@ $('exportBtn').addEventListener('click',()=>{
   return [
    d.customerName||'',d.mobile||'',d.service||'',d.village||'',
    record.trackingId,d.status||'Pending','','',total,
-   info.paymentStatus||'शुल्क तय नहीं',submission.transactionId||'',d.ownerUid||''
+   info.paymentStatus||'शुल्क तय नहीं',submission.transactionId||'',customerIdByUid.get(d.ownerUid)||'आवंटित होना बाकी'
   ];
  });
 
