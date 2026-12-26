@@ -1,0 +1,214 @@
+const crypto = require("node:crypto");
+const { initializeApp } = require("firebase-admin/app");
+const { getAuth } = require("firebase-admin/auth");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { setGlobalOptions } = require("firebase-functions/v2");
+
+initializeApp();
+setGlobalOptions({ region: "asia-south1" });
+
+const db = getFirestore();
+const ADMIN_UID = "Fe7XhLLbCGdJ0d9KtqSkqiCNTQG3";
+const WEB_API_KEY = "AIzaSyCkpdMXGe1jIsTglSHGinBvZOOtEFmjoKI";
+const COUNTER_REF = db.doc("systemCounters/customerId");
+
+function cleanCustomerId(value) {
+  return String(value || "").trim().toUpperCase();
+}
+
+function customerNumber(value) {
+  const match = /^RC(\d{6,})$/.exec(value || "");
+  return match ? Number(match[1]) : 0;
+}
+
+async function assignIdForUser(user) {
+  if (!user || !user.uid || !user.email) {
+    throw new HttpsError("failed-precondition", "Customer account email is missing.");
+  }
+
+  const profileRef = db.doc("users/" + user.uid);
+
+  return db.runTransaction(async transaction => {
+    const [profileSnap, counterSnap] = await Promise.all([
+      transaction.get(profileRef),
+      transaction.get(COUNTER_REF)
+    ]);
+
+    const profile = profileSnap.exists ? profileSnap.data() : {};
+    const existingId = cleanCustomerId(profile.customerId);
+
+    if (existingId) {
+      const existingMapRef = db.doc("customerIdLookup/" + existingId);
+      const mapSnap = await transaction.get(existingMapRef);
+      if (mapSnap.exists && mapSnap.data().uid !== user.uid) {
+        throw new HttpsError("already-exists", "Customer ID mapping conflict.");
+      }
+      if (!mapSnap.exists) {
+        transaction.set(existingMapRef, {
+          uid: user.uid,
+          createdAt: FieldValue.serverTimestamp()
+        });
+      }
+      const existingNumber = customerNumber(existingId);
+      if (existingNumber && (!counterSnap.exists || Number(counterSnap.data().lastNumber || 100000) < existingNumber)) {
+        transaction.set(COUNTER_REF, {
+          lastNumber: existingNumber,
+          updatedAt: FieldValue.serverTimestamp()
+        }, { merge: true });
+      }
+      return existingId;
+    }
+
+    const lastNumber = counterSnap.exists ? Number(counterSnap.data().lastNumber || 100000) : 100000;
+    const nextNumber = Math.max(100000, lastNumber) + 1;
+    const customerId = "RC" + String(nextNumber).padStart(6, "0");
+    const mapRef = db.doc("customerIdLookup/" + customerId);
+    const mapSnap = await transaction.get(mapRef);
+    if (mapSnap.exists) {
+      throw new HttpsError("already-exists", "Customer ID already exists; retry the request.");
+    }
+
+    transaction.set(COUNTER_REF, {
+      lastNumber: nextNumber,
+      updatedAt: FieldValue.serverTimestamp()
+    }, { merge: true });
+    transaction.set(profileRef, {
+      customerId,
+      email: user.email,
+      ...(user.displayName ? { name: user.displayName } : {}),
+      customerIdCreatedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp()
+    }, { merge: true });
+    transaction.create(mapRef, {
+      uid: user.uid,
+      createdAt: FieldValue.serverTimestamp()
+    });
+    return customerId;
+  });
+}
+
+exports.assignCustomerId = onCall({ timeoutSeconds: 60 }, async request => {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "Please sign in first.");
+  }
+  const user = await getAuth().getUser(request.auth.uid);
+  return { customerId: await assignIdForUser(user) };
+});
+
+exports.migrateCustomerIds = onCall({ timeoutSeconds: 540, memory: "1GiB" }, async request => {
+  if (!request.auth || request.auth.uid !== ADMIN_UID) {
+    throw new HttpsError("permission-denied", "Admin access required.");
+  }
+
+  let pageToken;
+  let processed = 0;
+  let assigned = 0;
+  let skipped = 0;
+
+  do {
+    const page = await getAuth().listUsers(500, pageToken);
+    for (const user of page.users) {
+      if (user.uid === ADMIN_UID || !user.email) {
+        skipped++;
+        continue;
+      }
+      const before = await db.doc("users/" + user.uid).get();
+      const hadId = Boolean(before.exists && before.data().customerId);
+      await assignIdForUser(user);
+      processed++;
+      if (!hadId) assigned++;
+    }
+    pageToken = page.pageToken;
+  } while (pageToken);
+
+  return { processed, assigned, skipped };
+});
+
+function digest(value) {
+  return crypto.createHash("sha256").update(String(value)).digest("hex");
+}
+
+async function consumeLoginAttempts(customerId, ip) {
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  const refs = [
+    db.doc("customerLoginAttempts/id_" + digest(customerId)),
+    db.doc("customerLoginAttempts/ip_" + digest(ip || "unknown"))
+  ];
+
+  await db.runTransaction(async transaction => {
+    const snaps = await Promise.all(refs.map(ref => transaction.get(ref)));
+    const limits = [10, 30];
+    const next = snaps.map((snap, index) => {
+      const data = snap.exists ? snap.data() : {};
+      const active = Number(data.windowStartedAt || 0) > now - windowMs;
+      return {
+        count: (active ? Number(data.count || 0) : 0) + 1,
+        windowStartedAt: active ? Number(data.windowStartedAt) : now,
+        limit: limits[index]
+      };
+    });
+    if (next.some(item => item.count > item.limit)) {
+      throw new HttpsError("resource-exhausted", "बहुत अधिक Login प्रयास हुए हैं। 15 मिनट बाद दोबारा कोशिश करें।");
+    }
+    next.forEach((item, index) => transaction.set(refs[index], {
+      count: item.count,
+      windowStartedAt: item.windowStartedAt,
+      updatedAt: FieldValue.serverTimestamp()
+    }));
+  });
+}
+
+exports.customerLogin = onCall({ timeoutSeconds: 30 }, async request => {
+  const customerId = cleanCustomerId(request.data && request.data.customerId);
+  const password = String(request.data && request.data.password || "");
+
+  if (!/^RC\d{6,}$/.test(customerId) || !password || password.length > 128) {
+    throw new HttpsError("unauthenticated", "Customer ID या Password गलत है।");
+  }
+
+  await consumeLoginAttempts(customerId, request.rawRequest && request.rawRequest.ip);
+
+  const mapSnap = await db.doc("customerIdLookup/" + customerId).get();
+  if (!mapSnap.exists || !mapSnap.data().uid) {
+    throw new HttpsError("unauthenticated", "Customer ID या Password गलत है।");
+  }
+
+  const uid = mapSnap.data().uid;
+  let user;
+  try {
+    user = await getAuth().getUser(uid);
+  } catch (_) {
+    throw new HttpsError("unauthenticated", "Customer ID या Password गलत है.");
+  }
+  if (!user.email || user.disabled) {
+    throw new HttpsError("unauthenticated", "Customer ID या Password गलत है।");
+  }
+
+  let identityResult;
+  try {
+    const response = await fetch(
+      "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + WEB_API_KEY,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: user.email,
+          password,
+          returnSecureToken: true
+        })
+      }
+    );
+    identityResult = await response.json();
+    if (!response.ok || identityResult.localId !== uid) {
+      throw new Error("Invalid credentials");
+    }
+  } catch (_) {
+    throw new HttpsError("unauthenticated", "Customer ID या Password गलत है।");
+  }
+
+  const token = await getAuth().createCustomToken(uid);
+  await db.doc("customerLoginAttempts/id_" + digest(customerId)).delete().catch(() => {});
+  return { customToken: token };
+});
