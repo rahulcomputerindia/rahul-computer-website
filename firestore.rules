@@ -1,0 +1,502 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.uid == 'Fe7XhLLbCGdJ0d9KtqSkqiCNTQG3';
+    }
+
+    function isOwner() {
+      return request.auth != null &&
+        resource.data.ownerUid == request.auth.uid;
+    }
+
+    function validTrackingId(id) {
+      return id.matches('^[A-F0-9]{24}$');
+    }
+
+    function isTrackingOwner(id) {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/trackingOwners/$(id)) &&
+        get(/databases/$(database)/documents/trackingOwners/$(id)).data.ownerUid == request.auth.uid;
+    }
+
+    function isDeletedCustomer(uid) {
+      return exists(/databases/$(database)/documents/deletedCustomers/$(uid));
+    }
+
+    // A new customer profile is created by the signed-in owner.
+    // The server assigns customerId later through the Admin SDK.
+    function validCustomerProfile(uid) {
+      return request.resource.data.keys().hasAll([
+        'name', 'mobile', 'email'
+      ]) &&
+      request.resource.data.keys().hasOnly([
+        'name', 'mobile', 'email'
+      ]) &&
+      request.resource.data.name is string &&
+      request.resource.data.name.size() >= 2 &&
+      request.resource.data.name.size() <= 70 &&
+      request.resource.data.mobile is string &&
+      request.resource.data.mobile.matches('^[6-9][0-9]{9}$') &&
+      request.resource.data.email is string &&
+      request.resource.data.email.size() >= 3 &&
+      request.resource.data.email.size() <= 120 &&
+      request.resource.data.email == request.auth.token.email;
+    }
+
+    function validApplication() {
+      return request.resource.data.keys().hasAll([
+        'customerName', 'mobile', 'village', 'service',
+        'details', 'status', 'createdAt', 'trackingId',
+        'ownerUid', 'documentDeliveryMethod',
+        'requiredDocuments', 'documentSubmissionStatus'
+      ]) &&
+      request.resource.data.keys().hasOnly([
+        'customerName', 'mobile', 'village', 'service',
+        'details', 'status', 'createdAt', 'trackingId',
+        'ownerUid', 'customerEmail', 'documentDeliveryMethod',
+        'requiredDocuments', 'documentSubmissionStatus'
+      ]) &&
+      request.resource.data.ownerUid == request.auth.uid &&
+      request.resource.data.mobile is string &&
+      request.resource.data.mobile.matches('^[0-9]{10}$') &&
+      validTrackingId(request.resource.data.trackingId) &&
+      request.resource.data.status == 'Pending' &&
+      request.resource.data.createdAt == request.time &&
+      request.resource.data.documentDeliveryMethod == 'WhatsApp' &&
+      request.resource.data.requiredDocuments is string &&
+      request.resource.data.requiredDocuments.size() <= 4000 &&
+      request.resource.data.documentSubmissionStatus ==
+        'ग्राहक द्वारा WhatsApp पर भेजना बाकी';
+    }
+
+    function validPaymentInfo() {
+      return request.resource.data.keys().hasAll([
+        'amount', 'paymentStatus', 'updatedAt'
+      ]) &&
+      request.resource.data.keys().hasOnly([
+        'amount', 'paymentStatus', 'updatedAt',
+        'governmentFee', 'serviceFee'
+      ]) &&
+      request.resource.data.amount is number &&
+      request.resource.data.amount > 0 &&
+      request.resource.data.paymentStatus in [
+        'Unpaid', 'Paid', 'Rejected'
+      ] &&
+      request.resource.data.updatedAt == request.time &&
+      (
+        !request.resource.data.keys().hasAny(['governmentFee']) ||
+        (
+          request.resource.data.governmentFee is number &&
+          request.resource.data.governmentFee >= 0
+        )
+      ) &&
+      (
+        !request.resource.data.keys().hasAny(['serviceFee']) ||
+        (
+          request.resource.data.serviceFee is number &&
+          request.resource.data.serviceFee >= 0
+        )
+      );
+    }
+
+    match /applications/{applicationId} {
+      allow create: if request.auth != null && validApplication();
+      allow get, list: if isAdmin() || isOwner();
+
+      allow update: if isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'customerName', 'mobile', 'village', 'service',
+          'details', 'documentSubmissionStatus', 'documentsReceivedAt'
+        ]) &&
+        (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['mobile']) ||
+          (request.resource.data.mobile is string &&
+           request.resource.data.mobile.matches('^[0-9]{10}$'))
+        ) &&
+        (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status']) ||
+          (
+            request.resource.data.status in ['Pending', 'Processing', 'Completed', 'Rejected'] &&
+            (
+              request.resource.data.status != 'Completed' ||
+              (
+                validTrackingId(resource.data.trackingId) &&
+                exists(/databases/$(database)/documents/paymentInfo/$(resource.data.trackingId)) &&
+                get(/databases/$(database)/documents/paymentInfo/$(resource.data.trackingId)).data.paymentStatus == 'Paid'
+              )
+            )
+          )
+        ) &&
+        (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+            'documentSubmissionStatus', 'documentsReceivedAt'
+          ]) ||
+          (
+            request.resource.data.documentSubmissionStatus ==
+              'दस्तावेज़ प्राप्त — Admin द्वारा जाँचना बाकी' &&
+            request.resource.data.documentsReceivedAt == request.time
+          )
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    match /tracking/{trackingId} {
+      allow get: if request.auth != null && validTrackingId(trackingId) &&
+        (isAdmin() || isTrackingOwner(trackingId));
+      allow list: if false;
+
+      allow create: if request.auth != null &&
+        validTrackingId(trackingId) &&
+        request.resource.data.keys().hasAll(['trackingId', 'status', 'service', 'createdAt']) &&
+        request.resource.data.keys().hasOnly(['trackingId', 'status', 'service', 'createdAt']) &&
+        request.resource.data.trackingId == trackingId &&
+        request.resource.data.status == 'Pending' &&
+        request.resource.data.createdAt == request.time;
+
+      allow update: if isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'updatedAt', 'adminNote'
+        ]) &&
+        request.resource.data.status in ['Pending', 'Processing', 'Completed', 'Rejected'] &&
+        (
+          request.resource.data.status != 'Completed' ||
+          (
+            exists(/databases/$(database)/documents/paymentInfo/$(trackingId)) &&
+            get(/databases/$(database)/documents/paymentInfo/$(trackingId)).data.paymentStatus == 'Paid'
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /trackingOwners/{trackingId} {
+      allow create: if request.auth != null &&
+        validTrackingId(trackingId) &&
+        !exists(/databases/$(database)/documents/trackingOwners/$(trackingId)) &&
+        !exists(/databases/$(database)/documents/tracking/$(trackingId)) &&
+        request.resource.data.keys().hasAll(['ownerUid', 'createdAt']) &&
+        request.resource.data.keys().hasOnly(['ownerUid', 'createdAt']) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.createdAt == request.time &&
+        getAfter(/databases/$(database)/documents/tracking/$(trackingId)).data.trackingId == trackingId &&
+        getAfter(/databases/$(database)/documents/tracking/$(trackingId)).data.status == 'Pending';
+
+      allow get: if request.auth != null &&
+        (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow list: if false;
+      allow update, delete: if isAdmin();
+    }
+
+    match /paymentInfo/{trackingId} {
+      allow get: if request.auth != null && validTrackingId(trackingId) &&
+        (isAdmin() || isTrackingOwner(trackingId));
+      allow list: if isAdmin();
+
+      allow create, update: if isAdmin() &&
+        validTrackingId(trackingId) &&
+        validPaymentInfo() &&
+        (
+          request.resource.data.paymentStatus != 'Paid' ||
+          exists(/databases/$(database)/documents/paymentSubmissions/$(trackingId))
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /paymentSubmissions/{trackingId} {
+      allow get: if isAdmin() || isTrackingOwner(trackingId);
+      allow list: if isAdmin();
+
+      allow create: if request.auth != null &&
+        validTrackingId(trackingId) &&
+        exists(/databases/$(database)/documents/tracking/$(trackingId)) &&
+        isTrackingOwner(trackingId) &&
+        exists(/databases/$(database)/documents/paymentInfo/$(trackingId)) &&
+        get(/databases/$(database)/documents/paymentInfo/$(trackingId)).data.paymentStatus == 'Unpaid' &&
+        request.resource.data.keys().hasAll([
+          'ownerUid', 'trackingId', 'transactionId', 'submittedAt', 'paymentStatus'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'ownerUid', 'trackingId', 'transactionId', 'submittedAt', 'paymentStatus'
+        ]) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.trackingId == trackingId &&
+        request.resource.data.transactionId is string &&
+        request.resource.data.transactionId.matches('^[A-Za-z0-9]{8,35}$') &&
+        request.resource.data.paymentStatus == 'Submitted' &&
+        request.resource.data.submittedAt == request.time;
+
+      allow update: if
+        (
+          request.auth != null &&
+          isTrackingOwner(trackingId) &&
+          resource.data.paymentStatus == 'Rejected' &&
+          exists(/databases/$(database)/documents/paymentInfo/$(trackingId)) &&
+          get(/databases/$(database)/documents/paymentInfo/$(trackingId)).data.paymentStatus == 'Rejected' &&
+          (!resource.data.keys().hasAny(['ownerUid']) || resource.data.ownerUid == request.auth.uid) &&
+          request.resource.data.ownerUid == request.auth.uid &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'ownerUid', 'transactionId', 'submittedAt', 'paymentStatus'
+          ]) &&
+          request.resource.data.transactionId is string &&
+          request.resource.data.transactionId.matches('^[A-Za-z0-9]{8,35}$') &&
+          request.resource.data.submittedAt == request.time &&
+          request.resource.data.paymentStatus == 'Submitted'
+        )
+        ||
+        (
+          isAdmin() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'paymentStatus', 'reviewedAt', 'reviewNote'
+          ]) &&
+          request.resource.data.paymentStatus in ['Paid', 'Rejected']
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow get, list, create, update, delete: if isAdmin();
+    }
+
+    match /farmerApplications/{trackingId} {
+      allow create: if request.auth != null &&
+        validTrackingId(trackingId) &&
+        request.resource.data.keys().hasAll([
+          'customerName', 'mobile', 'village', 'district', 'tehsil',
+          'serviceType', 'details', 'documents', 'status', 'paymentStatus',
+          'amount', 'trackingId', 'ownerUid', 'createdAt'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'customerName', 'mobile', 'village', 'district', 'tehsil',
+          'serviceType', 'farmerId', 'details', 'documents', 'status',
+          'paymentStatus', 'amount', 'trackingId', 'ownerUid', 'createdAt'
+        ]) &&
+        request.resource.data.trackingId == trackingId &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.mobile.matches('^[0-9]{10}$') &&
+        request.resource.data.documents is list &&
+        request.resource.data.documents.size() <= 5 &&
+        request.resource.data.status == 'Pending' &&
+        request.resource.data.paymentStatus == 'Unpaid' &&
+        request.resource.data.amount == 0 &&
+        request.resource.data.createdAt == request.time;
+
+      allow read: if isAdmin();
+      allow update: if isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'paymentStatus', 'amount', 'updatedAt', 'adminNote'
+        ]) &&
+        request.resource.data.status in ['Pending', 'Processing', 'Completed', 'Rejected'] &&
+        request.resource.data.paymentStatus in ['Unpaid', 'Submitted', 'Paid', 'Rejected'] &&
+        request.resource.data.amount >= 0 &&
+        (request.resource.data.status != 'Completed' || request.resource.data.paymentStatus == 'Paid');
+      allow delete: if isAdmin();
+    }
+
+    match /farmerTracking/{trackingId} {
+      allow get: if request.auth != null && validTrackingId(trackingId) &&
+        (isAdmin() || resource.data.ownerUid == request.auth.uid);
+      allow list: if false;
+
+      allow create: if request.auth != null &&
+        validTrackingId(trackingId) &&
+        request.resource.data.keys().hasAll([
+          'trackingId', 'status', 'paymentStatus', 'amount', 'serviceType', 'ownerUid', 'createdAt'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'trackingId', 'status', 'paymentStatus', 'amount', 'serviceType', 'ownerUid', 'createdAt'
+        ]) &&
+        request.resource.data.trackingId == trackingId &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.status == 'Pending' &&
+        request.resource.data.paymentStatus == 'Unpaid' &&
+        request.resource.data.amount == 0 &&
+        request.resource.data.createdAt == request.time;
+
+      allow update: if
+        (
+          isAdmin() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paymentStatus', 'amount']) &&
+          request.resource.data.status in ['Pending', 'Processing', 'Completed', 'Rejected'] &&
+          request.resource.data.paymentStatus in ['Unpaid', 'Submitted', 'Paid', 'Rejected'] &&
+          request.resource.data.amount >= 0 &&
+          (request.resource.data.status != 'Completed' || request.resource.data.paymentStatus == 'Paid')
+        )
+        ||
+        (
+          request.auth != null &&
+          request.auth.uid == resource.data.ownerUid &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentStatus']) &&
+          request.resource.data.paymentStatus == 'Submitted' &&
+          exists(/databases/$(database)/documents/farmerPaymentSubmissions/$(trackingId)) &&
+          get(/databases/$(database)/documents/farmerPaymentSubmissions/$(trackingId)).data.ownerUid == request.auth.uid
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /farmerPaymentSubmissions/{trackingId} {
+      allow create: if request.auth != null &&
+        validTrackingId(trackingId) &&
+        exists(/databases/$(database)/documents/farmerTracking/$(trackingId)) &&
+        get(/databases/$(database)/documents/farmerTracking/$(trackingId)).data.ownerUid == request.auth.uid &&
+        get(/databases/$(database)/documents/farmerTracking/$(trackingId)).data.paymentStatus in ['Unpaid', 'Rejected'] &&
+        get(/databases/$(database)/documents/farmerTracking/$(trackingId)).data.amount > 0 &&
+        request.resource.data.keys().hasAll([
+          'trackingId', 'ownerUid', 'transactionId', 'amount',
+          'paymentStatus', 'proofMethod', 'createdAt'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'trackingId', 'ownerUid', 'transactionId', 'amount',
+          'paymentStatus', 'proofMethod', 'createdAt'
+        ]) &&
+        request.resource.data.trackingId == trackingId &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.transactionId is string &&
+        request.resource.data.transactionId.size() >= 6 &&
+        request.resource.data.transactionId.size() <= 80 &&
+        request.resource.data.amount == get(/databases/$(database)/documents/farmerTracking/$(trackingId)).data.amount &&
+        request.resource.data.paymentStatus == 'Submitted' &&
+        request.resource.data.proofMethod == 'WhatsApp' &&
+        request.resource.data.createdAt == request.time;
+
+      allow update: if
+        (
+          request.auth != null &&
+          resource.data.ownerUid == request.auth.uid &&
+          resource.data.paymentStatus == 'Rejected' &&
+          get(/databases/$(database)/documents/farmerTracking/$(trackingId)).data.paymentStatus == 'Rejected' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'transactionId', 'amount', 'paymentStatus', 'proofMethod', 'createdAt'
+          ]) &&
+          request.resource.data.transactionId is string &&
+          request.resource.data.transactionId.size() >= 6 &&
+          request.resource.data.transactionId.size() <= 80 &&
+          request.resource.data.amount == get(/databases/$(database)/documents/farmerTracking/$(trackingId)).data.amount &&
+          request.resource.data.paymentStatus == 'Submitted' &&
+          request.resource.data.proofMethod == 'WhatsApp' &&
+          request.resource.data.createdAt == request.time
+        )
+        ||
+        (
+          isAdmin() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'paymentStatus', 'reviewedAt', 'reviewedBy'
+          ]) &&
+          request.resource.data.paymentStatus in ['Paid', 'Rejected']
+        );
+
+      allow read: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /paymentHistory/{historyId} {
+      allow get, list: if isAdmin() ||
+        (request.auth != null && resource.data.ownerUid == request.auth.uid);
+      allow create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /serviceJobs/{jobId} {
+      allow get, list: if isAdmin();
+      allow update: if isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'serviceCharge', 'updatedAt'
+        ]) &&
+        request.resource.data.status in ['Pending', 'Processing', 'Completed', 'Rejected'] &&
+        (
+          request.resource.data.serviceCharge == null ||
+          (request.resource.data.serviceCharge is number && request.resource.data.serviceCharge >= 0)
+        );
+      allow create, delete: if false;
+    }
+
+    match /panFinalSubmissions/{trackingId} {
+      allow get: if request.auth != null && (isAdmin() || isTrackingOwner(trackingId));
+      allow list: if isAdmin();
+
+      allow create: if request.auth != null &&
+        validTrackingId(trackingId) &&
+        isTrackingOwner(trackingId) &&
+        exists(/databases/$(database)/documents/paymentInfo/$(trackingId)) &&
+        get(/databases/$(database)/documents/paymentInfo/$(trackingId)).data.paymentStatus == 'Paid' &&
+        exists(/databases/$(database)/documents/paymentSubmissions/$(trackingId)) &&
+        get(/databases/$(database)/documents/paymentSubmissions/$(trackingId)).data.paymentStatus == 'Paid' &&
+        request.resource.data.keys().hasAll([
+          'trackingId', 'ownerUid', 'receiptNumber', 'createdAt', 'status'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'trackingId', 'ownerUid', 'receiptNumber', 'createdAt', 'status'
+        ]) &&
+        request.resource.data.trackingId == trackingId &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.receiptNumber == 'RC-PAN-' + trackingId[16:24] &&
+        request.resource.data.status == 'Final Submitted' &&
+        request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /publicServices/{serviceId} {
+      allow get, list: if isAdmin() || resource.data.active == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow get: if isAdmin() ||
+        (request.auth != null && request.auth.uid == uid && !isDeletedCustomer(uid));
+      allow list: if isAdmin();
+
+      allow create: if request.auth != null &&
+        request.auth.uid == uid &&
+        !isDeletedCustomer(uid) &&
+        validCustomerProfile(uid);
+
+      allow update: if isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'mobile', 'email', 'accountStatus', 'updatedAt'
+        ]) &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() >= 2 &&
+        request.resource.data.mobile is string &&
+        request.resource.data.mobile.matches('^[6-9][0-9]{9}$') &&
+        request.resource.data.email is string &&
+        request.resource.data.accountStatus in ['Active', 'Blocked'] &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /deletedCustomers/{uid} {
+      allow get, list: if isAdmin();
+
+      // Admin UI writes uid as well as customerId and deletion metadata.
+      allow create, update: if isAdmin() &&
+        request.resource.data.keys().hasAll([
+          'customerId', 'uid', 'deletedAt', 'deletedBy'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'customerId', 'uid', 'deletedAt', 'deletedBy'
+        ]) &&
+        request.resource.data.customerId is string &&
+        request.resource.data.customerId.size() <= 40 &&
+        request.resource.data.uid == uid &&
+        request.resource.data.deletedBy == request.auth.uid &&
+        request.resource.data.deletedAt == request.time;
+      allow delete: if false;
+    }
+
+    // These collections are server-managed through Firebase Admin SDK only.
+    match /customerIdLookup/{customerId} {
+      allow read, write: if false;
+    }
+
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+    match /customerLoginAttempts/{attemptId} {
+      allow read, write: if false;
+    }
+  }
+}
