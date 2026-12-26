@@ -9,7 +9,7 @@ service cloud.firestore {
     }
 
     function isOwner() {
-      return request.auth != null &&
+      return isActiveCustomer() &&
         resource.data.ownerUid == request.auth.uid;
     }
 
@@ -18,13 +18,21 @@ service cloud.firestore {
     }
 
     function isTrackingOwner(id) {
-      return request.auth != null &&
+      return isActiveCustomer() &&
         exists(/databases/$(database)/documents/trackingOwners/$(id)) &&
         get(/databases/$(database)/documents/trackingOwners/$(id)).data.ownerUid == request.auth.uid;
     }
 
     function isDeletedCustomer(uid) {
       return exists(/databases/$(database)/documents/deletedCustomers/$(uid));
+    }
+
+    // Customer access is denied after deletion or Admin blocking.
+    function isActiveCustomer() {
+      return request.auth != null &&
+        !isDeletedCustomer(request.auth.uid) &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountStatus != 'Blocked';
     }
 
     // A new customer profile is created by the signed-in owner.
@@ -104,7 +112,7 @@ service cloud.firestore {
     }
 
     match /applications/{applicationId} {
-      allow create: if request.auth != null && validApplication();
+      allow create: if isActiveCustomer() && validApplication();
       allow get, list: if isAdmin() || isOwner();
 
       allow update: if isAdmin() &&
@@ -174,7 +182,7 @@ service cloud.firestore {
     }
 
     match /trackingOwners/{trackingId} {
-      allow create: if request.auth != null &&
+      allow create: if isActiveCustomer() &&
         validTrackingId(trackingId) &&
         !exists(/databases/$(database)/documents/trackingOwners/$(trackingId)) &&
         !exists(/databases/$(database)/documents/tracking/$(trackingId)) &&
@@ -185,8 +193,8 @@ service cloud.firestore {
         getAfter(/databases/$(database)/documents/tracking/$(trackingId)).data.trackingId == trackingId &&
         getAfter(/databases/$(database)/documents/tracking/$(trackingId)).data.status == 'Pending';
 
-      allow get: if request.auth != null &&
-        (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow get: if isAdmin() ||
+        (isActiveCustomer() && resource.data.ownerUid == request.auth.uid);
       allow list: if false;
       allow update, delete: if isAdmin();
     }
@@ -210,7 +218,7 @@ service cloud.firestore {
       allow get: if isAdmin() || isTrackingOwner(trackingId);
       allow list: if isAdmin();
 
-      allow create: if request.auth != null &&
+      allow create: if isActiveCustomer() &&
         validTrackingId(trackingId) &&
         exists(/databases/$(database)/documents/tracking/$(trackingId)) &&
         isTrackingOwner(trackingId) &&
@@ -231,7 +239,7 @@ service cloud.firestore {
 
       allow update: if
         (
-          request.auth != null &&
+          isActiveCustomer() &&
           isTrackingOwner(trackingId) &&
           resource.data.paymentStatus == 'Rejected' &&
           exists(/databases/$(database)/documents/paymentInfo/$(trackingId)) &&
@@ -262,7 +270,7 @@ service cloud.firestore {
     }
 
     match /farmerApplications/{trackingId} {
-      allow create: if request.auth != null &&
+      allow create: if isActiveCustomer() &&
         validTrackingId(trackingId) &&
         request.resource.data.keys().hasAll([
           'customerName', 'mobile', 'village', 'district', 'tehsil',
@@ -297,11 +305,11 @@ service cloud.firestore {
     }
 
     match /farmerTracking/{trackingId} {
-      allow get: if request.auth != null && validTrackingId(trackingId) &&
-        (isAdmin() || resource.data.ownerUid == request.auth.uid);
+      allow get: if isAdmin() || (isActiveCustomer() && validTrackingId(trackingId) &&
+        resource.data.ownerUid == request.auth.uid);
       allow list: if false;
 
-      allow create: if request.auth != null &&
+      allow create: if isActiveCustomer() &&
         validTrackingId(trackingId) &&
         request.resource.data.keys().hasAll([
           'trackingId', 'status', 'paymentStatus', 'amount', 'serviceType', 'ownerUid', 'createdAt'
@@ -327,7 +335,7 @@ service cloud.firestore {
         )
         ||
         (
-          request.auth != null &&
+          isActiveCustomer() &&
           request.auth.uid == resource.data.ownerUid &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentStatus']) &&
           request.resource.data.paymentStatus == 'Submitted' &&
@@ -338,7 +346,7 @@ service cloud.firestore {
     }
 
     match /farmerPaymentSubmissions/{trackingId} {
-      allow create: if request.auth != null &&
+      allow create: if isActiveCustomer() &&
         validTrackingId(trackingId) &&
         exists(/databases/$(database)/documents/farmerTracking/$(trackingId)) &&
         get(/databases/$(database)/documents/farmerTracking/$(trackingId)).data.ownerUid == request.auth.uid &&
@@ -364,7 +372,7 @@ service cloud.firestore {
 
       allow update: if
         (
-          request.auth != null &&
+          isActiveCustomer() &&
           resource.data.ownerUid == request.auth.uid &&
           resource.data.paymentStatus == 'Rejected' &&
           get(/databases/$(database)/documents/farmerTracking/$(trackingId)).data.paymentStatus == 'Rejected' &&
@@ -394,7 +402,7 @@ service cloud.firestore {
 
     match /paymentHistory/{historyId} {
       allow get, list: if isAdmin() ||
-        (request.auth != null && resource.data.ownerUid == request.auth.uid);
+        (isActiveCustomer() && resource.data.ownerUid == request.auth.uid);
       allow create: if isAdmin();
       allow update, delete: if false;
     }
@@ -417,7 +425,7 @@ service cloud.firestore {
       allow get: if request.auth != null && (isAdmin() || isTrackingOwner(trackingId));
       allow list: if isAdmin();
 
-      allow create: if request.auth != null &&
+      allow create: if isActiveCustomer() &&
         validTrackingId(trackingId) &&
         isTrackingOwner(trackingId) &&
         exists(/databases/$(database)/documents/paymentInfo/$(trackingId)) &&
