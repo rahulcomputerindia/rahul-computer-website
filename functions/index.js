@@ -1,7 +1,7 @@
 const crypto = require("node:crypto");
 const { initializeApp } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
-const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const { getFirestore, FieldValue, FieldPath } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { setGlobalOptions } = require("firebase-functions/v2");
 
@@ -34,15 +34,24 @@ async function assignIdForUser(user) {
 
   const profileRef = db.doc("users/" + user.uid);
   const mappingQuery = db.collection("customerIdLookup").where("uid", "==", user.uid).limit(1);
+  const highestMappingQuery = db.collection("customerIdLookup")
+    .orderBy(FieldPath.documentId(), "desc").limit(1);
 
   return db.runTransaction(async transaction => {
-    const [profileSnap, counterSnap, mappingSnap] = await Promise.all([
+    const [profileSnap, counterSnap, mappingSnap, highestMappingSnap] = await Promise.all([
       transaction.get(profileRef),
       transaction.get(COUNTER_REF),
-      transaction.get(mappingQuery)
+      transaction.get(mappingQuery),
+      transaction.get(highestMappingQuery)
     ]);
 
-    const lastNumber = counterSnap.exists ? Number(counterSnap.data().lastNumber || 100000) : 100000;
+    const storedNumber = counterSnap.exists ? Number(counterSnap.data().lastNumber) : 100000;
+    const lastNumber = Number.isSafeInteger(storedNumber) && storedNumber >= 100000 ? storedNumber : 100000;
+    const highestMappingId = highestMappingSnap.empty ? 0 : customerNumber(highestMappingSnap.docs[0].id);
+    if (!highestMappingSnap.empty && !highestMappingId) {
+      throw new HttpsError("data-loss", "Invalid highest customer ID mapping.");
+    }
+    const highestNumber = Math.max(lastNumber, highestMappingId, 100000);
 
     // The server-owned lookup collection is authoritative. Never trust a
     // customerId value written only into a client-editable profile document.
@@ -53,7 +62,7 @@ async function assignIdForUser(user) {
       if (!existingNumber) {
         throw new HttpsError("data-loss", "Invalid customer ID mapping.");
       }
-      if (lastNumber < existingNumber) {
+      if (highestNumber < existingNumber) {
         transaction.set(COUNTER_REF, {
           lastNumber: existingNumber,
           updatedAt: FieldValue.serverTimestamp()
@@ -70,7 +79,7 @@ async function assignIdForUser(user) {
     }
 
     // Recover safely if the counter is stale or older mappings already exist.
-    let nextNumber = Math.max(100000, lastNumber) + 1;
+    let nextNumber = highestNumber + 1;
     let customerId;
     let mapRef;
     let mapSnap;
