@@ -229,11 +229,11 @@ body.sidebar-open .admin-sidebar{transform:translateX(0)}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
-import {getAuth,onAuthStateChanged,signOut,browserLocalPersistence,setPersistence, EmailAuthProvider, reauthenticateWithCredential, updatePassword} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
-import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js";
+import {getAuth,onAuthStateChanged,signOut,browserLocalPersistence,setPersistence, EmailAuthProvider, reauthenticateWithCredential, updatePassword,connectAuthEmulator} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import {getFunctions,httpsCallable,connectFunctionsEmulator} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js";
 import {
  getFirestore,collection,query,where,getDocs,doc,getDoc,
- setDoc,updateDoc,serverTimestamp
+ setDoc,updateDoc,serverTimestamp,connectFirestoreEmulator
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 const firebaseConfig={
@@ -250,6 +250,12 @@ const auth=getAuth(app);
 await setPersistence(auth,browserLocalPersistence);
 const db=getFirestore(app);
 const functions=getFunctions(app,"asia-south1");
+const PREVIEW_MODE=["localhost","127.0.0.1"].includes(location.hostname);
+if(PREVIEW_MODE){
+ connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});
+ connectFirestoreEmulator(db,"127.0.0.1",8080);
+ connectFunctionsEmulator(functions,"127.0.0.1",5001);
+}
 const assignCustomerIdCall=httpsCallable(functions,"assignCustomerId");
 const validateCustomerAccessCall=httpsCallable(functions,"validateCustomerAccess");
 const $=id=>document.getElementById(id);
@@ -455,6 +461,10 @@ function renderPaymentCard(data,paymentInfo,submission){
  }
 
  const amount=Number(paymentInfo.amount)||0;
+ if(PREVIEW_MODE){
+  card.appendChild(el("p","muted","Preview Mode: वास्तविक UPI भुगतान और Transaction ID जमा करना बंद है।"));
+  return card;
+ }
  if(amount<=0){
   card.appendChild(el("p","muted","भुगतान राशि उपलब्ध नहीं है।"));
   return card;
