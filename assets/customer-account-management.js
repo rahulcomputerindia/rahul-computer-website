@@ -53,7 +53,7 @@ export async function initCustomerManagement(db,auth,adminUid,functions){
  async function removeCustomer(c){
   if(!confirm("क्या "+c.name+" का Customer Account हटाना चाहते हैं? पुराने आवेदन और भुगतान रिकॉर्ड सुरक्षित रहेंगे।"))return;
   try{
-   await setDoc(doc(db,"deletedCustomers",c.uid),{customerId:c.customerId,deletedAt:serverTimestamp(),deletedBy:auth.currentUser.uid});
+   await setDoc(doc(db,"deletedCustomers",c.uid),{customerId:c.customerId,uid:c.uid,deletedAt:serverTimestamp(),deletedBy:auth.currentUser.uid});
    await deleteDoc(doc(db,"users",c.uid));customers=customers.filter(x=>x.uid!==c.uid);render();say("Customer Profile हट गया।");
   }catch(e){say("ग्राहक हटाया नहीं जा सका: "+e.message);}
  }
