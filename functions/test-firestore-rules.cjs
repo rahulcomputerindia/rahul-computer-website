@@ -62,6 +62,7 @@ async function main() {
     await assertSucceeds(setDoc(doc(fresh, "users/new-user"), {
       name: "New User", mobile: "9876543213", email: "new@example.com"
     }));
+    await assertSucceeds(getDoc(doc(fresh, "users/new-user")));
     await assertSucceeds(setDoc(doc(fresh, "applications/new-user-test"), {
       ...appData, ownerUid: "new-user"
     }));
@@ -77,7 +78,7 @@ async function main() {
     await assertFails(getDoc(doc(blocked, "users/blocked-user")));
     await assertFails(getDoc(doc(deleted, "users/deleted-user")));
 
-    console.log("PASS: new customer profile creation");
+    console.log("PASS: new customer profile creation and own-profile read");
     console.log("PASS: new customer without accountStatus can create application");
     console.log("PASS: active customer application creation");
     console.log("PASS: blocked customer denied");
