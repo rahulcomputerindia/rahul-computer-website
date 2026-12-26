@@ -100,7 +100,39 @@ exports.assignCustomerId = onCall({ timeoutSeconds: 60 }, async request => {
     throw new HttpsError("unauthenticated", "Please sign in first.");
   }
   const user = await getAuth().getUser(request.auth.uid);
+  if (user.disabled) {
+    throw new HttpsError("permission-denied", "यह Customer Account उपलब्ध नहीं है।");
+  }
+  const [profileSnap, deletedSnap] = await Promise.all([
+    db.doc("users/" + user.uid).get(),
+    db.doc("deletedCustomers/" + user.uid).get()
+  ]);
+  if (!profileSnap.exists || deletedSnap.exists || profileSnap.data().accountStatus === "Blocked") {
+    throw new HttpsError("permission-denied", "यह Customer Account उपलब्ध नहीं है।");
+  }
   return { customerId: await assignIdForUser(user) };
+});
+
+exports.validateCustomerAccess = onCall({ timeoutSeconds: 30 }, async request => {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "कृपया पहले Login करें।");
+  }
+  const uid = request.auth.uid;
+  if (uid === ADMIN_UID) return { allowed: true };
+  const user = await getAuth().getUser(uid);
+  const [profileSnap, deletedSnap] = await Promise.all([
+    db.doc("users/" + uid).get(),
+    db.doc("deletedCustomers/" + uid).get()
+  ]);
+  if (
+    user.disabled ||
+    !profileSnap.exists ||
+    deletedSnap.exists ||
+    profileSnap.data().accountStatus === "Blocked"
+  ) {
+    throw new HttpsError("permission-denied", "यह Customer Account Blocked या हटाया गया है। कृपया Admin से संपर्क करें।");
+  }
+  return { allowed: true };
 });
 
 exports.migrateCustomerIds = onCall({ timeoutSeconds: 540, memory: "1GiB" }, async request => {
