@@ -115,6 +115,11 @@ exports.migrateCustomerIds = onCall({ timeoutSeconds: 540, memory: "1GiB" }, asy
         skipped++;
         continue;
       }
+      const deletedSnap = await db.doc("deletedCustomers/" + user.uid).get();
+      if (deletedSnap.exists) {
+        skipped++;
+        continue;
+      }
       const before = await db.doc("users/" + user.uid).get();
       const hadId = Boolean(before.exists && before.data().customerId);
       await assignIdForUser(user);
@@ -186,6 +191,19 @@ exports.customerLogin = onCall({ timeoutSeconds: 30 }, async request => {
   }
   if (!user.email || user.disabled) {
     throw new HttpsError("unauthenticated", "Customer ID या Password गलत है।");
+  }
+
+  // Respect Admin blocking and customer deletion before checking the password.
+  const [profileSnap, deletedSnap] = await Promise.all([
+    db.doc("users/" + uid).get(),
+    db.doc("deletedCustomers/" + uid).get()
+  ]);
+  if (
+    deletedSnap.exists ||
+    !profileSnap.exists ||
+    profileSnap.data().accountStatus === "Blocked"
+  ) {
+    throw new HttpsError("permission-denied", "यह Customer Account उपलब्ध नहीं है। कृपया Admin से संपर्क करें।");
   }
 
   let identityResult;
