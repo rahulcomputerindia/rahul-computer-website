@@ -51,6 +51,10 @@ export async function initCustomerManagement(db,auth,adminUid,functions){
   catch(e){say("स्थिति अपडेट नहीं हुई: "+e.message);}
  }
  async function removeCustomer(c){
+  if(!/^RC[0-9]{6,}$/.test(c.customerId)){
+   say("पहले इस ग्राहक को Customer ID आवंटित करें। उसके बाद ही अकाउंट हटाया जा सकता है।");
+   return;
+  }
   if(!confirm("क्या "+c.name+" का Customer Account हटाना चाहते हैं? पुराने आवेदन और भुगतान रिकॉर्ड सुरक्षित रहेंगे।"))return;
   try{
    await setDoc(doc(db,"deletedCustomers",c.uid),{customerId:c.customerId,deletedAt:serverTimestamp(),deletedBy:auth.currentUser.uid});
