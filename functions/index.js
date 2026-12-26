@@ -28,39 +28,41 @@ async function assignIdForUser(user) {
   }
 
   const profileRef = db.doc("users/" + user.uid);
+  const mappingQuery = db.collection("customerIdLookup").where("uid", "==", user.uid).limit(1);
 
   return db.runTransaction(async transaction => {
-    const [profileSnap, counterSnap] = await Promise.all([
+    const [profileSnap, counterSnap, mappingSnap] = await Promise.all([
       transaction.get(profileRef),
-      transaction.get(COUNTER_REF)
+      transaction.get(COUNTER_REF),
+      transaction.get(mappingQuery)
     ]);
 
-    const profile = profileSnap.exists ? profileSnap.data() : {};
-    const existingId = cleanCustomerId(profile.customerId);
+    const lastNumber = counterSnap.exists ? Number(counterSnap.data().lastNumber || 100000) : 100000;
 
-    if (existingId) {
-      const existingMapRef = db.doc("customerIdLookup/" + existingId);
-      const mapSnap = await transaction.get(existingMapRef);
-      if (mapSnap.exists && mapSnap.data().uid !== user.uid) {
-        throw new HttpsError("already-exists", "Customer ID mapping conflict.");
-      }
-      if (!mapSnap.exists) {
-        transaction.set(existingMapRef, {
-          uid: user.uid,
-          createdAt: FieldValue.serverTimestamp()
-        });
-      }
+    // The server-owned lookup collection is authoritative. Never trust a
+    // customerId value written only into a client-editable profile document.
+    if (!mappingSnap.empty) {
+      const mappingDoc = mappingSnap.docs[0];
+      const existingId = mappingDoc.id;
       const existingNumber = customerNumber(existingId);
-      if (existingNumber && (!counterSnap.exists || Number(counterSnap.data().lastNumber || 100000) < existingNumber)) {
+      if (!existingNumber) {
+        throw new HttpsError("data-loss", "Invalid customer ID mapping.");
+      }
+      if (lastNumber < existingNumber) {
         transaction.set(COUNTER_REF, {
           lastNumber: existingNumber,
           updatedAt: FieldValue.serverTimestamp()
         }, { merge: true });
       }
+      transaction.set(profileRef, {
+        customerId: existingId,
+        email: user.email,
+        ...(user.displayName ? { name: user.displayName } : {}),
+        updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
       return existingId;
     }
 
-    const lastNumber = counterSnap.exists ? Number(counterSnap.data().lastNumber || 100000) : 100000;
     const nextNumber = Math.max(100000, lastNumber) + 1;
     const customerId = "RC" + String(nextNumber).padStart(6, "0");
     const mapRef = db.doc("customerIdLookup/" + customerId);
