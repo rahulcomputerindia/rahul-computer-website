@@ -248,6 +248,7 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 await setPersistence(auth,browserLocalPersistence);
 const db=getFirestore(app);
+const assignCustomerId=httpsCallable(getFunctions(app,'asia-south1'),'assignCustomerId');
 const $=id=>document.getElementById(id);
 
 const UPI_ID="7489098704-2@ybl";
