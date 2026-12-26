@@ -19,7 +19,9 @@ function cleanCustomerId(value) {
 
 function customerNumber(value) {
   const match = /^RC(\d{6,})$/.exec(value || "");
-  return match ? Number(match[1]) : 0;
+  if (!match) return 0;
+  const number = Number(match[1]);
+  return Number.isSafeInteger(number) && number >= 100000 ? number : 0;
 }
 
 async function assignIdForUser(user) {
@@ -33,7 +35,7 @@ async function assignIdForUser(user) {
   }
 
   const profileRef = db.doc("users/" + user.uid);
-  const mappingQuery = db.collection("customerIdLookup").where("uid", "==", user.uid).limit(1);
+  const mappingQuery = db.collection("customerIdLookup").where("uid", "==", user.uid);
   const highestMappingQuery = db.collection("customerIdLookup")
     .orderBy(FieldPath.documentId(), "desc").limit(1);
 
@@ -55,6 +57,10 @@ async function assignIdForUser(user) {
 
     // The server-owned lookup collection is authoritative. Never trust a
     // customerId value written only into a client-editable profile document.
+    if (mappingSnap.size > 1) {
+      throw new HttpsError("data-loss", "Multiple customer ID mappings exist for this account.");
+    }
+
     if (!mappingSnap.empty) {
       const mappingDoc = mappingSnap.docs[0];
       const existingId = mappingDoc.id;
@@ -84,6 +90,9 @@ async function assignIdForUser(user) {
     let mapRef;
     let mapSnap;
     do {
+      if (!Number.isSafeInteger(nextNumber) || nextNumber < 100001) {
+        throw new HttpsError("resource-exhausted", "Customer ID sequence has reached its safe limit.");
+      }
       customerId = "RC" + String(nextNumber).padStart(6, "0");
       mapRef = db.doc("customerIdLookup/" + customerId);
       mapSnap = await transaction.get(mapRef);
