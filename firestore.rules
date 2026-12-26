@@ -462,7 +462,10 @@ service cloud.firestore {
         request.resource.data.mobile is string &&
         request.resource.data.mobile.matches('^[6-9][0-9]{9}$') &&
         request.resource.data.email is string &&
-        request.resource.data.accountStatus in ['Active', 'Blocked'] &&
+        (
+          !request.resource.data.keys().hasAny(['accountStatus']) ||
+          request.resource.data.accountStatus in ['Active', 'Blocked']
+        ) &&
         request.resource.data.updatedAt == request.time;
       allow delete: if isAdmin();
     }
