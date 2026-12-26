@@ -483,7 +483,9 @@ service cloud.firestore {
           'customerId', 'deletedAt', 'deletedBy'
         ]) &&
         request.resource.data.customerId is string &&
-        request.resource.data.customerId.matches('^RC[0-9]{6,}
+        request.resource.data.customerId.matches('^RC[0-9]{6,}$') &&
+        request.resource.data.deletedBy == request.auth.uid &&
+        request.resource.data.deletedAt == request.time;
       allow delete: if false;
     }
 
