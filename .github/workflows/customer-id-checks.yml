@@ -44,6 +44,8 @@ jobs:
           node --check functions/customer-id-core.js
           node --check functions/test-customer-id-core.cjs
           node --check assets/customer-account-management.js
+          node -e "JSON.parse(require('fs').readFileSync('firebase.json','utf8'))"
+          bash -n scripts/preview-customer-id.sh
 
       - name: Run Customer ID allocation integration tests
         run: firebase emulators:exec --project demo-rahul-customer-id --only firestore "node functions/test-customer-id-core.cjs"
