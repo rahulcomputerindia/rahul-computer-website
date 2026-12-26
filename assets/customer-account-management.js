@@ -1,9 +1,10 @@
+import {httpsCallable} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js";
 import {
  collection,getDocs,doc,setDoc,updateDoc,deleteDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 let initialized=false;
-export async function initCustomerManagement(db,auth,adminUid){
+export async function initCustomerManagement(db,auth,adminUid,functions){
  const $=id=>document.getElementById(id);
  if(initialized||!auth.currentUser||auth.currentUser.uid!==adminUid)return;
  initialized=true;
@@ -39,7 +40,7 @@ export async function initCustomerManagement(db,auth,adminUid){
    const [profiles,deleted]=await Promise.all([getDocs(collection(db,"users")),getDocs(collection(db,"deletedCustomers"))]);
    const deletedIds=new Set(deleted.docs.map(d=>d.id));
    customers=profiles.docs.filter(d=>!deletedIds.has(d.id)&&d.id!=="profile")
-    .map(d=>{const x=d.data();return {customerId:d.id,name:x.name||x.customerName||"नाम उपलब्ध नहीं",mobile:x.mobile||"",email:x.email||"",accountStatus:x.accountStatus==="Blocked"?"Blocked":"Active"};})
+    .map(d=>{const x=d.data();return {uid:d.id,customerId:x.customerId||"आवंटित नहीं",name:x.name||x.customerName||"नाम उपलब्ध नहीं",mobile:x.mobile||"",email:x.email||"",accountStatus:x.accountStatus==="Blocked"?"Blocked":"Active"};})
     .sort((a,b)=>a.name.localeCompare(b.name,"hi"));
    render();say("कुल "+customers.length+" Customer Profiles उपलब्ध हैं।");
   }catch(error){
@@ -49,7 +50,7 @@ export async function initCustomerManagement(db,auth,adminUid){
   }
  }
  function openEdit(c){
-  editingId=c.customerId;
+  editingId=c.uid;
   $("editCustomerId").value=c.customerId;
   $("editCustomerName").value=c.name==="नाम उपलब्ध नहीं"?"":c.name;
   $("editCustomerMobile").value=c.mobile;
@@ -73,18 +74,34 @@ export async function initCustomerManagement(db,auth,adminUid){
  async function changeStatus(c){
   const next=c.accountStatus==="Blocked"?"Active":"Blocked";
   if(!confirm("क्या "+c.name+" का अकाउंट "+(next==="Blocked"?"Block":"Unblock")+" करना चाहते हैं?"))return;
-  try{await updateDoc(doc(db,"users",c.customerId),{accountStatus:next,updatedAt:serverTimestamp()});say("अकाउंट स्थिति अपडेट हो गई।");await load();}
+  try{await updateDoc(doc(db,"users",c.uid),{accountStatus:next,updatedAt:serverTimestamp()});say("अकाउंट स्थिति अपडेट हो गई।");await load();}
   catch(error){say("स्थिति अपडेट नहीं हुई: "+error.message);}
  }
  async function removeCustomer(c){
   if(!confirm("क्या "+c.name+" का Customer Account हटाना चाहते हैं? केवल Profile हटेगा; पुराने Applications, Tracking IDs और Payment History सुरक्षित रहेंगे।"))return;
   try{
-   await setDoc(doc(db,"deletedCustomers",c.customerId),{customerId:c.customerId,deletedAt:serverTimestamp(),deletedBy:auth.currentUser.uid},{merge:true});
-   await deleteDoc(doc(db,"users",c.customerId));
-   customers=customers.filter(x=>x.customerId!==c.customerId);render();
+   await setDoc(doc(db,"deletedCustomers",c.uid),{customerId:c.customerId,uid:c.uid,deletedAt:serverTimestamp(),deletedBy:auth.currentUser.uid},{merge:true});
+   await deleteDoc(doc(db,"users",c.uid));
+   customers=customers.filter(x=>x.uid!==c.uid);render();
    say("Customer Profile हट गया। पुराने आवेदन और भुगतान रिकॉर्ड सुरक्षित हैं।");
   }catch(error){say("ग्राहक हटाया नहीं जा सका: "+error.message);}
  }
  $("refreshCustomerAccounts").addEventListener("click",load);
+ const migrateButton=$("migrateCustomerIds");
+ migrateButton.addEventListener("click",async()=>{
+  if(!confirm("सभी मौजूदा ग्राहक अकाउंट को क्रमवार RC Customer ID देना शुरू करें? यह प्रक्रिया पुराने Firebase UID और आवेदन रिकॉर्ड नहीं बदलेगी।"))return;
+  migrateButton.disabled=true;migrateButton.textContent="ID आवंटित हो रही हैं...";
+  try{
+   const migrate=httpsCallable(functions,"migrateCustomerIds");
+   const result=await migrate({});
+   const data=result.data||{};
+   say("Migration पूरी हुई। कुल जाँचे गए: "+data.processed+" · नई ID: "+data.assigned+" · छोड़े गए: "+data.skipped);
+   await load();
+  }catch(error){
+   say("Migration नहीं हुई: "+(error.message||error));
+  }finally{
+   migrateButton.disabled=false;migrateButton.textContent="पुराने ग्राहकों को RC ID दें";
+  }
+ });
  await load();
 }
