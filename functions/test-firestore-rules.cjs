@@ -1,4 +1,5 @@
 const fs = require("node:fs");
+const path = require("node:path");
 const {
   initializeTestEnvironment,
   assertSucceeds,
@@ -16,7 +17,7 @@ const ADMIN_UID = "Fe7XhLLbCGdJ0d9KtqSkqiCNTQG3";
 const TRACKING_ID = "ABCDEF0123456789ABCDEF01";
 
 async function main() {
-  const rules = fs.readFileSync("firestore.rules", "utf8");
+  const rules = fs.readFileSync(path.join(__dirname, "..", "firestore.rules"), "utf8");
   const env = await initializeTestEnvironment({
     projectId: PROJECT_ID,
     firestore: { rules },
